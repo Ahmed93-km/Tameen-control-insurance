@@ -512,4 +512,57 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
   savePermissions.onclick=async()=>{const id=permissionUser.value,a=accounts[id];if(!a)return;const permissions={};document.querySelectorAll('[data-perm]').forEach(x=>permissions[x.dataset.perm]=x.checked);const body={action:'update',user_id:id,display_name:editDisplayName.value.trim(),status:accountStatus.value,access_scope:editAccessScope.value,allowed_providers:[...document.querySelectorAll('[data-provider-access]:checked')].map(x=>x.value),permissions};try{await invoke('admin-users',body);Object.assign(a,{name:body.display_name,status:body.status,accessScope:body.access_scope,allowedProviders:body.allowed_providers,...permissions});alert('تم حفظ الصلاحيات في Supabase')}catch(e){alert(e.message)}};
 (async()=>{try{const {data}=await sb.auth.getSession();if(data.session){localStorage.removeItem('insuranceTrialAccounts');await loadCloud();await enter(data.session.user);await refreshAuthUsers()}}catch(e){console.error(e);cloudNotice('خطأ في Supabase Auth: '+e.message,'#dc2626')}})();
 })();
+</script>
+<script>
+// كود ذكي لتسجيل الدخول: يعيد المحاولة تلقائياً لو الحساب الجديد لسه بيتفعل في السيرفر
+document.addEventListener('DOMContentLoaded', () => {
+    const loginBtn = document.getElementById('loginBtn');
+    if (loginBtn) {
+        // بنستبدل زرار الدخول بزرار جديد عشان نمسح أي أكشن قديم
+        const newLoginBtn = loginBtn.cloneNode(true);
+        loginBtn.parentNode.replaceChild(newLoginBtn, loginBtn);
+
+        newLoginBtn.onclick = async () => {
+            try {
+                newLoginBtn.disabled = true;
+                newLoginBtn.innerText = 'جاري الدخول...';
+                
+                const u = document.getElementById('loginUser').value.trim();
+                const pw = document.getElementById('password').value;
+                if (!u || !pw) throw Error('اكتب اسم المستخدم والرقم السري');
+                
+                // محاولة تسجيل الدخول في سوبابيز
+                const { data, error } = await sb.auth.signInWithPassword({ 
+                    email: emailFor(u), 
+                    password: pw 
+                });
+                if (error) throw error;
+
+                // محاولة الدخول للتطبيق (مع إعادة المحاولة 3 مرات لو البروفايل لسه مظهرش)
+                let success = false;
+                for (let i = 0; i < 3; i++) {
+                    try {
+                        await loadCloud();
+                        await enter(data.user);
+                        success = true;
+                        break; // لو نجح بنخرج من اللوب
+                    } catch (enterErr) {
+                        console.warn('الحساب لسه بيتفعل، جاري إعادة المحاولة...', enterErr);
+                        await new Promise(r => setTimeout(r, 1500)); // نستنى ثانية ونص ونحاول تاني
+                    }
+                }
+                
+                if (!success) {
+                    alert('تم تسجيل الدخول ولكن حدث تأخير في تحميل البيانات. يرجى تحديث الصفحة (F5).');
+                }
+
+            } catch (e) {
+                alert(e.message === 'Invalid login credentials' ? 'اسم المستخدم أو الرقم السري غير صحيح' : e.message);
+            } finally {
+                newLoginBtn.disabled = false;
+                newLoginBtn.innerText = 'دخول';
+            }
+        };
+    }
+});
 </script></body></html>
