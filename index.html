@@ -531,7 +531,7 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
   renderPermissionUsers=function(){
     const select=document.getElementById('permissionUser');if(!select)return;
     const current=select.value;
-    select.innerHTML=Object.entries(accounts).map(([id,a])=>`<option value="${id}">${esc(a.name||a.username)}</option>`).join('');
+    select.innerHTML=Object.entries(accounts).map(([id,a])=>`<option value="${id}">${esc(a.name||a.username)} (${esc(a.username)})</option>`).join('');
     select.value=accounts[current]?current:(accounts[session]?session:(Object.keys(accounts)[0]||''));
     renderPermissionEditor();
   };
