@@ -556,60 +556,68 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
 (async()=>{try{const {data}=await sb.auth.getSession();if(data.session){localStorage.removeItem('insuranceTrialAccounts');await loadCloud();await enter(data.session.user);await refreshAuthUsers()}}catch(e){console.error(e);cloudNotice('خطأ في Supabase Auth: '+e.message,'#dc2626')}})();
 })();
 </script><script>
-// كود إضافة وحفظ إيميل التنبيهات تلقائياً (لا يحتاج للبحث في الكود القديم)
 window.addEventListener('load', () => {
-    // 1. إضافة خانة الإيميل في الشاشة أوتوماتيك
-    const alertDaysInput = document.getElementById('alertDays');
-    if (alertDaysInput && !document.getElementById('alertEmail')) {
-        // بنجيب المكان اللي فيه خانة الأيام ونحط جنبها خانة الإيميل
-        const parentDiv = alertDaysInput.closest('.field') || alertDaysInput.parentElement;
-        if (parentDiv) {
-            const newDiv = document.createElement('div');
-            newDiv.className = 'field';
-            newDiv.innerHTML = '<label>إيميل استقبال التنبيهات (Gmail)</label><input id="alertEmail" type="email" placeholder="example@gmail.com">';
-            parentDiv.after(newDiv);
-        }
-    }
+    const oldDaysInput = document.getElementById('alertDays');
+    if (oldDaysInput && !document.getElementById('alertDaysMin')) {
+        // 1. هنخفي الخانة القديمة بتاعة (90 يوم) عشان منتلخبطش
+        const oldDiv = oldDaysInput.closest('.field');
+        if (oldDiv) oldDiv.style.display = 'none';
 
-    // 2. استبدال زرار الحفظ بزرار جديد بيحفظ الإيميل
-    const saveBtn = document.getElementById('saveSettings');
-    if (saveBtn) {
-        const newSaveBtn = saveBtn.cloneNode(true);
-        saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
+        // 2. هنضيف الخانات الجديدة (من وإلى والإيميل)
+        const newFields = document.createElement('div');
+        newFields.className = 'grid2'; // عشان يظهروا جنب بعض
+        newFields.innerHTML = `
+            <div class="field"><label>تنبيه للشركات اللي هتنتهي خلال (من) أيام</label><input id="alertDaysMin" type="number" min="1" max="365" value="30"></div>
+            <div class="field"><label>إلى (أيام)</label><input id="alertDaysMax" type="number" min="1" max="365" value="60"></div>
+        `;
+        oldDiv.parentNode.insertBefore(newFields, oldDiv.nextSibling);
 
-        newSaveBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const emailInput = document.getElementById('alertEmail');
-            const emailValue = emailInput ? emailInput.value.trim().toLowerCase() : '';
+        const emailDiv = document.createElement('div');
+        emailDiv.className = 'field';
+        emailDiv.innerHTML = '<label>إيميل استقبال التنبيهات (Gmail)</label><input id="alertEmail" type="email" placeholder="example@gmail.com">';
+        newFields.after(emailDiv);
 
-            if (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
-                alert('اكتب إيميل تنبيهات صحيح');
-                return;
-            }
+        // 3. تعديل زرار الحفظ عشان يقرأ الرقمين الجداد
+        const saveBtn = document.getElementById('saveSettings');
+        if (saveBtn) {
+            const newSaveBtn = saveBtn.cloneNode(true);
+            saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
 
-            // بنحفظ الإيميل مع الإعدادات
-            if (typeof settings !== 'undefined') {
-                settings.alertEmail = emailValue;
-                if (typeof persist === 'function') persist();
-                if (typeof msg === 'function') msg('تم حفظ إعدادات التنبيهات');
-                if (typeof applySettingsToUI === 'function') applySettingsToUI();
-            } else {
-                alert('حدث خطأ في تحميل الإعدادات');
-            }
-        });
-    }
+            newSaveBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const emailValue = document.getElementById('alertEmail').value.trim().toLowerCase();
+                const minDays = Math.max(1, Number(document.getElementById('alertDaysMin').value) || 30);
+                const maxDays = Math.max(minDays, Number(document.getElementById('alertDaysMax').value) || 60);
 
-    // 3. لما تدوس على "إعدادات النظام" بنجيب الإيميل المحفوظ ونحطه في الخانة
-    const navSettings = document.querySelector('.nav[data-view="settings"]');
-    if (navSettings) {
-        navSettings.addEventListener('click', () => {
-            setTimeout(() => {
-                const emailInput = document.getElementById('alertEmail');
-                if (emailInput && typeof settings !== 'undefined') {
-                    emailInput.value = settings.alertEmail || '';
+                if (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+                    alert('اكتب إيميل تنبيهات صحيح');
+                    return;
                 }
-            }, 100);
-        });
+
+                if (typeof settings !== 'undefined') {
+                    settings.alertEmail = emailValue;
+                    settings.alertDaysMin = minDays;
+                    settings.alertDaysMax = maxDays;
+                    
+                    if (typeof persist === 'function') persist();
+                    if (typeof msg === 'function') msg('تم حفظ إعدادات التنبيهات بنجاح');
+                }
+            });
+        }
+
+        // 4. تحميل البيانات المحفوظة لما نفتح الإعدادات
+        const navSettings = document.querySelector('.nav[data-view="settings"]');
+        if (navSettings) {
+            navSettings.addEventListener('click', () => {
+                setTimeout(() => {
+                    if (typeof settings !== 'undefined') {
+                        if (document.getElementById('alertEmail')) document.getElementById('alertEmail').value = settings.alertEmail || '';
+                        if (document.getElementById('alertDaysMin')) document.getElementById('alertDaysMin').value = settings.alertDaysMin || 30;
+                        if (document.getElementById('alertDaysMax')) document.getElementById('alertDaysMax').value = settings.alertDaysMax || 60;
+                    }
+                }, 100);
+            });
+        }
     }
 });
 </script></body></html>
