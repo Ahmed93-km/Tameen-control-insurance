@@ -555,4 +555,61 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
   savePermissions.onclick=async()=>{const id=permissionUser.value,a=accounts[id];if(!a)return;const permissions={};document.querySelectorAll('[data-perm]').forEach(x=>permissions[x.dataset.perm]=x.checked);const body={action:'update',user_id:id,display_name:editDisplayName.value.trim(),status:accountStatus.value,access_scope:editAccessScope.value,allowed_providers:[...document.querySelectorAll('[data-provider-access]:checked')].map(x=>x.value),permissions};try{await invoke('admin-users',body);Object.assign(a,{name:body.display_name,status:body.status,accessScope:body.access_scope,allowedProviders:body.allowed_providers,...permissions});alert('تم حفظ الصلاحيات في Supabase')}catch(e){alert(e.message)}};
 (async()=>{try{const {data}=await sb.auth.getSession();if(data.session){localStorage.removeItem('insuranceTrialAccounts');await loadCloud();await enter(data.session.user);await refreshAuthUsers()}}catch(e){console.error(e);cloudNotice('خطأ في Supabase Auth: '+e.message,'#dc2626')}})();
 })();
+</script><script>
+// كود إضافة وحفظ إيميل التنبيهات تلقائياً (لا يحتاج للبحث في الكود القديم)
+window.addEventListener('load', () => {
+    // 1. إضافة خانة الإيميل في الشاشة أوتوماتيك
+    const alertDaysInput = document.getElementById('alertDays');
+    if (alertDaysInput && !document.getElementById('alertEmail')) {
+        // بنجيب المكان اللي فيه خانة الأيام ونحط جنبها خانة الإيميل
+        const parentDiv = alertDaysInput.closest('.field') || alertDaysInput.parentElement;
+        if (parentDiv) {
+            const newDiv = document.createElement('div');
+            newDiv.className = 'field';
+            newDiv.innerHTML = '<label>إيميل استقبال التنبيهات (Gmail)</label><input id="alertEmail" type="email" placeholder="example@gmail.com">';
+            parentDiv.after(newDiv);
+        }
+    }
+
+    // 2. استبدال زرار الحفظ بزرار جديد بيحفظ الإيميل
+    const saveBtn = document.getElementById('saveSettings');
+    if (saveBtn) {
+        const newSaveBtn = saveBtn.cloneNode(true);
+        saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
+
+        newSaveBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const emailInput = document.getElementById('alertEmail');
+            const emailValue = emailInput ? emailInput.value.trim().toLowerCase() : '';
+
+            if (emailValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+                alert('اكتب إيميل تنبيهات صحيح');
+                return;
+            }
+
+            // بنحفظ الإيميل مع الإعدادات
+            if (typeof settings !== 'undefined') {
+                settings.alertEmail = emailValue;
+                if (typeof persist === 'function') persist();
+                if (typeof msg === 'function') msg('تم حفظ إعدادات التنبيهات');
+                if (typeof applySettingsToUI === 'function') applySettingsToUI();
+            } else {
+                alert('حدث خطأ في تحميل الإعدادات');
+            }
+        });
+    }
+
+    // 3. لما تدوس على "إعدادات النظام" بنجيب الإيميل المحفوظ ونحطه في الخانة
+    const navSettings = document.querySelector('.nav[data-view="settings"]');
+    if (navSettings) {
+        navSettings.addEventListener('click', () => {
+            setTimeout(() => {
+                const emailInput = document.getElementById('alertEmail');
+                if (emailInput && typeof settings !== 'undefined') {
+                    emailInput.value = settings.alertEmail || '';
+                }
+            }, 100);
+        });
+    }
+});
 </script></body></html>
