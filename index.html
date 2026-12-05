@@ -1096,26 +1096,44 @@ function install(){if(q('taskCenter'))return;ensure();const aside=document.query
 window.addEventListener('load',()=>setTimeout(install,500));
 })();
 </script><script>
-// كود المزامنة الصامت
+// كود التجاوز الذكي: بيفلتر السجلات الفاضية وبيسحب الداتا من السيرفر
 window.addEventListener('load', () => {
+    
+    // 1. تعديل دالة العرض عشان تتجاهل أي شركة مفيهاش تاريخ انتهاء
+    const originalLatestRecord = window.latestRecordPerCompany;
+    window.latestRecordPerCompany = function(rows) {
+        // بنشيل أي سجل تاريخه فاضي أو شرطة
+        let validRows = (rows || []).filter(r => {
+            return r.expiry && String(r.expiry).trim() !== '' && String(r.expiry).trim() !== '—';
+        });
+        if (typeof originalLatestRecord === 'function') {
+            return originalLatestRecord(validRows);
+        }
+        return validRows;
+    };
+
+    // 2. سحب الداتا الجديدة من السيرفر وتحديث الشاشة
     setTimeout(async () => {
         const app = document.getElementById('app');
         if (app && !app.classList.contains('hidden') && window.authClient) {
             try {
                 const { data } = await window.authClient.from('insurance_app_state').select('state, settings').eq('id', 'main').maybeSingle();
+                
                 if (data && data.state) {
                     state = data.state;
                     if (data.settings) settings = data.settings;
+                    
                     localStorage.setItem('insuranceTrial', JSON.stringify(state));
                     localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
+                    
                     if (typeof render === 'function') render();
-                    console.log('✅ تم تحديث البيانات بنجاح');
+                    console.log('✅ تم تحديث البيانات من السيرفر بنجاح');
                 }
             } catch (e) {
-                console.error('❌ فشل التحديث:', e);
+                console.error('خطأ في جلب البيانات:', e);
             }
         }
-    }, 1000); // ثانية واحدة بعد ما الصفحة تفتح
+    }, 500); 
 });
 </script>
 
