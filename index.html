@@ -899,27 +899,43 @@ async function loadNormalizedReadLayer(){
   try{localStorage.setItem('insuranceTrial', JSON.stringify({...state, records: activeRecords.slice(0, 300), archivedRecords: archivedRecords.slice(0, 100)}));}catch(lsErr){console.warn('localStorage cache skipped:', lsErr);}
 }
 
-async function loadCloud(){
+async function loadCloud() {
     try {
-        // 1. بنجيب الإعدادات من السلة القديمة عشان محتاجينها
+        // 1. بنجيب الإعدادات
         const { data: settingsData } = await sb.from('insurance_app_state').select('settings').eq('id', 'main').maybeSingle();
         if (settingsData && settingsData.settings) {
             settings = settingsData.settings;
             localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
         }
 
-        // 2. بنجيب الشركات والسجلات من الجداول الجديدة
-        const { data: companies, error: cErr } = await sb.from('tc_companies').select('*');
-        const { data: records, error: rErr } = await sb.from('tc_insurance_records').select('*');
-        
-        if (cErr || rErr) throw new Error('خطأ في تحميل البيانات من الجداول');
+        // 2. بنجيب كل السجلات (أكثر من 1000) باستخدام الترقيم مع ربط اسم الشركة مباشرة
+        let allRecords = [];
+        let from = 0;
+        const step = 1000;
+        let hasMore = true;
 
-        // 3. بنحولهم للشكل اللي الواجهة بتحبه
-        const mappedRecords = records.map(r => {
-            const comp = companies.find(c => c.id === r.company_id);
+        while (hasMore) {
+            const { data, error } = await sb.from('tc_insurance_records')
+                .select('*, tc_companies(name)')
+                .range(from, from + step - 1);
+            
+            if (error) throw new Error('خطأ في تحميل السجلات');
+            
+            allRecords = allRecords.concat(data);
+            
+            if (data.length < step) {
+                hasMore = false; // خلصنا كل السجلات
+            } else {
+                from += step; // نروح للدفعة اللي بعدها
+            }
+        }
+
+        // 3. بنحولهم للشكل القديم
+        const mappedRecords = allRecords.map(r => {
             return {
                 id: r.id,
-                company: comp ? comp.name : 'غير معروف',
+                // هنا بنجيب الاسم مباشرة من الجدول المربوط
+                company: r.tc_companies ? r.tc_companies.name : 'غير معروف',
                 insurer: r.insurer || '',
                 provider: r.provider || '',
                 expiry: r.expiry || '',
@@ -931,10 +947,11 @@ async function loadCloud(){
 
         state.records = mappedRecords;
         localStorage.setItem('insuranceTrial', JSON.stringify(state));
+        if (typeof render === 'function') render();
+        console.log('✅ تم سحب وربط البيانات بالكامل بنجاح!');
         
     } catch (error) {
-        console.error('فشل تحميل البيانات:', error);
-        throw error;
+        console.error('❌ فشل التحميل:', error);
     }
 }
 let saveTimer;
