@@ -367,7 +367,7 @@ $('company').addEventListener('change',()=>{let name=$('company').value.trim(),r
         $('saveBtn').disabled = false;
         $('saveBtn').textContent = 'حفظ السجل';
     }
-};catch(err){console.error(err);alert('تعذر حفظ السجل في Supabase: '+(err.message||err))}finally{btn.disabled=false}};$('search').oninput=render;
+};{console.error(err);alert('تعذر حفظ السجل في Supabase: '+(err.message||err))}finally{btn.disabled=false}};$('search').oninput=render;
 $('insurer').oninput=()=>{let v=$('insurer').value.trim();$('insurerSearchHint').textContent=v&&!state.insurers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
 $('provider').oninput=()=>{let v=$('provider').value.trim();$('providerSearchHint').textContent=v&&!state.providers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
 $('insurer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('provider').focus()}};
