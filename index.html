@@ -367,8 +367,30 @@ $('company').addEventListener('change',()=>{let name=$('company').value.trim(),r
         $('saveBtn').disabled = false;
         $('saveBtn').textContent = 'حفظ السجل';
     }
-}
-
+};$('search').oninput=render;
+$('insurer').oninput=()=>{let v=$('insurer').value.trim();$('insurerSearchHint').textContent=v&&!state.insurers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
+$('provider').oninput=()=>{let v=$('provider').value.trim();$('providerSearchHint').textContent=v&&!state.providers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
+$('insurer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('provider').focus()}};
+$('provider').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('expiry').focus()}};
+$('showArchivedBtn').onclick=()=>{$('archivedCompaniesBox').classList.remove('hidden');renderArchivedCompanies();$('archivedCompaniesBox').scrollIntoView({behavior:'smooth',block:'start'})};
+$('hideArchivedBtn').onclick=()=>$('archivedCompaniesBox').classList.add('hidden');function insuranceDisplay(r){let parts=[String(r.insurer||'').trim(),String(r.provider||'').trim()].filter(Boolean);return [...new Set(parts.map(x=>x.toLocaleLowerCase()))].length===1?parts[0]||'—':parts.join(' - ')||'—'}
+function allPreviousInsurance(company,currentRecord){let items=[],seen=new Set(),add=(label,value)=>{value=String(value||'').trim();if(!value||value==='—')return;let key=value.toLocaleLowerCase();if(seen.has(key))return;seen.add(key);items.push(label?`${label}: ${value}`:value)};companyRows(company).filter(r=>r.id!==currentRecord.id).forEach(r=>add(r.expiry?String(r.expiry).slice(0,4):'سابق',insuranceDisplay(r)));add('التأمين السابق',currentRecord.previousInsurance||currentRecord.last);add('2025',currentRecord.insurance2025||currentRecord.y2025);return items.join(' | ')||'—'}
+function uniqueUpdatedCompanies(rows){let map=new Map();rows.forEach(r=>{let key=companyKey(r.company),stamp=String(r.updatedAt||r.createdAt||'');if(!map.has(key)||stamp>String(map.get(key).updatedAt||map.get(key).createdAt||''))map.set(key,r)});return [...map.values()].map(r=>({...r,allPreviousInsurance:allPreviousInsurance(r.company,r)}))}
+function updatedPeriodTable(rows){if(!rows.length)return '<p>لا توجد نتائج.</p>';return `<table><thead><tr><th>الشركة</th><th>شركة التأمين ومقدم الخدمة</th><th>تاريخ الانتهاء</th><th>كل التأمينات السابقة</th><th>ملاحظات</th></tr></thead><tbody>${rows.map(r=>`<tr><td><button type="button" class="company-link" data-company="${esc(r.company)}">${esc(r.company)}</button></td><td>${esc(insuranceDisplay(r))}</td><td>${esc(r.expiry||'—')}</td><td>${esc(r.allPreviousInsurance||'—')}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}</tbody></table>`}
+$('periodBtn').onclick=()=>{
+  const f=$('from').value,t=$('to').value,dateType=$('periodDateType').value||'expiry';
+  const source=visibleRecords();
+  // Build once, not once for every record. This keeps search fast with thousands of rows.
+  const firstByCompany=new Map();
+  if(dateType==='newAdditions'){
+    for(const r of source){
+      if(r.registrationType==='history')continue;
+      const k=normCompany(r.company);if(!k)continue;
+      const stamp=String(r.createdAt||r.updatedAt||'').slice(0,10);
+      const prev=firstByCompany.get(k);
+      if(!prev||stamp&&(!prev.stamp||stamp<prev.stamp)||(stamp===prev.stamp&&Number(r.id||0)<Number(prev.row.id||0)))firstByCompany.set(k,{row:r,stamp});
+    }
+  }
   let rows=source.filter(r=>{
     if(dateType==='createdAt'&&r.registrationType==='history')return false;
     if(dateType==='newAdditions'){
