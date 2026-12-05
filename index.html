@@ -1121,24 +1121,43 @@ function install(){if(q('taskCenter'))return;ensure();const aside=document.query
 window.addEventListener('load',()=>setTimeout(install,500));
 })();
 </script><script>
+// كود المزامنة التلقائية: بيستنى لما تسجل دخول، وبعدين يجيب أحدث داتا من السيرفر
 window.addEventListener('load', () => {
-    setTimeout(async () => {
+    const syncInterval = setInterval(async () => {
         const app = document.getElementById('app');
-        if (app && !app.classList.contains('hidden') && window.authClient) {
-            try {
-                const { data } = await window.authClient.from('insurance_app_state').select('state, settings').eq('id', 'main').maybeSingle();
-                if (data && data.state) {
-                    state = data.state;
-                    if (data.settings) settings = data.settings;
-                    localStorage.setItem('insuranceTrial', JSON.stringify(state));
-                    localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
-                    if (typeof render === 'function') render();
+        
+        // لو التطبيق اتفتح (يعني المستخدم دخل)
+        if (app && !app.classList.contains('hidden')) {
+            clearInterval(syncInterval); // بنوقف البحث
+            
+            const client = window.authClient || window.supabase;
+            if (client) {
+                try {
+                    console.log('⏳ جاري مزامنة البيانات من السيرفر...');
+                    // بنجيب الداتا مباشرة
+                    const { data, error } = await client.from('insurance_app_state').select('state, settings').eq('id', 'main').single();
+                    
+                    if (error) throw error;
+                    
+                    if (data && data.state) {
+                        // بنحدث الذاكرة
+                        state = data.state;
+                        if (data.settings) settings = data.settings;
+                        
+                        // بنحفظ في المتصفح (عشان نمسح النسخة القديمة)
+                        localStorage.setItem('insuranceTrial', JSON.stringify(state));
+                        localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
+                        
+                        // بنعيد رسم الشاشة بالبيانات الجديدة
+                        if (typeof render === 'function') render();
+                        console.log('✅ تم تحديث البيانات بنجاح من السيرفر');
+                    }
+                } catch (e) {
+                    console.error('❌ فشل سحب البيانات:', e);
                 }
-            } catch (e) {
-                console.error('خطأ في جلب البيانات:', e);
             }
         }
-    }, 1000);
+    }, 1000); // بيفحص كل ثانية لحد ما تلاقي التطبيق فتح
 });
 </script>
 
