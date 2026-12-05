@@ -394,19 +394,34 @@ $('periodBtn').onclick=()=>{
   $('periodRecordCount').textContent=rows.length;
   $('periodResults').innerHTML=rows.length?(dateType==='updatedAt'?updatedPeriodTable(rows):table(rows)):(dateType==='newAdditions'?'<p class="warn">لا توجد إضافات جديدة في الفترة المحددة. وسّع تاريخ «من» أو اتركه فارغًا لرؤية أول إضافة لكل شركة.</p>':dateType==='updatedAt'?'<p class="warn">لا توجد تحديثات في الفترة المحددة. السجلات القديمة التي لا تحتوي تاريخ تحديث تستخدم تاريخ الإضافة تلقائيًا.</p>':'<p>لا توجد نتائج.</p>');
 };
-$('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};function exportTable(id,name){let area=document.getElementById(id);if(!area||!area.querySelector('table')){alert('اعمل البحث أولًا حتى تظهر النتائج ثم اضغط تصدير Excel');return;}
-if(!accounts[session].exportExcel||!settings.enableExcel){msg('ليس لديك صلاحية تصدير Excel');return}
-let source=$(id);if(!source||!source.innerHTML.trim()){msg('لا توجد بيانات للتصدير');return}
-let wrap=document.createElement('div');wrap.innerHTML=source.innerHTML;
-wrap.querySelectorAll('table').forEach(table=>{
- // حذف خانة كل التأمينات السابقة الموجودة أصلًا قبل إنشاء النسخة المجمعة، لمنع تكرار العمود
- let initialHeaders=[...table.querySelectorAll('thead th')];
- let existingHistoryIndex=initialHeaders.findIndex(h=>h.textContent.trim()==='كل التأمينات السابقة');
- if(existingHistoryIndex>=0){
-  initialHeaders[existingHistoryIndex].remove();
-  table.querySelectorAll('tbody tr').forEach(row=>{let cells=[...row.children];if(cells[existingHistoryIndex])cells[existingHistoryIndex].remove()});
- }
- let headers=[...table.querySelectorAll('thead th')],texts=headers.map(h=>h.textContent.trim()),insurerIndex=texts.findIndex(x=>x==='شركة التأمين'),providerIndex=texts.findIndex(x=>x==='مقدم الخدمة'),companyIndex=texts.findIndex(x=>x==='الشركة'),expiryIndex=texts.findIndex(x=>/تاريخ الانتهاء/.test(x)),removeIndexes=[];
+$('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};function exportTable(id,name){
+    let area=document.getElementById(id);
+    if(!area||!area.querySelector('table')){
+        alert('اعمل البحث أولًا حتى تظهر النتائج ثم اضغط تصدير Excel');
+        return;
+    }
+    if(!accounts[session].exportExcel||!settings.enableExcel){
+        msg('ليس لديك صلاحية تصدير Excel');
+        return;
+    }
+
+    try {
+        let table = area.querySelector('table');
+        let ws = XLSX.utils.table_to_sheet(table, { raw: true });
+        
+        let finalName = String(name || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
+        
+        let wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "البيانات");
+        
+        XLSX.writeFile(wb, finalName);
+        msg('تم تصدير الملف بنجاح');
+    } catch (error) {
+        console.error(error);
+        msg('حدث خطأ أثناء تصدير الملف');
+    }
+}
+  let headers=[...table.querySelectorAll('thead th')],texts=headers.map(h=>h.textContent.trim()),insurerIndex=texts.findIndex(x=>x==='شركة التأمين'),providerIndex=texts.findIndex(x=>x==='مقدم الخدمة'),companyIndex=texts.findIndex(x=>x==='الشركة'),expiryIndex=texts.findIndex(x=>/تاريخ الانتهاء/.test(x)),removeIndexes=[];
  // إضافة خانة واحدة تجمع كل التأمينات السابقة تحت بعضها
  let historyHeader=document.createElement('th');historyHeader.textContent='كل التأمينات السابقة';
  let notesHeaderIndex=texts.findIndex(x=>x==='ملاحظات');
