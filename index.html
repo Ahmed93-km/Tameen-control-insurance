@@ -908,7 +908,7 @@ async function loadCloud() {
             localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
         }
 
-        // 2. بنجيب كل الشركات على دفعات مرتبة حسب الـ id
+        // 2. بنجيب كل الشركات على دفعات (وهنا غيرنا name لـ company_name)
         let allCompanies = [];
         let fromComp = 0;
         const STEP = 500;
@@ -916,7 +916,7 @@ async function loadCloud() {
 
         while (hasMoreCompanies) {
             const { data, error } = await sb.from('tc_companies')
-                .select('id, name')
+                .select('id, company_name') 
                 .order('id', { ascending: true })
                 .range(fromComp, fromComp + STEP - 1);
                 
@@ -927,11 +927,11 @@ async function loadCloud() {
             if (data.length < STEP) hasMoreCompanies = false;
         }
 
-        // عمل قاموس سريع للربط
+        // عمل قاموس سريع للربط باستخدام company_name
         const companyMap = {};
-        allCompanies.forEach(c => { companyMap[c.id] = c.name; });
+        allCompanies.forEach(c => { companyMap[c.id] = c.company_name; });
 
-        // 3. بنجيب كل السجلات على دفعات مرتبة حسب الـ id
+        // 3. بنجيب كل السجلات
         let allRecords = [];
         let fromRec = 0;
         let hasMoreRecords = true;
@@ -949,7 +949,7 @@ async function loadCloud() {
             if (data.length < STEP) hasMoreRecords = false;
         }
 
-        // 4. تجميع البيانات للشكل اللي البرنامج بيفهمه
+        // 4. تجميع البيانات
         const mappedRecords = allRecords.map(r => {
             return {
                 id: r.id,
