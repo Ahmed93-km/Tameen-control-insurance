@@ -462,7 +462,83 @@ function cloudNotice(text,color='#0f918c'){let n=document.getElementById('cloudS
 async function profileFor(uid){const {data,error}=await sb.from('profiles').select('*').eq('id',uid).single();if(error)throw error;return data}
 function accountFromProfile(p){let perms=p.permissions||{};return {name:p.display_name||p.username,username:p.username,role:p.role||'viewer',accessScope:p.access_scope||'all',allowedProviders:p.allowed_providers||[],status:p.status||'active',view:true,history:true,period:true,...perms,export:!!(perms.exportExcel||perms.exportPdf)}}
 async function enter(user){const p=await profileFor(user.id);if(p.status==='disabled'){await sb.auth.signOut();throw Error('هذا الحساب موقوف')};session=user.id;accounts[user.id]=accountFromProfile(p);document.getElementById('loginScreen').classList.add('hidden');document.getElementById('app').classList.remove('hidden');applyPermissions();let a=accounts[session];if(a.accessScope==='selected_providers'){let names=(a.allowedProviders||[]).join('، ')||'لا يوجد';document.getElementById('currentRole').textContent+=' | النطاق: '+names;let pc=document.getElementById('providerCard');if(pc)pc.classList.add('hidden')}bindDashboard();render();cloudNotice('متصل بـ Supabase Auth ✓')}
-async function loadCloud(){const {data,error}=await sb.from('insurance_app_state').select('state,settings').eq('id','main').maybeSingle();if(error)throw error;if(data){if(data.state){state=data.state;localStorage.setItem('insuranceTrial',JSON.stringify(state))}if(data.settings){settings=data.settings;localStorage.setItem('insuranceTrialSettings',JSON.stringify(settings))}}}
+async function loadNormalizedReadLayer(){
+  const [compRes, recRes, insRes, provRes] = await Promise.all([
+    sb.from('tc_companies').select('id,company_name,general_notes,is_archived,archived_at,archived_by,created_at,updated_at'),
+    sb.from('tc_insurance_records').select('id,company_id,insurer_id,service_provider_id,policy_number,start_date,expiry_date,insurance_value,premium_value,notes,is_current,previous_record_id,registration_type,legacy_id,created_at,updated_at'),
+    sb.from('tc_insurers').select('id,name'),
+    sb.from('tc_service_providers').select('id,name')
+  ]);
+  if(compRes.error) throw compRes.error;
+  if(recRes.error) throw recRes.error;
+
+  const insurersMap = new Map((insRes.data||[]).map(x => [x.id, x.name]));
+  const providersMap = new Map((provRes.data||[]).map(x => [x.id, x.name]));
+  const companiesMap = new Map((compRes.data||[]).map(c => [c.id, c]));
+
+  const activeRecords = [];
+  const archivedRecords = [];
+  const companyProfiles = {};
+
+  (compRes.data||[]).forEach(c => {
+    const key = String(c.company_name||'').trim().toLocaleLowerCase();
+    if(key) companyProfiles[key] = { id: c.id, notes: c.general_notes || '' };
+  });
+
+  (recRes.data||[]).forEach(r => {
+    const comp = companiesMap.get(r.company_id);
+    if(!comp) return;
+    const mapped = {
+      id: r.id,
+      companyId: r.company_id,
+      company: comp.company_name || '',
+      insurerId: r.insurer_id || null,
+      insurer: insurersMap.get(r.insurer_id) || '',
+      providerId: r.service_provider_id || null,
+      provider: providersMap.get(r.service_provider_id) || '',
+      expiry: r.expiry_date || '',
+      startDate: r.start_date || '',
+      policyNumber: r.policy_number || '',
+      notes: r.notes || '',
+      isCurrent: !!r.is_current,
+      previousRecordId: r.previous_record_id || null,
+      registrationType: r.registration_type || (r.is_current ? 'new' : 'history'),
+      createdAt: r.created_at ? String(r.created_at).slice(0,10) : '',
+      updatedAt: r.updated_at || ''
+    };
+    if(comp.is_archived){
+      mapped.archivedAt = comp.archived_at || '';
+      archivedRecords.push(mapped);
+    } else {
+      activeRecords.push(mapped);
+    }
+  });
+
+  const insurerNames = (insRes.data||[]).map(x => x.name).filter(Boolean);
+  const providerNames = (provRes.data||[]).map(x => x.name).filter(Boolean);
+
+  state = {
+    ...state,
+    insurers: insurerNames.length ? insurerNames : (state.insurers||[]),
+    providers: providerNames.length ? providerNames : (state.providers||[]),
+    records: activeRecords,
+    archivedRecords: archivedRecords,
+    companyProfiles: companyProfiles
+  };
+  localStorage.setItem('insuranceTrial', JSON.stringify(state));
+}
+async function loadCloud(){
+  const {data,error}=await sb.from('insurance_app_state').select('settings').eq('id','main').maybeSingle();
+  if(error)throw error;
+  if(data&&data.settings){settings=data.settings;localStorage.setItem('insuranceTrialSettings',JSON.stringify(settings))}
+  try{
+    await loadNormalizedReadLayer();
+  }catch(readErr){
+    console.warn('Fallback to legacy state read:', readErr);
+    const legacy=await sb.from('insurance_app_state').select('state').eq('id','main').maybeSingle();
+    if(legacy.data&&legacy.data.state){state=legacy.data.state;localStorage.setItem('insuranceTrial',JSON.stringify(state))}
+  }
+}
 let saveTimer;async function saveCloud(){if(!session)return;const {error}=await sb.from('insurance_app_state').upsert({id:'main',state,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(error){console.error(error);cloudNotice('تعذر الحفظ السحابي','#dc2626')}else cloudNotice('تم الحفظ على Supabase ✓')}
 const oldPersist=persist;persist=function(){oldPersist();clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,650)};
 loginBtn.onclick=async()=>{
