@@ -1095,35 +1095,47 @@ function install(){if(q('taskCenter'))return;ensure();const aside=document.query
 window.addEventListener('load',()=>setTimeout(install,500));
 })();
 </script><script>
-// كود المزامنة الجديد (باستخدام window.authClient عشان يشتغل صح)
+// كود مزامنة ذكي: بيستنى لحد ما تسجل دخول وتفتح الصفحة، وبعدين يسحب الداتا
 window.addEventListener('load', () => {
-    setTimeout(async () => {
+    let syncAttempts = 0;
+    
+    const checkLoginInterval = setInterval(async () => {
+        syncAttempts++;
         const app = document.getElementById('app');
         
+        // لو دخلنا الصفحة الرئيسية (شاشة الدخول اختفت)
         if (app && !app.classList.contains('hidden')) {
-            // هنا استخدمنا window.authClient بدل sb
-            const client = window.authClient || window.supabase;
+            clearInterval(checkLoginInterval); // وقف البحث
             
-            if (client) {
+            if (window.authClient) {
                 try {
-                    const { data, error } = await client.from('insurance_app_state').select('state, settings').eq('id', 'main').maybeSingle();
+                    console.log('⏳ جاري سحب البيانات من السيرفر...');
+                    const { data, error } = await window.authClient.from('insurance_app_state').select('state, settings').eq('id', 'main').maybeSingle();
                     
                     if (data && data.state) {
+                        // تحديث الذاكرة
                         state = data.state;
                         if (data.settings) settings = data.settings;
                         
+                        // مسح الكاش القديم وحفظ الجديد
                         localStorage.setItem('insuranceTrial', JSON.stringify(state));
                         localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
                         
+                        // إعادة رسم الشاشة بالبيانات الجديدة
                         if (typeof render === 'function') render();
-                        console.log('✅ تم تحديث البيانات من السيرفر بنجاح');
+                        
+                        console.log('✅ تم تحديث البيانات من السيرفر بنجاح! (أول مرة)');
                     }
                 } catch (e) {
-                    console.error('❌ فشل سحب البيانات من السيرفر:', e);
+                    console.error('❌ فشل سحب البيانات:', e);
                 }
             }
         }
-    }, 1500); 
+        
+        // لو حاولنا 15 مرة (15 ثانية) ولسه مدخلناش، بنوقف
+        if (syncAttempts > 15) clearInterval(checkLoginInterval);
+        
+    }, 1000); // بيحاول كل ثانية
 });
 </script>
 
