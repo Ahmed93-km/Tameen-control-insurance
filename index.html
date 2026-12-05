@@ -317,8 +317,14 @@ $('company').addEventListener('input',()=>{
  if(!name||!companyRows(name).length)clearCompanyDependentFields();
 });
 $('company').addEventListener('change',()=>{let name=$('company').value.trim(),rows=companyRows(name);if(!rows.length){$('company').dataset.existing='';$('saveBtn').textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('expiry').value='';$('notes').value='';return}let latest=rows.find(r=>r.expiry)||rows[0];$('company').dataset.existing='1';$('insurer').value=latest.insurer||'';$('provider').value=latest.provider||'';$('notes').value=latest.notes||'';$('expiry').value=latest.expiry||'';$('saveBtn').textContent='حفظ التجديد الجديد';msg('تم تحميل بيانات الشركة المسجلة. يمكنك تعديلها قبل حفظ التجديد.')});$('saveBtn').onclick = async () => {
-    if (!accounts[session].add) { msg('ليس لديك صلاحية الإضافة'); return; }
-    let c = $('company').value.trim(), i = $('insurer').value.trim(), p = $('provider').value.trim(), e = normalizeShortDate($('expiry').value);
+    if (!accounts[session] || !accounts[session].add) { msg('ليس لديك صلاحية الإضافة'); return; }
+    
+    let c = $('company').value.trim();
+    let i = $('insurer').value.trim();
+    let p = $('provider').value.trim();
+    let e = normalizeShortDate($('expiry').value);
+    let n = $('notes').value.trim();
+    
     if ($('expiry').value && !e) { msg('تاريخ الانتهاء غير صحيح'); $('expiry').focus(); return; }
     if (!c || !i || !e) { msg('أكمل البيانات المطلوبة'); return; }
 
@@ -327,37 +333,62 @@ $('company').addEventListener('change',()=>{let name=$('company').value.trim(),r
 
     try {
         // 1. إضافة الشركة لو مش موجودة
-        let { data: comp } = await sb.from('tc_companies').select('id').eq('name', c).maybeSingle();
+        let { data: comp } = await sb.from('tc_companies').select('id').eq('company_name', c).maybeSingle();
         let compId;
         if (!comp) {
-            const { data: newComp, error: cErr } = await sb.from('tc_companies').insert([{ name: c }]).select().single();
+            const { data: newComp, error: cErr } = await sb.from('tc_companies').insert([{ company_name: c }]).select().single();
             if (cErr) throw cErr;
             compId = newComp.id;
         } else {
             compId = comp.id;
         }
 
-        // 2. إضافة سجل التأمين
+        // 2. إضافة شركة التأمين لو مش موجودة
+        let insurerId = null;
+        if (i) {
+            let { data: ins } = await sb.from('tc_insurers').select('id').eq('name', i).maybeSingle();
+            if (!ins) {
+                const { data: newIns, error: iErr } = await sb.from('tc_insurers').insert([{ name: i }]).select().single();
+                if (iErr) throw iErr;
+                insurerId = newIns.id;
+            } else {
+                insurerId = ins.id;
+            }
+        }
+
+        // 3. إضافة مقدم الخدمة لو مش موجود
+        let providerId = null;
+        if (p) {
+            let { data: prov } = await sb.from('tc_service_providers').select('id').eq('name', p).maybeSingle();
+            if (!prov) {
+                const { data: newProv, error: pErr } = await sb.from('tc_service_providers').insert([{ name: p }]).select().single();
+                if (pErr) throw pErr;
+                providerId = newProv.id;
+            } else {
+                providerId = prov.id;
+            }
+        }
+
+        // 4. إضافة السجل في جدول السجلات الجديد
         const { error: rErr } = await sb.from('tc_insurance_records').insert([{
             company_id: compId,
-            insurer: i,
-            provider: p,
-            expiry: e,
-            notes: $('notes').value.trim()
+            insurer_id: insurerId,
+            service_provider_id: providerId,
+            expiry_date: e,
+            notes: n
         }]);
         if (rErr) throw rErr;
 
         msg('تم حفظ السجل بنجاح في قاعدة البيانات الجديدة');
         
-        ['company', 'expiry', 'notes'].forEach(x => $(x).value = '');
-        $('company').dataset.existing = '';
-        $('saveBtn').textContent = 'حفظ السجل';
+        $('company').value = '';
+        $('expiry').value = '';
+        $('notes').value = '';
         $('insurer').value = '';
         $('provider').value = '';
-        $('insurerSearchHint').textContent = '';
-        $('providerSearchHint').textContent = '';
-
-        // 3. تحديث الشاشة بالبيانات الجديدة
+        $('company').dataset.existing = '';
+        
+        // تحديث الشاشة بالبيانات الجديدة
         await loadCloud();
         render();
         
@@ -367,6 +398,7 @@ $('company').addEventListener('change',()=>{let name=$('company').value.trim(),r
         $('saveBtn').disabled = false;
         $('saveBtn').textContent = 'حفظ السجل';
     }
+};
 };$('search').oninput=render;
 $('insurer').oninput=()=>{let v=$('insurer').value.trim();$('insurerSearchHint').textContent=v&&!state.insurers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
 $('provider').oninput=()=>{let v=$('provider').value.trim();$('providerSearchHint').textContent=v&&!state.providers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
@@ -908,58 +940,48 @@ async function loadCloud() {
             localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
         }
 
-        // 2. بنجيب كل الشركات على دفعات (وهنا غيرنا name لـ company_name)
-        let allCompanies = [];
-        let fromComp = 0;
-        const STEP = 500;
-        let hasMoreCompanies = true;
+        // 2. بنجيب كل الشركات
+        let allCompanies = [], fromComp = 0;
+        while (true) {
+            const { data } = await sb.from('tc_companies').select('id, company_name').order('id').range(fromComp, fromComp + 999);
+            if (!data || data.length === 0) break;
+            allCompanies = allCompanies.concat(data); fromComp += 1000; if (data.length < 1000) break;
+        }
+        const companyMap = {}; allCompanies.forEach(c => companyMap[c.id] = c.company_name);
 
-        while (hasMoreCompanies) {
-            const { data, error } = await sb.from('tc_companies')
-                .select('id, company_name') 
-                .order('id', { ascending: true })
-                .range(fromComp, fromComp + STEP - 1);
-                
-            if (error) throw new Error('خطأ في تحميل الشركات: ' + error.message);
-            
-            allCompanies = allCompanies.concat(data);
-            fromComp += STEP;
-            if (data.length < STEP) hasMoreCompanies = false;
+        // 3. بنجيب شركات التأمين
+        let insurerMap = {};
+        const { data: insData } = await sb.from('tc_insurers').select('id, name');
+        if (insData) insData.forEach(i => insurerMap[i.id] = i.name);
+
+        // 4. بنجيب مقدمي الخدمة
+        let providerMap = {};
+        const { data: provData } = await sb.from('tc_service_providers').select('id, name');
+        if (provData) provData.forEach(p => providerMap[p.id] = p.name);
+
+        // 5. بنجيب كل السجلات
+        let allRecords = [], fromRec = 0;
+        while (true) {
+            const { data } = await sb.from('tc_insurance_records').select('*').order('id').range(fromRec, fromRec + 999);
+            if (!data || data.length === 0) break;
+            allRecords = allRecords.concat(data); fromRec += 1000; if (data.length < 1000) break;
         }
 
-        // عمل قاموس سريع للربط باستخدام company_name
-        const companyMap = {};
-        allCompanies.forEach(c => { companyMap[c.id] = c.company_name; });
-
-        // 3. بنجيب كل السجلات
-        let allRecords = [];
-        let fromRec = 0;
-        let hasMoreRecords = true;
-
-        while (hasMoreRecords) {
-            const { data, error } = await sb.from('tc_insurance_records')
-                .select('*')
-                .order('id', { ascending: true })
-                .range(fromRec, fromRec + STEP - 1);
-                
-            if (error) throw new Error('خطأ في تحميل السجلات: ' + error.message);
-            
-            allRecords = allRecords.concat(data);
-            fromRec += STEP;
-            if (data.length < STEP) hasMoreRecords = false;
-        }
-
-        // 4. تجميع البيانات
+        // 6. التجميع والربط (Mapping)
         const mappedRecords = allRecords.map(r => {
+            const legacy = r.legacy_payload || {};
+            const insurerName = insurerMap[r.insurer_id] || legacy.insurer || '—';
+            const providerName = providerMap[r.service_provider_id] || legacy.provider || '—';
+            
             return {
                 id: r.id,
-                company: companyMap[r.company_id] || 'غير معروف',
-                insurer: r.insurer || '',
-                provider: r.provider || '',
-                expiry: r.expiry || '',
-                notes: r.notes || '',
-                createdAt: r.created_at ? r.created_at.split('T')[0] : '',
-                previousInsurance: r.previous_insurance || ''
+                company: companyMap[r.company_id] || legacy.company || 'غير معروف',
+                insurer: insurerName,
+                provider: providerName,
+                expiry: r.expiry_date || legacy.expiry || '', 
+                notes: r.notes || legacy.notes || '',
+                createdAt: r.created_at ? r.created_at.split('T')[0] : (legacy.createdAt || ''),
+                previousInsurance: legacy.previousInsurance || ''
             };
         });
 
@@ -967,7 +989,7 @@ async function loadCloud() {
         localStorage.setItem('insuranceTrial', JSON.stringify(state));
         
         if (typeof render === 'function') render();
-        console.log('✅ عدد الشركات المحملة:', allCompanies.length, '| عدد السجلات:', allRecords.length);
+        console.log('✅ تم تحميل البيانات من الجداول الجديدة بنجاح');
 
     } catch (error) {
         console.error('❌ فشل التحميل:', error);
