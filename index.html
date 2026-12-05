@@ -420,8 +420,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
         console.error(error);
         msg('حدث خطأ أثناء تصدير الملف');
     }
-}
-  let headers=[...table.querySelectorAll('thead th')],texts=headers.map(h=>h.textContent.trim()),insurerIndex=texts.findIndex(x=>x==='شركة التأمين'),providerIndex=texts.findIndex(x=>x==='مقدم الخدمة'),companyIndex=texts.findIndex(x=>x==='الشركة'),expiryIndex=texts.findIndex(x=>/تاريخ الانتهاء/.test(x)),removeIndexes=[];
+ let headers=[...table.querySelectorAll('thead th')],texts=headers.map(h=>h.textContent.trim()),insurerIndex=texts.findIndex(x=>x==='شركة التأمين'),providerIndex=texts.findIndex(x=>x==='مقدم الخدمة'),companyIndex=texts.findIndex(x=>x==='الشركة'),expiryIndex=texts.findIndex(x=>/تاريخ الانتهاء/.test(x)),removeIndexes=[];
  // إضافة خانة واحدة تجمع كل التأمينات السابقة تحت بعضها
  let historyHeader=document.createElement('th');historyHeader.textContent='كل التأمينات السابقة';
  let notesHeaderIndex=texts.findIndex(x=>x==='ملاحظات');
