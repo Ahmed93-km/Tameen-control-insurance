@@ -336,75 +336,78 @@ $('periodBtn').onclick=()=>{
   $('periodRecordCount').textContent=rows.length;
   $('periodResults').innerHTML=rows.length?(dateType==='updatedAt'?updatedPeriodTable(rows):table(rows)):(dateType==='newAdditions'?'<p class="warn">لا توجد إضافات جديدة في الفترة المحددة. وسّع تاريخ «من» أو اتركه فارغًا لرؤية أول إضافة لكل شركة.</p>':dateType==='updatedAt'?'<p class="warn">لا توجد تحديثات في الفترة المحددة. السجلات القديمة التي لا تحتوي تاريخ تحديث تستخدم تاريخ الإضافة تلقائيًا.</p>':'<p>لا توجد نتائج.</p>');
 };
-$('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};function exportTable(id,name){
-    let area=document.getElementById(id);
-    if(!area||!area.querySelector('table')){
+$('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};function exportTable(id, name) {
+    let area = document.getElementById(id);
+    if (!area || !area.querySelector('table')) {
         alert('اعمل البحث أولًا حتى تظهر النتائج ثم اضغط تصدير Excel');
         return;
     }
-    if(!accounts[session].exportExcel||!settings.enableExcel){
+    if (!accounts[session].exportExcel || !settings.enableExcel) {
         msg('ليس لديك صلاحية تصدير Excel');
         return;
     }
 
     try {
         let table = area.querySelector('table');
+        // تحويل الجدول لمصفوفة بيانات
         let ws = XLSX.utils.table_to_sheet(table, { raw: true });
-        
-        let finalName = String(name || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
-        
+        let data = XLSX.utils.sheet_to_json(ws, { header: 1 });
+
+        // إضافة عمود التأمينات السابقة (لو مش موجود)
+        let headers = data[0];
+        let historyColIndex = headers.indexOf('كل التأمينات السابقة');
+        if (historyColIndex === -1) {
+            headers.push('كل التأمينات السابقة');
+            historyColIndex = headers.length - 1;
+            
+            let companyIndex = headers.indexOf('الشركة');
+            let expiryIndex = headers.indexOf('تاريخ الانتهاء');
+
+            for (let i = 1; i < data.length; i++) {
+                let row = data[i];
+                let company = companyIndex >= 0 ? String(row[companyIndex] || '') : '';
+                let expiry = expiryIndex >= 0 ? String(row[expiryIndex] || '') : '';
+                
+                let isoExpiry = expiry;
+                let m = expiry.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+                if (m) isoExpiry = `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+                
+                let companyRecords = (state.records || []).filter(r => companyMatch(r.company, company)).sort((a, b) => String(b.expiry || '').localeCompare(String(a.expiry || '')));
+                let rec = companyRecords.find(r => String(r.expiry || '') === isoExpiry) || companyRecords[0] || {};
+                let currentYear = Number(String(rec.expiry || isoExpiry || '').slice(0, 4)) || new Date().getFullYear();
+                
+                let history = [], seen = new Set();
+                companyRecords.forEach(oldRec => {
+                    let year = Number(String(oldRec.expiry || '').slice(0, 4));
+                    if (!year || year >= currentYear) return;
+                    let value = [oldRec.insurer, oldRec.provider].filter(v => v && v !== '—').join(' - ');
+                    let key = year + '|' + value;
+                    if (value && !seen.has(key)) { seen.add(key); history.push(`${year}: ${value}`); }
+                });
+                if (rec.previousInsurance) {
+                    let year = currentYear - 1, key = year + '|' + rec.previousInsurance;
+                    if (!seen.has(key)) { seen.add(key); history.push(`${year}: ${rec.previousInsurance}`); }
+                }
+                
+                history.sort((a, b) => parseInt(b) - parseInt(a));
+                row[historyColIndex] = history.join(' | ') || '—';
+            }
+        }
+
+        // إنشاء الملف النهائي
+        let newWs = XLSX.utils.aoa_to_sheet(data);
         let wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "البيانات");
+        XLSX.utils.book_append_sheet(wb, newWs, "البيانات");
         
+        // تغيير الامتداد تلقائياً إلى xlsx
+        let finalName = String(name || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
         XLSX.writeFile(wb, finalName);
         msg('تم تصدير الملف بنجاح');
+        
     } catch (error) {
         console.error(error);
         msg('حدث خطأ أثناء تصدير الملف');
     }
-}
- let headers=[...table.querySelectorAll('thead th')],texts=headers.map(h=>h.textContent.trim()),insurerIndex=texts.findIndex(x=>x==='شركة التأمين'),providerIndex=texts.findIndex(x=>x==='مقدم الخدمة'),companyIndex=texts.findIndex(x=>x==='الشركة'),expiryIndex=texts.findIndex(x=>/تاريخ الانتهاء/.test(x)),removeIndexes=[];
- // إضافة خانة واحدة تجمع كل التأمينات السابقة تحت بعضها
- let historyHeader=document.createElement('th');historyHeader.textContent='كل التأمينات السابقة';
- let notesHeaderIndex=texts.findIndex(x=>x==='ملاحظات');
- let headRow=table.querySelector('thead tr');
- if(headRow){let notesHead=[...headRow.children][notesHeaderIndex];headRow.insertBefore(historyHeader,notesHead||null)}
- table.querySelectorAll('tbody tr').forEach(row=>{
-  let cells=[...row.children],company=companyIndex>=0&&cells[companyIndex]?cells[companyIndex].textContent.trim():'',expiry=expiryIndex>=0&&cells[expiryIndex]?cells[expiryIndex].textContent.trim():'';
-  let isoExpiry=expiry;
-  let m=expiry.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(m)isoExpiry=`${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
-  let companyRecords=(state.records||[]).filter(r=>companyMatch(r.company,company)).sort((a,b)=>String(b.expiry||'').localeCompare(String(a.expiry||'')));
-  let rec=companyRecords.find(r=>String(r.expiry||'')===isoExpiry)||companyRecords[0]||{};
-  let currentYear=Number(String(rec.expiry||isoExpiry||'').slice(0,4))||new Date().getFullYear();
-  let history=[],seen=new Set();
-  companyRecords.forEach(oldRec=>{
-   let year=Number(String(oldRec.expiry||'').slice(0,4));
-   if(!year||year>=currentYear)return;
-   let value=[oldRec.insurer,oldRec.provider].filter(v=>v&&v!=='—').join(' - ');
-   let key=year+'|'+value;
-   if(value&&!seen.has(key)){seen.add(key);history.push({year,value})}
-  });
-  if(rec.previousInsurance){let year=currentYear-1,key=year+'|'+rec.previousInsurance;if(!seen.has(key)){seen.add(key);history.push({year,value:rec.previousInsurance})}}
-  if(rec.insurance2025){let year=2025,key=year+'|'+rec.insurance2025;if(year<currentYear&&!seen.has(key)){seen.add(key);history.push({year,value:rec.insurance2025})}}
-  history.sort((a,b)=>b.year-a.year);
-  let historyCell=document.createElement('td');
-  if(history.length)historyCell.innerHTML=history.map(x=>`${x.year}: ${esc(x.value)}`).join('<br>');else historyCell.textContent='—';
-  let notesCell=notesHeaderIndex>=0?[...row.children][notesHeaderIndex]:null;
-  row.insertBefore(historyCell,notesCell||null);
- });
- // إعادة قراءة العناوين بعد إضافة أعمدة التاريخ
- headers=[...table.querySelectorAll('thead th')];texts=headers.map(h=>h.textContent.trim());
- insurerIndex=texts.findIndex(x=>x==='شركة التأمين');providerIndex=texts.findIndex(x=>x==='مقدم الخدمة');
- texts.forEach((x,i)=>{if(/تاريخ التسجيل|الإجراءات|إجراء/.test(x))removeIndexes.push(i)});
- if(insurerIndex>=0&&providerIndex>=0){headers[insurerIndex].textContent='شركة التأمين ومقدم الخدمة';table.querySelectorAll('tbody tr').forEach(row=>{let cells=[...row.children],a=cells[insurerIndex],b=cells[providerIndex];if(a&&b){let av=a.textContent.trim(),bv=b.textContent.trim();a.textContent=[av,bv].filter(v=>v&&v!=='—').join(' - ')||'—'}});removeIndexes.push(providerIndex)}
- [...new Set(removeIndexes)].sort((a,b)=>b-a).forEach(index=>{let hs=[...table.querySelectorAll('thead th')];if(hs[index])hs[index].remove();table.querySelectorAll('tbody tr').forEach(row=>{let cells=[...row.children];if(cells[index])cells[index].remove()})});
- table.setAttribute('border','1');table.setAttribute('dir','rtl');table.style.borderCollapse='collapse';table.style.width='100%';
- table.querySelectorAll('th').forEach(th=>{th.style.background='#1F4E78';th.style.color='#FFFFFF';th.style.fontWeight='bold';th.style.border='1px solid #7F8C8D';th.style.padding='8px';th.style.textAlign='center';th.style.verticalAlign='middle'});
- table.querySelectorAll('tbody tr').forEach((row,ri)=>{[...row.children].forEach(td=>{td.style.background=ri%2?'#D9EAF7':'#FFFFFF';td.style.border='1px solid #7F8C8D';td.style.padding='7px';td.style.verticalAlign='middle';td.style.whiteSpace='normal';td.style.msoNumberFormat='\\@'});});
-});
-let title='<div style="font-family:Arial;text-align:center;font-size:16pt;font-weight:bold;color:#1F4E78;margin-bottom:10px">تقرير الشركات والتأمين</div>';
-let css='<style>table{font-family:Arial,sans-serif;direction:rtl;border-collapse:collapse;width:100%}th,td{border:1px solid #7F8C8D;padding:7px}th{background:#1F4E78;color:white;font-weight:bold;text-align:center}tr:nth-child(even) td{background:#D9EAF7}td{vertical-align:middle}.expiry-expired{background:#F4CCCC!important}.expiry-soon{background:#FCE5CD!important}</style>';
-let blob=new Blob(['\ufeff<html dir="rtl"><head><meta charset="utf-8">'+css+'</head><body>'+title+wrap.innerHTML+'</body></html>'],{type:'application/vnd.ms-excel'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 
 // اختصارات وحركة سريعة بين الإضافة والسجلات
