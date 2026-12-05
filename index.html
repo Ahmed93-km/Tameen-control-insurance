@@ -1095,47 +1095,48 @@ function install(){if(q('taskCenter'))return;ensure();const aside=document.query
 window.addEventListener('load',()=>setTimeout(install,500));
 })();
 </script><script>
-// كود مزامنة ذكي: بيستنى لحد ما تسجل دخول وتفتح الصفحة، وبعدين يسحب الداتا
+// كود المزامنة مع شاشة تحميل (عشان البيانات تظهر صح من أول مرة)
 window.addEventListener('load', () => {
-    let syncAttempts = 0;
-    
-    const checkLoginInterval = setInterval(async () => {
-        syncAttempts++;
+    // 1. إنشاء شاشة التحميل
+    const loader = document.createElement('div');
+    loader.id = 'global-loader';
+    loader.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:#f4f7fa;z-index:999999;display:none;justify-content:center;align-items:center;flex-direction:column;font-family:Tahoma;';
+    loader.innerHTML = '<div style="font-size:22px;color:#078b8e;font-weight:bold;margin-bottom:20px;">جاري تحميل أحدث البيانات...</div><div style="border:5px solid #e0e0e0;border-top:5px solid #078b8e;border-radius:50%;width:50px;height:50px;animation:spin 1s linear infinite;"></div><style>@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}</style>';
+    document.body.appendChild(loader);
+
+    // 2. مراقبة تسجيل الدخول
+    const syncInterval = setInterval(async () => {
         const app = document.getElementById('app');
-        
-        // لو دخلنا الصفحة الرئيسية (شاشة الدخول اختفت)
         if (app && !app.classList.contains('hidden')) {
-            clearInterval(checkLoginInterval); // وقف البحث
+            clearInterval(syncInterval); // المستخدم دخل
             
             if (window.authClient) {
+                loader.style.display = 'flex'; // إظهار شاشة التحميل
+                
                 try {
-                    console.log('⏳ جاري سحب البيانات من السيرفر...');
-                    const { data, error } = await window.authClient.from('insurance_app_state').select('state, settings').eq('id', 'main').maybeSingle();
+                    // سحب الداتا
+                    const { data } = await window.authClient.from('insurance_app_state').select('state, settings').eq('id', 'main').maybeSingle();
                     
                     if (data && data.state) {
                         // تحديث الذاكرة
                         state = data.state;
                         if (data.settings) settings = data.settings;
                         
-                        // مسح الكاش القديم وحفظ الجديد
+                        // حفظ في المتصفح
                         localStorage.setItem('insuranceTrial', JSON.stringify(state));
                         localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
                         
-                        // إعادة رسم الشاشة بالبيانات الجديدة
+                        // إعادة رسم الشاشة بالبيانات الصح
                         if (typeof render === 'function') render();
-                        
-                        console.log('✅ تم تحديث البيانات من السيرفر بنجاح! (أول مرة)');
                     }
                 } catch (e) {
-                    console.error('❌ فشل سحب البيانات:', e);
+                    console.error('خطأ في المزامنة:', e);
                 }
+                
+                loader.style.display = 'none'; // إخفاء شاشة التحميل
             }
         }
-        
-        // لو حاولنا 15 مرة (15 ثانية) ولسه مدخلناش، بنوقف
-        if (syncAttempts > 15) clearInterval(checkLoginInterval);
-        
-    }, 1000); // بيحاول كل ثانية
+    }, 500); // بيفحص كل نص ثانية
 });
 </script>
 
