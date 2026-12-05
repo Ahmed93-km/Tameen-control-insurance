@@ -112,8 +112,8 @@ const permissionDefs=[['view','عرض الشركات'],['add','إضافة شرك
 })();
 let settings=JSON.parse(localStorage.getItem('insuranceTrialSettings')||'null')||{systemName:'سجل تأمين الشركات',alertDays:90,showCompanies:true,showMonthly:true,showInsurers:true,showProviders:true,showExpiring:true,showExpired:true,showLatest:true,allowNewInsurer:true,allowNewProvider:true,keepHistory:true,duplicateWarning:true,enableExcel:true,enablePdf:true};settings.dashboardTiles=Array.isArray(settings.dashboardTiles)?settings.dashboardTiles:[];;['showCompanies','showMonthly','showInsurers','showProviders','showExpiring','showExpired','showLatest'].forEach(k=>{if(settings[k]===undefined)settings[k]=true});const $=x=>document.getElementById(x),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),combo=(a,b)=>[a,b].filter(Boolean).join('-');function persist(){localStorage.setItem('insuranceTrial',JSON.stringify(state));localStorage.setItem('insuranceTrialSettings',JSON.stringify(settings))}function msg(t){$('toast').innerHTML='<div class="toast">'+esc(t)+'</div>'}function table(rows,options={}){let archived=!!options.archived,canArchive=session&&accounts[session]&&accounts[session].archive,canDelete=session==='admin'||(session&&accounts[session]&&['admin','super_admin'].includes(accounts[session].role));return rows.length?`<table><thead><tr><th>الشركة</th><th>شركة التأمين</th><th>مقدم الخدمة</th><th>تاريخ الانتهاء</th><th>تاريخ التسجيل</th><th>ملاحظات</th>${(canArchive||canDelete)?'<th>الإجراءات</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr class="${archived?'archived-row':''}"><td><button type="button" class="company-link" data-company="${esc(r.company)}">${esc(r.company)}</button></td><td><span class="pill">${esc(r.insurer||'—')}</span></td><td><span class="pill">${esc(r.provider||'—')}</span></td><td>${esc(r.expiry)}</td><td>${esc(r.createdAt)}</td><td>${esc(r.notes||'—')}</td>${(canArchive||canDelete)?`<td><div class="company-actions">${archived&&canArchive?`<button class="restore-btn" onclick="restoreCompany('${encodeURIComponent(r.company)}')">استعادة</button>`:''}${!archived&&canArchive?`<button class="archive-btn" onclick="archiveCompany('${encodeURIComponent(r.company)}')">أرشفة</button>`:''}${canDelete?`<button class="delete-btn" onclick="deleteCompanyPermanently('${encodeURIComponent(r.company)}',${archived})">حذف نهائي</button>`:''}</div></td>`:''}</tr>`).join('')}</tbody></table>`:'<p>لا توجد نتائج.</p>'}
 function companyMatch(a,b){return String(a||'').trim().toLocaleLowerCase()===String(b||'').trim().toLocaleLowerCase()}
-function archiveCompany(encoded){if(!session||!accounts[session]||!accounts[session].archive){msg('ليس لديك صلاحية الأرشفة');return}let name=decodeURIComponent(encoded),count=state.records.filter(r=>companyMatch(r.company,name)).length;if(!count)return;if(!confirm(`سيتم أرشفة شركة «${name}» وكل سجلاتها وعددها ${count}. هل تريد المتابعة؟`))return;createAutoBackup();state.archivedRecords=state.archivedRecords||[];let moving=state.records.filter(r=>companyMatch(r.company,name)).map(r=>({...r,archivedAt:new Date().toISOString(),archivedBy:(accounts[session]&&accounts[session].name)||session}));state.archivedRecords.push(...moving);state.records=state.records.filter(r=>!companyMatch(r.company,name));persist();createAutoBackup();render();renderArchivedCompanies();msg(`تمت أرشفة شركة ${name} ويمكن استعادتها لاحقًا`)}
-function restoreCompany(encoded){if(!session||!accounts[session]||!accounts[session].archive){msg('ليس لديك صلاحية الاستعادة');return}let name=decodeURIComponent(encoded);state.archivedRecords=state.archivedRecords||[];let moving=state.archivedRecords.filter(r=>companyMatch(r.company,name)).map(r=>{let x={...r};delete x.archivedAt;delete x.archivedBy;return x});if(!moving.length)return;if(!confirm(`استعادة شركة «${name}» وكل سجلاتها؟`))return;state.records.push(...moving);state.archivedRecords=state.archivedRecords.filter(r=>!companyMatch(r.company,name));persist();createAutoBackup();render();renderArchivedCompanies();msg(`تمت استعادة شركة ${name}`)}
+async function archiveCompany(encoded){if(!session||!accounts[session]||!accounts[session].archive){msg('ليس لديك صلاحية الأرشفة');return}let name=decodeURIComponent(encoded),count=state.records.filter(r=>companyMatch(r.company,name)).length;if(!count)return;if(!confirm(`سيتم أرشفة شركة «${name}» وكل سجلاتها وعددها ${count}. هل تريد المتابعة؟`))return;try{if(typeof window.tcArchiveToggle==='function')await window.tcArchiveToggle(name,true);createAutoBackup();state.archivedRecords=state.archivedRecords||[];let moving=state.records.filter(r=>companyMatch(r.company,name)).map(r=>({...r,archivedAt:new Date().toISOString(),archivedBy:(accounts[session]&&accounts[session].name)||session}));state.archivedRecords.push(...moving);state.records=state.records.filter(r=>!companyMatch(r.company,name));persist();createAutoBackup();render();renderArchivedCompanies();msg(`تمت أرشفة شركة ${name} ويمكن استعادتها لاحقًا`)}catch(err){console.error(err);alert('تعذر الأرشفة: '+(err.message||err))}}
+async function restoreCompany(encoded){if(!session||!accounts[session]||!accounts[session].archive){msg('ليس لديك صلاحية الاستعادة');return}let name=decodeURIComponent(encoded);state.archivedRecords=state.archivedRecords||[];let moving=state.archivedRecords.filter(r=>companyMatch(r.company,name)).map(r=>{let x={...r};delete x.archivedAt;delete x.archivedBy;return x});if(!moving.length)return;if(!confirm(`استعادة شركة «${name}» وكل سجلاتها؟`))return;try{if(typeof window.tcArchiveToggle==='function')await window.tcArchiveToggle(name,false);state.records.push(...moving);state.archivedRecords=state.archivedRecords.filter(r=>!companyMatch(r.company,name));persist();createAutoBackup();render();renderArchivedCompanies();msg(`تمت استعادة شركة ${name}`)}catch(err){console.error(err);alert('تعذر الاستعادة: '+(err.message||err))}}
 function deleteCompanyPermanently(encoded,fromArchive){if(!session||!(session==='admin'||(accounts[session]&&['admin','super_admin'].includes(accounts[session].role)))){msg('الحذف النهائي متاح لمدير النظام فقط');return}let name=decodeURIComponent(encoded),source=fromArchive?(state.archivedRecords||[]):state.records,count=source.filter(r=>companyMatch(r.company,name)).length;if(!count)return;if(!confirm(`تحذير: سيتم حذف شركة «${name}» نهائيًا وكل سجلاتها وعددها ${count}. تم تجهيز نسخة تلقائية قبل الحذف. هل تريد المتابعة؟`))return;createAutoBackup();if(fromArchive)state.archivedRecords=(state.archivedRecords||[]).filter(r=>!companyMatch(r.company,name));else state.records=state.records.filter(r=>!companyMatch(r.company,name));if(state.companyProfiles)delete state.companyProfiles[companyKey(name)];persist();render();renderArchivedCompanies();msg(`تم الحذف النهائي لشركة ${name}. يمكن الرجوع للنسخة التلقائية السابقة عند الحاجة`)}
 function archivedCompanyRows(){let seen=new Set();return (state.archivedRecords||[]).filter(r=>{let k=companyKey(r.company);if(seen.has(k))return false;seen.add(k);return true})}
 function renderArchivedCompanies(){let box=$('archivedCompaniesResults');if(box)box.innerHTML=table(archivedCompanyRows(),{archived:true})}
@@ -141,7 +141,7 @@ function editInsuranceYear(encodedId){
  let expiry=prompt('تاريخ الانتهاء بصيغة YYYY-MM-DD',r.expiry||'');if(expiry===null)return;expiry=normalizeShortDate(expiry)||expiry.trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(expiry)){msg('اكتب تاريخًا صحيحًا بصيغة YYYY-MM-DD');return}
  let notes=prompt('ملاحظات السنة',r.notes||'');if(notes===null)return;
  if(!confirm('حفظ تعديل سجل سنة '+expiry.slice(0,4)+'؟ سيتم الاحتفاظ بباقي السنوات دون تغيير.'))return;
- createAutoBackup();r.insurer=insurer.trim();r.provider=provider.trim();r.expiry=expiry;r.notes=notes.trim();r.updatedAt=new Date().toISOString();r.updatedBy=session;persist();render();openCompanyProfile(activeCompany);msg('تم تعديل سجل سنة '+expiry.slice(0,4)+' بنجاح')
+ try{if(typeof window.tcUpdateRecord==='function'&&String(r.id).includes('-'))await window.tcUpdateRecord(r.id,{insurer:insurer.trim(),provider:provider.trim(),expiry,notes:notes.trim()});createAutoBackup();r.insurer=insurer.trim();r.provider=provider.trim();r.expiry=expiry;r.notes=notes.trim();r.updatedAt=new Date().toISOString();r.updatedBy=session;persist();render();openCompanyProfile(activeCompany);msg('تم تعديل سجل سنة '+expiry.slice(0,4)+' في Supabase بنجاح')}catch(err){console.error(err);alert('تعذر تعديل السجل: '+(err.message||err))}
 }
 function deleteInsuranceYear(encodedId){
  let a=session&&accounts[session];if(!(session==='admin'||(a&&a.role==='admin'))){msg('حذف سجل سنة متاح لمدير النظام فقط');return}
@@ -157,7 +157,7 @@ $('profileEdit').onclick=()=>{if(!accounts[session]||!accounts[session].edit){ms
 $('cancelCompanyEdit').onclick=()=>{let profile=state.companyProfiles[companyKey(activeCompany)]||{};$('profileEditName').value=activeCompany;$('profileNotes').value=profile.notes||'';setCompanyEditMode(false)};
 $('profileBack').onclick=()=>{setCompanyEditMode(false);openView('records')};
 $('profileArchive').onclick=()=>{if(!activeCompany){msg('لا توجد شركة محددة');return}let name=activeCompany;archiveCompany(encodeURIComponent(name));if(!companyRows(name).length)openView('records')};
-$('profileDelete').onclick=()=>{if(!activeCompany){msg('لا توجد شركة محددة');return}let name=activeCompany;deleteCompanyPermanently(encodeURIComponent(name),false);if(!companyRows(name).length)openView('records')};$('profileRenew').onclick=()=>startRenewal(activeCompany);$('saveCompanyProfile').onclick=()=>{if(!companyEditMode)return;if(!accounts[session]||!accounts[session].edit){msg('ليس لديك صلاحية التعديل');return}state.companyProfiles=state.companyProfiles||{};let old=activeCompany,newName=$('profileEditName').value.trim();if(!newName){msg('اكتب اسم الشركة');return}if(!confirm(`حفظ تعديل بيانات شركة «${old}»؟ لن يتم حذف أي سجل أو تجديد سابق.`))return;createAutoBackup();state.records.forEach(r=>{if(companyKey(r.company)===companyKey(old))r.company=newName});(state.archivedRecords||[]).forEach(r=>{if(companyKey(r.company)===companyKey(old))r.company=newName});let oldKey=companyKey(old),newKey=companyKey(newName);state.companyProfiles[newKey]={...(state.companyProfiles[oldKey]||{}),notes:$('profileNotes').value.trim()};if(oldKey!==newKey)delete state.companyProfiles[oldKey];activeCompany=newName;persist();createAutoBackup();fillSelects();render();openCompanyProfile(newName);setCompanyEditMode(false);msg('تم تحديث اسم وملاحظات الشركة دون حذف أي بيانات قديمة')};$('printCompany').onclick=()=>{let w=window.open('','_blank');if(!w){msg('اسمح بفتح النوافذ المنبثقة للطباعة');return}w.document.write(`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>سجل ${esc(activeCompany)}</title><style>body{font-family:Tahoma,Arial;padding:24px;color:#14233c}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:9px;text-align:right}h2{margin-bottom:20px}</style><h2>سجل تأمين الشركة: ${esc(activeCompany)}</h2>${$('profileHistory').innerHTML}<p>${esc($('profileNotes').value||'')}</p></html>`);w.document.close();w.print()};
+$('profileDelete').onclick=()=>{if(!activeCompany){msg('لا توجد شركة محددة');return}let name=activeCompany;deleteCompanyPermanently(encodeURIComponent(name),false);if(!companyRows(name).length)openView('records')};$('profileRenew').onclick=()=>startRenewal(activeCompany);$('saveCompanyProfile').onclick=async()=>{if(!companyEditMode)return;if(!accounts[session]||!accounts[session].edit){msg('ليس لديك صلاحية التعديل');return}state.companyProfiles=state.companyProfiles||{};let old=activeCompany,newName=$('profileEditName').value.trim(),newNotes=$('profileNotes').value.trim();if(!newName){msg('اكتب اسم الشركة');return}if(!confirm(`حفظ تعديل بيانات شركة «${old}»؟ لن يتم حذف أي سجل أو تجديد سابق.`))return;try{if(typeof window.tcUpdateCompanyProfile==='function')await window.tcUpdateCompanyProfile(old,newName,newNotes);createAutoBackup();state.records.forEach(r=>{if(companyKey(r.company)===companyKey(old))r.company=newName});(state.archivedRecords||[]).forEach(r=>{if(companyKey(r.company)===companyKey(old))r.company=newName});let oldKey=companyKey(old),newKey=companyKey(newName);state.companyProfiles[newKey]={...(state.companyProfiles[oldKey]||{}),notes:newNotes};if(oldKey!==newKey)delete state.companyProfiles[oldKey];activeCompany=newName;persist();createAutoBackup();fillSelects();render();openCompanyProfile(newName);setCompanyEditMode(false);msg('تم تحديث اسم وملاحظات الشركة في Supabase دون حذف أي بيانات قديمة')}catch(err){console.error(err);alert('تعذر تحديث بيانات الشركة: '+(err.message||err))}};$('printCompany').onclick=()=>{let w=window.open('','_blank');if(!w){msg('اسمح بفتح النوافذ المنبثقة للطباعة');return}w.document.write(`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>سجل ${esc(activeCompany)}</title><style>body{font-family:Tahoma,Arial;padding:24px;color:#14233c}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:9px;text-align:right}h2{margin-bottom:20px}</style><h2>سجل تأمين الشركة: ${esc(activeCompany)}</h2>${$('profileHistory').innerHTML}<p>${esc($('profileNotes').value||'')}</p></html>`);w.document.close();w.print()};
 function exportDashboardSelection(kind){let id=kind==='insurer'?'dashboardInsurer':'dashboardProvider',v=$(id)?.value;if(!v){msg('اختر من القائمة المسجلة أولاً');return}let rows=state.records.filter(r=>kind==='insurer'?r.insurer===v:r.provider===v);exportRows(rows,(kind==='insurer'?'insurance_':'provider_')+v+'.xlsx')}
 function allPreviousInsuranceText(row){
  let currentYear=Number(String(row.expiry||'').slice(0,4))||new Date().getFullYear();
@@ -249,7 +249,7 @@ $('company').addEventListener('input',()=>{
  // بمجرد مسح اسم الشركة أو بدء كتابة اسم مختلف، امسح بيانات الشركة السابقة لمنع الحفظ بالخطأ
  if(!name||!companyRows(name).length)clearCompanyDependentFields();
 });
-$('company').addEventListener('change',()=>{let name=$('company').value.trim(),rows=companyRows(name);if(!rows.length){$('company').dataset.existing='';$('saveBtn').textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('expiry').value='';$('notes').value='';return}let latest=rows.find(r=>r.expiry)||rows[0];$('company').dataset.existing='1';$('insurer').value=latest.insurer||'';$('provider').value=latest.provider||'';$('notes').value=latest.notes||'';$('expiry').value=latest.expiry||'';$('saveBtn').textContent='حفظ التجديد الجديد';msg('تم تحميل بيانات الشركة المسجلة. يمكنك تعديلها قبل حفظ التجديد.')});$('saveBtn').onclick=()=>{if(!accounts[session].add){msg('ليس لديك صلاحية الإضافة');return}let c=$('company').value.trim(),i=$('insurer').value.trim(),p=$('provider').value.trim(),e=normalizeShortDate($('expiry').value);if($('expiry').value&&!e){msg('تاريخ الانتهاء غير صحيح. اكتب مثلًا 30/06/27');$('expiry').focus();return}if(!c||!i||!e){msg('أكمل البيانات المطلوبة');return}if(!state.insurers.some(x=>x.toLowerCase()===i.toLowerCase()))state.insurers.push(i);if(p&&!state.providers.some(x=>x.toLowerCase()===p.toLowerCase()))state.providers.push(p);let registrationType=companyRows(c).length?'renewal':'new';state.records.unshift({id:Date.now(),company:c,insurer:i,provider:p,expiry:e,notes:$('notes').value.trim(),createdAt:new Date().toISOString().slice(0,10),registrationType});['company','expiry','notes'].forEach(x=>$(x).value='');$('company').dataset.existing='';$('saveBtn').textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('insurerSearchHint').textContent='';$('providerSearchHint').textContent='';render();msg('تم حفظ السجل دون حذف أي بيانات قديمة');$('company').focus()};$('search').oninput=render;
+$('company').addEventListener('change',()=>{let name=$('company').value.trim(),rows=companyRows(name);if(!rows.length){$('company').dataset.existing='';$('saveBtn').textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('expiry').value='';$('notes').value='';return}let latest=rows.find(r=>r.expiry)||rows[0];$('company').dataset.existing='1';$('insurer').value=latest.insurer||'';$('provider').value=latest.provider||'';$('notes').value=latest.notes||'';$('expiry').value=latest.expiry||'';$('saveBtn').textContent='حفظ التجديد الجديد';msg('تم تحميل بيانات الشركة المسجلة. يمكنك تعديلها قبل حفظ التجديد.')});$('saveBtn').onclick=async()=>{if(!accounts[session].add){msg('ليس لديك صلاحية الإضافة');return}let c=$('company').value.trim(),i=$('insurer').value.trim(),p=$('provider').value.trim(),e=normalizeShortDate($('expiry').value),notesVal=$('notes').value.trim();if($('expiry').value&&!e){msg('تاريخ الانتهاء غير صحيح. اكتب مثلًا 30/06/27');$('expiry').focus();return}if(!c||!i||!e){msg('أكمل البيانات المطلوبة');return}let registrationType=companyRows(c).length?'renewal':'new';const btn=$('saveBtn');btn.disabled=true;try{let newId=Date.now();if(typeof window.tcSaveNewOrRenewal==='function'){const saved=await window.tcSaveNewOrRenewal({company:c,insurer:i,provider:p,expiry:e,notes:notesVal,registrationType});if(saved&&saved.createdRec&&saved.createdRec.id)newId=saved.createdRec.id}if(!state.insurers.some(x=>x.toLowerCase()===i.toLowerCase()))state.insurers.push(i);if(p&&!state.providers.some(x=>x.toLowerCase()===p.toLowerCase()))state.providers.push(p);state.records.unshift({id:newId,company:c,insurer:i,provider:p,expiry:e,notes:notesVal,createdAt:new Date().toISOString().slice(0,10),registrationType});['company','expiry','notes'].forEach(x=>$(x).value='');$('company').dataset.existing='';btn.textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('insurerSearchHint').textContent='';$('providerSearchHint').textContent='';render();msg('تم حفظ السجل في الجداول المنظمة دون حذف أي بيانات قديمة');$('company').focus()}catch(err){console.error(err);alert('تعذر حفظ السجل في Supabase: '+(err.message||err))}finally{btn.disabled=false}};$('search').oninput=render;
 $('insurer').oninput=()=>{let v=$('insurer').value.trim();$('insurerSearchHint').textContent=v&&!state.insurers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
 $('provider').oninput=()=>{let v=$('provider').value.trim();$('providerSearchHint').textContent=v&&!state.providers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
 $('insurer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('provider').focus()}};
@@ -462,30 +462,223 @@ function cloudNotice(text,color='#0f918c'){let n=document.getElementById('cloudS
 async function profileFor(uid){const {data,error}=await sb.from('profiles').select('*').eq('id',uid).single();if(error)throw error;return data}
 function accountFromProfile(p){let perms=p.permissions||{};return {name:p.display_name||p.username,username:p.username,role:p.role||'viewer',accessScope:p.access_scope||'all',allowedProviders:p.allowed_providers||[],status:p.status||'active',view:true,history:true,period:true,...perms,export:!!(perms.exportExcel||perms.exportPdf)}}
 async function enter(user){const p=await profileFor(user.id);if(p.status==='disabled'){await sb.auth.signOut();throw Error('هذا الحساب موقوف')};session=user.id;accounts[user.id]=accountFromProfile(p);document.getElementById('loginScreen').classList.add('hidden');document.getElementById('app').classList.remove('hidden');applyPermissions();let a=accounts[session];if(a.accessScope==='selected_providers'){let names=(a.allowedProviders||[]).join('، ')||'لا يوجد';document.getElementById('currentRole').textContent+=' | النطاق: '+names;let pc=document.getElementById('providerCard');if(pc)pc.classList.add('hidden')}bindDashboard();render();cloudNotice('متصل بـ Supabase Auth ✓')}
-async function loadNormalizedReadLayer(){
-  const [compRes, recRes, insRes, provRes] = await Promise.all([
-    sb.from('tc_companies').select('id,company_name,general_notes,is_archived,archived_at,archived_by,created_at,updated_at'),
-    sb.from('tc_insurance_records').select('id,company_id,insurer_id,service_provider_id,policy_number,start_date,expiry_date,insurance_value,premium_value,notes,is_current,previous_record_id,registration_type,legacy_id,created_at,updated_at'),
-    sb.from('tc_insurers').select('id,name'),
-    sb.from('tc_service_providers').select('id,name')
-  ]);
-  if(compRes.error) throw compRes.error;
-  if(recRes.error) throw recRes.error;
+async function fetchAllRows(tableName, columns, orderCol='id'){
+  const pageSize = 1000;
+  let all = [];
+  let from = 0;
+  while(true){
+    let q = sb.from(tableName).select(columns).range(from, from + pageSize - 1);
+    if(orderCol) q = q.order(orderCol, { ascending: true });
+    const { data, error } = await q;
+    if(error) throw error;
+    if(!data || !data.length) break;
+    all = all.concat(data);
+    if(data.length < pageSize) break;
+    from += pageSize;
+  }
+  return all;
+}
 
-  const insurersMap = new Map((insRes.data||[]).map(x => [x.id, x.name]));
-  const providersMap = new Map((provRes.data||[]).map(x => [x.id, x.name]));
-  const companiesMap = new Map((compRes.data||[]).map(c => [c.id, c]));
+const tcCache = {
+  companiesByNorm: new Map(),
+  insurersByNorm: new Map(),
+  providersByNorm: new Map()
+};
+
+function normKey(v){
+  return String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+}
+
+async function ensureInsurerId(name){
+  const clean = String(name||'').trim();
+  if(!clean) return null;
+  const k = normKey(clean);
+  if(tcCache.insurersByNorm.has(k)) return tcCache.insurersByNorm.get(k);
+  const { data: existing } = await sb.from('tc_insurers').select('id,name').ilike('name', clean).maybeSingle();
+  if(existing){
+    tcCache.insurersByNorm.set(k, existing.id);
+    return existing.id;
+  }
+  const { data: inserted, error } = await sb.from('tc_insurers').insert({ name: clean }).select('id,name').single();
+  if(error) throw error;
+  tcCache.insurersByNorm.set(k, inserted.id);
+  return inserted.id;
+}
+
+async function ensureProviderId(name){
+  const clean = String(name||'').trim();
+  if(!clean) return null;
+  const k = normKey(clean);
+  if(tcCache.providersByNorm.has(k)) return tcCache.providersByNorm.get(k);
+  const { data: existing } = await sb.from('tc_service_providers').select('id,name').ilike('name', clean).maybeSingle();
+  if(existing){
+    tcCache.providersByNorm.set(k, existing.id);
+    return existing.id;
+  }
+  const { data: inserted, error } = await sb.from('tc_service_providers').insert({ name: clean }).select('id,name').single();
+  if(error) throw error;
+  tcCache.providersByNorm.set(k, inserted.id);
+  return inserted.id;
+}
+
+async function ensureCompanyRow(companyName, generalNotes=''){
+  const clean = String(companyName||'').trim();
+  const k = normKey(clean);
+  if(tcCache.companiesByNorm.has(k)) return tcCache.companiesByNorm.get(k);
+  const { data: existing } = await sb.from('tc_companies').select('*').eq('normalized_name', k).maybeSingle();
+  if(existing){
+    tcCache.companiesByNorm.set(k, existing);
+    return existing;
+  }
+  const payload = {
+    company_name: clean,
+    normalized_name: k,
+    general_notes: generalNotes || null,
+    is_archived: false,
+    created_by: session,
+    updated_by: session
+  };
+  const { data: inserted, error } = await sb.from('tc_companies').insert(payload).select('*').single();
+  if(error) throw error;
+  tcCache.companiesByNorm.set(k, inserted);
+  return inserted;
+}
+
+window.tcSaveNewOrRenewal = async function({ company, insurer, provider, expiry, notes, registrationType }){
+  if(!session) throw new Error('يرجى تسجيل الدخول أولاً');
+  cloudNotice('جاري الحفظ في جداول Supabase...');
+  const [compRow, insurerId, providerId] = await Promise.all([
+    ensureCompanyRow(company),
+    ensureInsurerId(insurer),
+    ensureProviderId(provider)
+  ]);
+
+  const { data: prevCurrent } = await sb
+    .from('tc_insurance_records')
+    .select('id')
+    .eq('company_id', compRow.id)
+    .eq('is_current', true)
+    .order('expiry_date', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if(prevCurrent?.id){
+    await sb.from('tc_insurance_records')
+      .update({ is_current: false, updated_by: session, updated_at: new Date().toISOString() })
+      .eq('company_id', compRow.id)
+      .eq('is_current', true);
+  }
+
+  const insertPayload = {
+    company_id: compRow.id,
+    insurer_id: insurerId,
+    service_provider_id: providerId,
+    expiry_date: expiry,
+    notes: notes || null,
+    is_current: true,
+    previous_record_id: prevCurrent?.id || null,
+    registration_type: registrationType || (prevCurrent?.id ? 'renewal' : 'new'),
+    created_by: session,
+    updated_by: session
+  };
+
+  const { data: createdRec, error: recErr } = await sb
+    .from('tc_insurance_records')
+    .insert(insertPayload)
+    .select('*')
+    .single();
+  if(recErr) throw recErr;
+
+  cloudNotice('تم الحفظ في جداول Supabase ✓');
+  return { compRow, createdRec };
+};
+
+window.tcArchiveToggle = async function(companyName, archiveFlag){
+  if(!session) return;
+  const k = normKey(companyName);
+  const comp = tcCache.companiesByNorm.get(k);
+  if(!comp) return;
+  const { error } = await sb.from('tc_companies').update({
+    is_archived: !!archiveFlag,
+    archived_at: archiveFlag ? new Date().toISOString() : null,
+    archived_by: archiveFlag ? session : null,
+    updated_by: session,
+    updated_at: new Date().toISOString()
+  }).eq('id', comp.id);
+  if(error) throw error;
+  comp.is_archived = !!archiveFlag;
+  cloudNotice(archiveFlag ? 'تمت أرشفة الشركة في Supabase ✓' : 'تمت استعادة الشركة في Supabase ✓');
+};
+
+window.tcUpdateCompanyProfile = async function(oldName, newName, generalNotes){
+  if(!session) return;
+  const oldK = normKey(oldName);
+  const newK = normKey(newName);
+  const comp = tcCache.companiesByNorm.get(oldK);
+  if(!comp) return;
+  const { data, error } = await sb.from('tc_companies').update({
+    company_name: newName,
+    normalized_name: newK,
+    general_notes: generalNotes || null,
+    updated_by: session,
+    updated_at: new Date().toISOString()
+  }).eq('id', comp.id).select('*').single();
+  if(error) throw error;
+  tcCache.companiesByNorm.delete(oldK);
+  tcCache.companiesByNorm.set(newK, data);
+  cloudNotice('تم تحديث بيانات الشركة في Supabase ✓');
+};
+
+window.tcUpdateRecord = async function(recordId, { insurer, provider, expiry, notes }){
+  if(!session) return;
+  const [insurerId, providerId] = await Promise.all([
+    ensureInsurerId(insurer),
+    ensureProviderId(provider)
+  ]);
+  const { error } = await sb.from('tc_insurance_records').update({
+    insurer_id: insurerId,
+    service_provider_id: providerId,
+    expiry_date: expiry,
+    notes: notes || null,
+    updated_by: session,
+    updated_at: new Date().toISOString()
+  }).eq('id', recordId);
+  if(error) throw error;
+  cloudNotice('تم تحديث السجل في Supabase ✓');
+};
+
+async function loadNormalizedReadLayer(){
+  const [companies, records, insurers, providers] = await Promise.all([
+    fetchAllRows('tc_companies', 'id,company_name,normalized_name,general_notes,is_archived,archived_at,archived_by,created_at,updated_at', 'company_name'),
+    fetchAllRows('tc_insurance_records', 'id,company_id,insurer_id,service_provider_id,policy_number,start_date,expiry_date,insurance_value,premium_value,notes,is_current,previous_record_id,registration_type,legacy_id,created_at,updated_at', 'created_at'),
+    fetchAllRows('tc_insurers', 'id,name', 'name'),
+    fetchAllRows('tc_service_providers', 'id,name', 'name')
+  ]);
+
+  tcCache.companiesByNorm.clear();
+  tcCache.insurersByNorm.clear();
+  tcCache.providersByNorm.clear();
+
+  insurers.forEach(x => { if(x.name) tcCache.insurersByNorm.set(normKey(x.name), x.id); });
+  providers.forEach(x => { if(x.name) tcCache.providersByNorm.set(normKey(x.name), x.id); });
+
+  const insurersMap = new Map(insurers.map(x => [x.id, x.name]));
+  const providersMap = new Map(providers.map(x => [x.id, x.name]));
+  const companiesMap = new Map(companies.map(c => [c.id, c]));
 
   const activeRecords = [];
   const archivedRecords = [];
   const companyProfiles = {};
 
-  (compRes.data||[]).forEach(c => {
-    const key = String(c.company_name||'').trim().toLocaleLowerCase();
-    if(key) companyProfiles[key] = { id: c.id, notes: c.general_notes || '' };
+  companies.forEach(c => {
+    const k = normKey(c.company_name);
+    if(k){
+      tcCache.companiesByNorm.set(k, c);
+      companyProfiles[k] = { id: c.id, notes: c.general_notes || '' };
+    }
   });
 
-  (recRes.data||[]).forEach(r => {
+  records.forEach(r => {
     const comp = companiesMap.get(r.company_id);
     if(!comp) return;
     const mapped = {
@@ -514,8 +707,8 @@ async function loadNormalizedReadLayer(){
     }
   });
 
-  const insurerNames = (insRes.data||[]).map(x => x.name).filter(Boolean);
-  const providerNames = (provRes.data||[]).map(x => x.name).filter(Boolean);
+  const insurerNames = insurers.map(x => x.name).filter(Boolean);
+  const providerNames = providers.map(x => x.name).filter(Boolean);
 
   state = {
     ...state,
@@ -527,6 +720,7 @@ async function loadNormalizedReadLayer(){
   };
   localStorage.setItem('insuranceTrial', JSON.stringify(state));
 }
+
 async function loadCloud(){
   const {data,error}=await sb.from('insurance_app_state').select('settings').eq('id','main').maybeSingle();
   if(error)throw error;
@@ -539,7 +733,14 @@ async function loadCloud(){
     if(legacy.data&&legacy.data.state){state=legacy.data.state;localStorage.setItem('insuranceTrial',JSON.stringify(state))}
   }
 }
-let saveTimer;async function saveCloud(){if(!session)return;const {error}=await sb.from('insurance_app_state').upsert({id:'main',state,settings,updated_at:new Date().toISOString()},{onConflict:'id'});if(error){console.error(error);cloudNotice('تعذر الحفظ السحابي','#dc2626')}else cloudNotice('تم الحفظ على Supabase ✓')}
+
+let saveTimer;
+async function saveCloud(){
+  if(!session)return;
+  const {error}=await sb.from('insurance_app_state').upsert({id:'main',settings,updated_at:new Date().toISOString()},{onConflict:'id'});
+  if(error){console.error(error);cloudNotice('تعذر حفظ الإعدادات السحابية','#dc2626')}
+  else cloudNotice('متصل بجداول Supabase المنظمة ✓')
+}
 const oldPersist=persist;persist=function(){oldPersist();clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,650)};
 loginBtn.onclick=async()=>{
   try{
