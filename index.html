@@ -1122,45 +1122,6 @@ function render(){const root=q('taskCenterResults');if(!root)return;const rows=m
 function install(){if(q('taskCenter'))return;ensure();const aside=document.querySelector('#app > aside'),logout=q('logoutBtn'),nav=document.createElement('button');nav.className='nav';nav.dataset.view='taskCenter';nav.textContent='مركز متابعة الشركات';aside.insertBefore(nav,logout);nav.onclick=()=>{openView('taskCenter');render()};const main=document.querySelector('#app > main');main.insertAdjacentHTML('beforeend',`<section id="taskCenter" class="view"><div class="panel"><div class="panel-title-row"><div><h3>مركز متابعة الشركات</h3><div class="small">كل مستخدم يرى حالات المتابعة التي حددها بنفسه</div></div><button id="refreshTaskCenter" class="secondary">تحديث</button></div><div id="taskSummary" class="task-summary"></div><div id="taskCenterResults"></div></div></section>`);q('refreshTaskCenter').onclick=render;const profile=q('companyReminderBox')||q('profileNotes')?.closest('.panel');if(profile)profile.insertAdjacentHTML('beforeend',`<div id="companyTrackingBox" class="tracking-box"><h4>حالة متابعتي مع الشركة</h4><div class="grid2"><div class="field"><label>الحالة الحالية</label><select id="companyFollowStatus">${statuses.map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div><div class="field"><label>ملاحظة المتابعة</label><textarea id="companyFollowNote" placeholder="مثال: تم التواصل وننتظر صورة البطاقة الضريبية"></textarea></div></div><button id="saveCompanyFollow" class="primary" type="button">حفظ حالة المتابعة</button><div id="companyFollowUpdated" class="small" style="margin-top:7px"></div></div>`);q('saveCompanyFollow').onclick=save;const previous=openCompanyProfile;openCompanyProfile=function(name){const r=previous(name);setTimeout(loadBox,0);return r};document.querySelectorAll('.nav').forEach(b=>{if(!b.onclick&&b.dataset.view)b.onclick=()=>openView(b.dataset.view)})}
 window.addEventListener('load',()=>setTimeout(install,500));
 })();
-</script><script>
-// كود المزامنة التلقائية: بيستنى لما تسجل دخول، وبعدين يجيب أحدث داتا من السيرفر
-window.addEventListener('load', () => {
-    const syncInterval = setInterval(async () => {
-        const app = document.getElementById('app');
-        
-        // لو التطبيق اتفتح (يعني المستخدم دخل)
-        if (app && !app.classList.contains('hidden')) {
-            clearInterval(syncInterval); // بنوقف البحث
-            
-            const client = window.authClient || window.supabase;
-            if (client) {
-                try {
-                    console.log('⏳ جاري مزامنة البيانات من السيرفر...');
-                    // بنجيب الداتا مباشرة
-                    const { data, error } = await client.from('insurance_app_state').select('state, settings').eq('id', 'main').single();
-                    
-                    if (error) throw error;
-                    
-                    if (data && data.state) {
-                        // بنحدث الذاكرة
-                        state = data.state;
-                        if (data.settings) settings = data.settings;
-                        
-                        // بنحفظ في المتصفح (عشان نمسح النسخة القديمة)
-                        localStorage.setItem('insuranceTrial', JSON.stringify(state));
-                        localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
-                        
-                        // بنعيد رسم الشاشة بالبيانات الجديدة
-                        if (typeof render === 'function') render();
-                        console.log('✅ تم تحديث البيانات بنجاح من السيرفر');
-                    }
-                } catch (e) {
-                    console.error('❌ فشل سحب البيانات:', e);
-                }
-            }
-        }
-    }, 1000); // بيفحص كل ثانية لحد ما تلاقي التطبيق فتح
-});
 </script>
 
 </body></html>
