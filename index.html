@@ -908,39 +908,52 @@ async function loadCloud() {
             localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
         }
 
-        // 2. بنجيب كل الشركات (بالترقيم عشان نتخطى حد الـ 1000)
+        // 2. بنجيب كل الشركات على دفعات مرتبة حسب الـ id
         let allCompanies = [];
         let fromComp = 0;
+        const STEP = 500;
         let hasMoreCompanies = true;
+
         while (hasMoreCompanies) {
-            const { data, error } = await sb.from('tc_companies').select('id, name').range(fromComp, fromComp + 999);
-            if (error) throw new Error('خطأ في تحميل الشركات');
+            const { data, error } = await sb.from('tc_companies')
+                .select('id, name')
+                .order('id', { ascending: true })
+                .range(fromComp, fromComp + STEP - 1);
+                
+            if (error) throw new Error('خطأ في تحميل الشركات: ' + error.message);
+            
             allCompanies = allCompanies.concat(data);
-            fromComp += 1000;
-            if (data.length < 1000) hasMoreCompanies = false;
+            fromComp += STEP;
+            if (data.length < STEP) hasMoreCompanies = false;
         }
 
-        // بنعمل قاموس (Dictionary) لأسماء الشركات عشان الوصول ليها يبقى سريع جداً
+        // عمل قاموس سريع للربط
         const companyMap = {};
-        allCompanies.forEach(c => companyMap[c.id] = c.name);
+        allCompanies.forEach(c => { companyMap[c.id] = c.name; });
 
-        // 3. بنجيب كل السجلات (بالترقيم عشان نتخطى حد الـ 1000)
+        // 3. بنجيب كل السجلات على دفعات مرتبة حسب الـ id
         let allRecords = [];
         let fromRec = 0;
         let hasMoreRecords = true;
+
         while (hasMoreRecords) {
-            const { data, error } = await sb.from('tc_insurance_records').select('*').range(fromRec, fromRec + 999);
-            if (error) throw new Error('خطأ في تحميل السجلات');
+            const { data, error } = await sb.from('tc_insurance_records')
+                .select('*')
+                .order('id', { ascending: true })
+                .range(fromRec, fromRec + STEP - 1);
+                
+            if (error) throw new Error('خطأ في تحميل السجلات: ' + error.message);
+            
             allRecords = allRecords.concat(data);
-            fromRec += 1000;
-            if (data.length < 1000) hasMoreRecords = false;
+            fromRec += STEP;
+            if (data.length < STEP) hasMoreRecords = false;
         }
 
-        // 4. بنحول السجلات للشكل القديم وبنربطهم بالقاموس
+        // 4. تجميع البيانات للشكل اللي البرنامج بيفهمه
         const mappedRecords = allRecords.map(r => {
             return {
                 id: r.id,
-                company: companyMap[r.company_id] || 'غير معروف', // الربط بيتم هنا
+                company: companyMap[r.company_id] || 'غير معروف',
                 insurer: r.insurer || '',
                 provider: r.provider || '',
                 expiry: r.expiry || '',
@@ -952,9 +965,10 @@ async function loadCloud() {
 
         state.records = mappedRecords;
         localStorage.setItem('insuranceTrial', JSON.stringify(state));
-        if (typeof render === 'function') render();
-        console.log('✅ تم سحب وربط البيانات بالكامل بنجاح! عدد الشركات:', allCompanies.length, 'عدد السجلات:', allRecords.length);
         
+        if (typeof render === 'function') render();
+        console.log('✅ عدد الشركات المحملة:', allCompanies.length, '| عدد السجلات:', allRecords.length);
+
     } catch (error) {
         console.error('❌ فشل التحميل:', error);
         alert('حدث خطأ أثناء تحميل البيانات: ' + error.message);
