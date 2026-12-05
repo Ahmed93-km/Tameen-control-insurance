@@ -203,73 +203,15 @@ function allPreviousInsuranceText(row){
  history.sort((a,b)=>b.year-a.year);
  return history.map(x=>x.year+': '+x.value).join('\n');
 }
-function exportRows(rows, fileName) {
-    if (!accounts[session].exportExcel || !settings.enableExcel) { msg('ليس لديك صلاحية تصدير Excel'); return; }
-    if (!rows.length) { msg('لا توجد بيانات للتصدير'); return; }
-
-    try {
-        // 1. بنجمع السجلات مرة واحدة بس حسب اسم الشركة (عشان السرعة)
-        const recordsByCompany = {};
-        (state.records || []).forEach(r => {
-            const key = String(r.company || '').trim().toLowerCase();
-            if (!recordsByCompany[key]) recordsByCompany[key] = [];
-            recordsByCompany[key].push(r);
-        });
-
-        // 2. بنجهز البيانات
-        const dataToExport = rows.map(r => {
-            let currentYear = Number(String(r.expiry || '').slice(0, 4)) || new Date().getFullYear();
-            let history = [], seen = new Set();
-            const companyKey = String(r.company || '').trim().toLowerCase();
-            
-            // بنجيب تاريخ الشركة من الذاكرة (سريع جداً)
-            (recordsByCompany[companyKey] || []).forEach(oldRec => {
-                let year = Number(String(oldRec.expiry || '').slice(0, 4));
-                if (!year || year >= currentYear) return;
-                let value = [oldRec.insurer, oldRec.provider].filter(v => v && v !== '—').join(' - ');
-                let key = year + '|' + value;
-                if (value && !seen.has(key)) {
-                    seen.add(key);
-                    history.push({ year, value });
-                }
-            });
-            
-            if (r.previousInsurance) {
-                let year = currentYear - 1, key = year + '|' + r.previousInsurance;
-                if (!seen.has(key)) { seen.add(key); history.push({ year, value: r.previousInsurance }); }
-            }
-            if (r.insurance2025 && 2025 < currentYear) {
-                let key = '2025|' + r.insurance2025;
-                if (!seen.has(key)) { seen.add(key); history.push({ year: 2025, value: r.insurance2025 }); }
-            }
-            
-            history.sort((a, b) => b.year - a.year);
-            let historyText = history.map(x => `${x.year}: ${x.value}`).join(' | ') || '—';
-
-            return {
-                "الشركة": r.company || '',
-                "شركة التأمين ومقدم الخدمة": [r.insurer, r.provider].filter(Boolean).join(' - '),
-                "تاريخ الانتهاء": r.expiry || '',
-                "كل التأمينات السابقة": historyText,
-                "ملاحظات": r.notes || '—'
-            };
-        });
-
-        // 3. إنشاء الإكسيل
-        const ws = XLSX.utils.json_to_sheet(dataToExport);
-        ws['!cols'] = [{ wch: 30 }, { wch: 30 }, { wch: 15 }, { wch: 40 }, { wch: 30 }];
-
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "البيانات");
-
-        let finalName = String(fileName || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
-        XLSX.writeFile(wb, finalName);
-        msg('تم تصدير الملف بنجاح');
-
-    } catch (error) {
-        console.error(error);
-        msg('حدث خطأ أثناء تصدير الملف');
-    }
+function exportRows(rows,fileName){
+ if(!accounts[session].exportExcel||!settings.enableExcel){msg('ليس لديك صلاحية تصدير Excel');return}
+ if(!rows.length){msg('لا توجد بيانات للتصدير');return}
+ let body=rows.map((r,i)=>`<tr style="background:${i%2?'#ffffff':'#d9eaf4'}"><td>${esc(r.company||'')}</td><td>${esc([r.insurer,r.provider].filter(Boolean).join(' - '))}</td><td>${esc(r.expiry||'')}</td><td style="white-space:pre-line">${esc(allPreviousInsuranceText(r)).replace(/\n/g,'<br>')||'—'}</td><td>${esc(r.notes||'—')}</td></tr>`).join('');
+ let table=`<table><thead><tr><th>الشركة</th><th>شركة التأمين ومقدم الخدمة</th><th>تاريخ الانتهاء</th><th>كل التأمينات السابقة</th><th>ملاحظات</th></tr></thead><tbody>${body}</tbody></table>`;
+ let title='تقرير الشركات والتأمين';
+ let html=`<html dir="rtl"><head><meta charset="UTF-8"><style>body{font-family:Arial;direction:rtl}table{border-collapse:collapse;width:100%;table-layout:auto}td,th{border:1px solid #6f7f85;padding:7px;vertical-align:top;text-align:right}th{background:#1f4e78;color:white;font-weight:bold;text-align:center}.report-title{background:#d9ead3;color:#0f5b5b;font-size:18px;font-weight:bold;text-align:center}</style></head><body><table><tr><td class="report-title" colspan="5">${title}</td></tr></table>${table}</body></html>`;
+ let blob=new Blob(['\ufeff',html],{type:'application/vnd.ms-excel;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=String(fileName||'export.xls').replace(/\.xlsx$/i,'.xls');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function dateOnlyToday(){let d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
 function expiryBuckets(){let today=dateOnlyToday(),limit=new Date(today);limit.setDate(limit.getDate()+Math.max(1,Number(settings.alertDays)||90));let latest=latestRecordPerCompany(visibleRecords()),valid=latest.filter(r=>r.expiry&&/^\d{4}-\d{2}-\d{2}$/.test(r.expiry));return {soon:valid.filter(r=>{let d=new Date(r.expiry+'T00:00:00');return d>=today&&d<=limit}).sort((a,b)=>a.expiry.localeCompare(b.expiry)),expired:valid.filter(r=>new Date(r.expiry+'T00:00:00')<today).sort((a,b)=>b.expiry.localeCompare(a.expiry)),missing:latest.filter(r=>!r.expiry)}}
@@ -394,8 +336,7 @@ $('periodBtn').onclick=()=>{
   $('periodRecordCount').textContent=rows.length;
   $('periodResults').innerHTML=rows.length?(dateType==='updatedAt'?updatedPeriodTable(rows):table(rows)):(dateType==='newAdditions'?'<p class="warn">لا توجد إضافات جديدة في الفترة المحددة. وسّع تاريخ «من» أو اتركه فارغًا لرؤية أول إضافة لكل شركة.</p>':dateType==='updatedAt'?'<p class="warn">لا توجد تحديثات في الفترة المحددة. السجلات القديمة التي لا تحتوي تاريخ تحديث تستخدم تاريخ الإضافة تلقائيًا.</p>':'<p>لا توجد نتائج.</p>');
 };
-$('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};
-  function exportTable(id,name){
+$('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};function exportTable(id,name){
     let area=document.getElementById(id);
     if(!area||!area.querySelector('table')){
         alert('اعمل البحث أولًا حتى تظهر النتائج ثم اضغط تصدير Excel');
@@ -421,6 +362,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
         console.error(error);
         msg('حدث خطأ أثناء تصدير الملف');
     }
+}
  let headers=[...table.querySelectorAll('thead th')],texts=headers.map(h=>h.textContent.trim()),insurerIndex=texts.findIndex(x=>x==='شركة التأمين'),providerIndex=texts.findIndex(x=>x==='مقدم الخدمة'),companyIndex=texts.findIndex(x=>x==='الشركة'),expiryIndex=texts.findIndex(x=>/تاريخ الانتهاء/.test(x)),removeIndexes=[];
  // إضافة خانة واحدة تجمع كل التأمينات السابقة تحت بعضها
  let historyHeader=document.createElement('th');historyHeader.textContent='كل التأمينات السابقة';
