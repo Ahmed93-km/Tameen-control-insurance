@@ -254,9 +254,9 @@ function newCompanyRegistrations(){let groups={};(state.records||[]).forEach(r=>
     (rows || []).forEach(r => {
         let k = normCompany(r.company);
         if (!k) return;
-
-        // تجاهل السجلات الفاضية
-        if (!r.expiry || String(r.expiry).trim() === '' || String(r.expiry).trim() === '—') return;
+        
+        // تجاهل أي سجل مفيهوش تاريخ حقيقي
+        if (!r.expiry || String(r.expiry).trim() === '' || String(r.expiry).trim() === '—' || String(r.expiry).trim() === '-') return;
 
         let old = grouped[k];
         if (!old || String(r.expiry || '').localeCompare(String(old.expiry || '')) > 0 || (String(r.expiry || '') === String(old.expiry || '') && Number(r.id || 0) > Number(old.id || 0))) {
@@ -849,18 +849,20 @@ async function loadNormalizedReadLayer(){
 }
 
 async function loadCloud(){
-  const {data,error}=await sb.from('insurance_app_state').select('settings').eq('id','main').maybeSingle();
-  if(error)throw error;
-  if(data&&data.settings){settings=data.settings;localStorage.setItem('insuranceTrialSettings',JSON.stringify(settings))}
-  try{
-    await loadNormalizedReadLayer();
-  }catch(readErr){
-    console.warn('Fallback to legacy state read:', readErr);
-    const legacy=await sb.from('insurance_app_state').select('state').eq('id','main').maybeSingle();
-    if(legacy.data&&legacy.data.state){state=legacy.data.state;localStorage.setItem('insuranceTrial',JSON.stringify(state))}
-  }
+    const {data,error}=await sb.from('insurance_app_state').select('state,settings').eq('id','main').maybeSingle();
+    if(error)throw error;
+    if(data){
+        if(data.state){
+            state=data.state;
+            localStorage.setItem('insuranceTrial',JSON.stringify(state));
+        }
+        if(data.settings){
+            settings=data.settings;
+            localStorage.setItem('insuranceTrialSettings',JSON.stringify(settings));
+        }
+        if (typeof render === 'function') render(); // ضفنا السطر ده عشان يرسم الشاشة أول ما الداتا توصل
+    }
 }
-
 let saveTimer;
 async function saveCloud(){
   if(!session)return;
