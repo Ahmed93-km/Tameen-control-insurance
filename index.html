@@ -1,4 +1,29 @@
-<!doctype html><html lang="ar" dir="rtl"><head><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سجل تأمين الشركات</title><style>
+<!doctype html><html lang="ar" dir="rtl"><head><script>
+// كود تصحيح الذاكرة المحلية (Local Storage) قبل تحميل التطبيق
+(function() {
+    const originalGetItem = localStorage.getItem;
+    localStorage.getItem = function(key) {
+        if (key === 'insuranceTrial') {
+            const val = originalGetItem.call(localStorage, key);
+            if (val) {
+                try {
+                    let parsed = JSON.parse(val);
+                    if (parsed && parsed.records && Array.isArray(parsed.records)) {
+                        // فلترة السجلات الفاضية (اللي تاريخها فاضي أو شرطة)
+                        parsed.records = parsed.records.filter(r => {
+                            return r.expiry && String(r.expiry).trim() !== '' && String(r.expiry).trim() !== '—';
+                        });
+                    }
+                    return JSON.stringify(parsed);
+                } catch (e) { 
+                    return val; 
+                }
+            }
+        }
+        return originalGetItem.call(localStorage, key);
+    };
+})();
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سجل تأمين الشركات</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial;background:#f4f7fa;color:#14233c}button,input,select,textarea{font:inherit}.hidden{display:none!important}.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0c7f83,#143153)}.login-card{width:min(430px,92vw);background:#fff;padding:30px;border-radius:24px;box-shadow:0 20px 60px #0018}.login-card h1{margin:0 0 8px}.field{margin:15px 0}label{display:block;font-weight:bold;font-size:14px;margin-bottom:7px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6e2;border-radius:12px;background:#fff}textarea{min-height:80px}.primary{border:0;border-radius:12px;padding:12px 18px;background:#078b8e;color:#fff;font-weight:bold;cursor:pointer}.secondary{border:1px solid #bdc9d5;border-radius:12px;padding:11px 16px;background:#fff;cursor:pointer}.note{background:#eef6ff;border:1px solid #cfe2f5;padding:12px;border-radius:12px;color:#245f8f;font-size:13px;line-height:1.7}aside{position:fixed;right:0;top:0;bottom:0;width:260px;background:#fff;border-left:1px solid #dfe6ed;padding:20px}.brand{font-size:19px;font-weight:bold;color:#087f83;margin-bottom:24px}.userbox{background:#f1f6f7;padding:12px;border-radius:14px;margin-bottom:18px}.nav{width:100%;border:0;background:transparent;padding:12px;border-radius:12px;text-align:right;margin:3px 0;cursor:pointer}.nav.active{background:#078b8e;color:#fff}.logout{position:absolute;bottom:20px;left:20px;right:20px}main{margin-right:260px;padding:28px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.panel,.card{background:#fff;border:1px solid #dfe6ed;border-radius:20px;padding:20px;box-shadow:0 4px 16px #14233c0a}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card b{display:block;font-size:30px;color:#078b8e;margin-top:8px}.view{display:none}.view.active{display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{display:flex;gap:10px;align-items:end}.row>*{flex:1}.toast{background:#eaf8ef;color:#176b3a;padding:12px;border-radius:12px;margin-bottom:15px}.warn{background:#fff8e7;border:1px solid #efd99e;padding:12px;border-radius:12px}.pill{background:#e8f7f7;color:#087f83;padding:5px 9px;border-radius:14px;display:inline-block}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:10px;border-bottom:1px solid #edf1f4;text-align:right;font-size:14px}th{background:#f4f7fa}.small{font-size:12px;color:#6a7888}.permission{display:flex;gap:8px;align-items:center}.permission input{width:auto}.exportbar{display:flex;gap:8px;margin:12px 0}.exportbar button{border:1px solid #178a52;background:#ecfdf3;color:#067647;border-radius:10px;padding:8px 12px;cursor:pointer}@media(max-width:900px){aside{position:relative;width:100%}.logout{position:static;margin-top:15px}main{margin:0}.cards,.grid2{grid-template-columns:1fr 1fr}}@media(max-width:600px){.cards,.grid2{grid-template-columns:1fr}.row{display:block}.row>*{margin-bottom:9px}}
 .summary-click{cursor:pointer;border:1px solid #d8e3ea;transition:.15s;user-select:none}.summary-click:hover{transform:translateY(-2px);box-shadow:0 7px 18px #0f172a1a;border-color:#0b8f91}.summary-click:focus{outline:3px solid #99e0e1}.summary-click b{pointer-events:none}.summary-click span{font-size:11px;color:#087f83;display:block;margin-top:5px}.dashboard-card{cursor:pointer;transition:.15s}.dashboard-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0f172a1a;border-color:#0b8f91}.dashboard-detail{margin-top:16px}.dashboard-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}.dashboard-toolbar label{min-width:180px}.dashboard-toolbar select{margin-top:5px}.click-hint{display:block;font-size:11px;color:#078588;margin-top:5px}.panel-title-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.company-link{border:0;background:transparent;color:#087f83;font-weight:bold;text-decoration:underline;cursor:pointer;padding:0}.profile-hero{background:linear-gradient(135deg,#eefafa,#f8fbff);border:1px solid #cfe5e5;border-radius:18px;padding:20px;margin-bottom:16px}.profile-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}.history-table tr.current-record{background:#f0fbf9}.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}@media(max-width:600px){.profile-cards{grid-template-columns:1fr}}.master-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #edf1f4}.master-edit{padding:7px 10px;font-size:12px;white-space:nowrap;color:#087f83;border-color:#b9dada}.master-edit:active{background:#e8f7f7}.master-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}.master-delete{padding:7px 10px;font-size:12px;white-space:nowrap;color:#b42318;border-color:#f0c5c5}.master-delete:active{background:#fff0f0}.alert-card{border-color:#e7c27a;background:linear-gradient(135deg,#fffaf0,#fff)}.alert-card b{color:#a45b00}.custom-dashboard-card{border-style:dashed}.dashboard-card:focus{outline:2px solid #0b8588;outline-offset:2px}
 .period-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 10px}.period-count-card{background:#eef8f8;border:1px solid #cde7e6;border-radius:14px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}.period-count-card span{font-size:14px;color:#31556a}.period-count-card b{font-size:25px;color:#078b8e;font-weight:800;font-variant-numeric:tabular-nums}@media(max-width:600px){.period-counts{grid-template-columns:1fr}.period-count-card{padding:11px 13px}}
@@ -1096,44 +1121,24 @@ function install(){if(q('taskCenter'))return;ensure();const aside=document.query
 window.addEventListener('load',()=>setTimeout(install,500));
 })();
 </script><script>
-// كود التجاوز الذكي: بيفلتر السجلات الفاضية وبيسحب الداتا من السيرفر
 window.addEventListener('load', () => {
-    
-    // 1. تعديل دالة العرض عشان تتجاهل أي شركة مفيهاش تاريخ انتهاء
-    const originalLatestRecord = window.latestRecordPerCompany;
-    window.latestRecordPerCompany = function(rows) {
-        // بنشيل أي سجل تاريخه فاضي أو شرطة
-        let validRows = (rows || []).filter(r => {
-            return r.expiry && String(r.expiry).trim() !== '' && String(r.expiry).trim() !== '—';
-        });
-        if (typeof originalLatestRecord === 'function') {
-            return originalLatestRecord(validRows);
-        }
-        return validRows;
-    };
-
-    // 2. سحب الداتا الجديدة من السيرفر وتحديث الشاشة
     setTimeout(async () => {
         const app = document.getElementById('app');
         if (app && !app.classList.contains('hidden') && window.authClient) {
             try {
                 const { data } = await window.authClient.from('insurance_app_state').select('state, settings').eq('id', 'main').maybeSingle();
-                
                 if (data && data.state) {
                     state = data.state;
                     if (data.settings) settings = data.settings;
-                    
                     localStorage.setItem('insuranceTrial', JSON.stringify(state));
                     localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
-                    
                     if (typeof render === 'function') render();
-                    console.log('✅ تم تحديث البيانات من السيرفر بنجاح');
                 }
             } catch (e) {
                 console.error('خطأ في جلب البيانات:', e);
             }
         }
-    }, 500); 
+    }, 1000);
 });
 </script>
 
