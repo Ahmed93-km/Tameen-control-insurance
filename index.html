@@ -535,6 +535,21 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
     select.value=accounts[current]?current:(accounts[session]?session:(Object.keys(accounts)[0]||''));
     renderPermissionEditor();
   };
+  // Refresh users automatically whenever the Users page is opened.
+  document.querySelectorAll('.nav[data-view="users"]').forEach(btn=>{
+    const previousHandler=btn.onclick;
+    btn.onclick=async function(event){
+      if(previousHandler)previousHandler.call(this,event);
+      this.disabled=true;
+      cloudNotice('جاري تحديث قائمة المستخدمين...');
+      try{await refreshAuthUsers();cloudNotice('تم تحديث قائمة المستخدمين ✓')}
+      finally{this.disabled=false}
+    };
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&document.getElementById('users')?.classList.contains('active'))refreshAuthUsers();
+  });
+
   renderPermissionEditor=function(){
     const id=permissionUser.value,a=accounts[id];if(!a){permissionEditor.innerHTML='<p>لا يوجد مستخدم محدد.</p>';return}
     accountStatus.value=a.status||'active';
