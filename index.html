@@ -316,7 +316,58 @@ $('company').addEventListener('input',()=>{
  // بمجرد مسح اسم الشركة أو بدء كتابة اسم مختلف، امسح بيانات الشركة السابقة لمنع الحفظ بالخطأ
  if(!name||!companyRows(name).length)clearCompanyDependentFields();
 });
-$('company').addEventListener('change',()=>{let name=$('company').value.trim(),rows=companyRows(name);if(!rows.length){$('company').dataset.existing='';$('saveBtn').textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('expiry').value='';$('notes').value='';return}let latest=rows.find(r=>r.expiry)||rows[0];$('company').dataset.existing='1';$('insurer').value=latest.insurer||'';$('provider').value=latest.provider||'';$('notes').value=latest.notes||'';$('expiry').value=latest.expiry||'';$('saveBtn').textContent='حفظ التجديد الجديد';msg('تم تحميل بيانات الشركة المسجلة. يمكنك تعديلها قبل حفظ التجديد.')});$('saveBtn').onclick=async()=>{if(!accounts[session].add){msg('ليس لديك صلاحية الإضافة');return}let c=$('company').value.trim(),i=$('insurer').value.trim(),p=$('provider').value.trim(),e=normalizeShortDate($('expiry').value),notesVal=$('notes').value.trim();if($('expiry').value&&!e){msg('تاريخ الانتهاء غير صحيح. اكتب مثلًا 30/06/27');$('expiry').focus();return}if(!c||!i||!e){msg('أكمل البيانات المطلوبة');return}let registrationType=companyRows(c).length?'renewal':'new';const btn=$('saveBtn');btn.disabled=true;try{let newId=Date.now();if(typeof window.tcSaveNewOrRenewal==='function'){const saved=await window.tcSaveNewOrRenewal({company:c,insurer:i,provider:p,expiry:e,notes:notesVal,registrationType});if(saved&&saved.createdRec&&saved.createdRec.id)newId=saved.createdRec.id}if(!state.insurers.some(x=>x.toLowerCase()===i.toLowerCase()))state.insurers.push(i);if(p&&!state.providers.some(x=>x.toLowerCase()===p.toLowerCase()))state.providers.push(p);state.records.unshift({id:newId,company:c,insurer:i,provider:p,expiry:e,notes:notesVal,createdAt:new Date().toISOString().slice(0,10),registrationType});['company','expiry','notes'].forEach(x=>$(x).value='');$('company').dataset.existing='';btn.textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('insurerSearchHint').textContent='';$('providerSearchHint').textContent='';render();msg('تم حفظ السجل في الجداول المنظمة دون حذف أي بيانات قديمة');$('company').focus()}catch(err){console.error(err);alert('تعذر حفظ السجل في Supabase: '+(err.message||err))}finally{btn.disabled=false}};$('search').oninput=render;
+$('company').addEventListener('change',()=>{let name=$('company').value.trim(),rows=companyRows(name);if(!rows.length){$('company').dataset.existing='';$('saveBtn').textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('expiry').value='';$('notes').value='';return}let latest=rows.find(r=>r.expiry)||rows[0];$('company').dataset.existing='1';$('insurer').value=latest.insurer||'';$('provider').value=latest.provider||'';$('notes').value=latest.notes||'';$('expiry').value=latest.expiry||'';$('saveBtn').textContent='حفظ التجديد الجديد';msg('تم تحميل بيانات الشركة المسجلة. يمكنك تعديلها قبل حفظ التجديد.')});$('saveBtn').onclick = async () => {
+    if (!accounts[session].add) { msg('ليس لديك صلاحية الإضافة'); return; }
+    let c = $('company').value.trim(), i = $('insurer').value.trim(), p = $('provider').value.trim(), e = normalizeShortDate($('expiry').value);
+    if ($('expiry').value && !e) { msg('تاريخ الانتهاء غير صحيح'); $('expiry').focus(); return; }
+    if (!c || !i || !e) { msg('أكمل البيانات المطلوبة'); return; }
+
+    $('saveBtn').disabled = true;
+    $('saveBtn').textContent = 'جاري الحفظ...';
+
+    try {
+        // 1. إضافة الشركة لو مش موجودة
+        let { data: comp } = await sb.from('tc_companies').select('id').eq('name', c).maybeSingle();
+        let compId;
+        if (!comp) {
+            const { data: newComp, error: cErr } = await sb.from('tc_companies').insert([{ name: c }]).select().single();
+            if (cErr) throw cErr;
+            compId = newComp.id;
+        } else {
+            compId = comp.id;
+        }
+
+        // 2. إضافة سجل التأمين
+        const { error: rErr } = await sb.from('tc_insurance_records').insert([{
+            company_id: compId,
+            insurer: i,
+            provider: p,
+            expiry: e,
+            notes: $('notes').value.trim()
+        }]);
+        if (rErr) throw rErr;
+
+        msg('تم حفظ السجل بنجاح في قاعدة البيانات الجديدة');
+        
+        ['company', 'expiry', 'notes'].forEach(x => $(x).value = '');
+        $('company').dataset.existing = '';
+        $('saveBtn').textContent = 'حفظ السجل';
+        $('insurer').value = '';
+        $('provider').value = '';
+        $('insurerSearchHint').textContent = '';
+        $('providerSearchHint').textContent = '';
+
+        // 3. تحديث الشاشة بالبيانات الجديدة
+        await loadCloud();
+        render();
+        
+    } catch (err) {
+        alert('حدث خطأ أثناء الحفظ: ' + err.message);
+    } finally {
+        $('saveBtn').disabled = false;
+        $('saveBtn').textContent = 'حفظ السجل';
+    }
+};catch(err){console.error(err);alert('تعذر حفظ السجل في Supabase: '+(err.message||err))}finally{btn.disabled=false}};$('search').oninput=render;
 $('insurer').oninput=()=>{let v=$('insurer').value.trim();$('insurerSearchHint').textContent=v&&!state.insurers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
 $('provider').oninput=()=>{let v=$('provider').value.trim();$('providerSearchHint').textContent=v&&!state.providers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
 $('insurer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('provider').focus()}};
@@ -849,18 +900,41 @@ async function loadNormalizedReadLayer(){
 }
 
 async function loadCloud(){
-    const {data,error}=await sb.from('insurance_app_state').select('state,settings').eq('id','main').maybeSingle();
-    if(error)throw error;
-    if(data){
-        if(data.state){
-            state=data.state;
-            localStorage.setItem('insuranceTrial',JSON.stringify(state));
+    try {
+        // 1. بنجيب الإعدادات من السلة القديمة عشان محتاجينها
+        const { data: settingsData } = await sb.from('insurance_app_state').select('settings').eq('id', 'main').maybeSingle();
+        if (settingsData && settingsData.settings) {
+            settings = settingsData.settings;
+            localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
         }
-        if(data.settings){
-            settings=data.settings;
-            localStorage.setItem('insuranceTrialSettings',JSON.stringify(settings));
-        }
-        if (typeof render === 'function') render(); // ضفنا السطر ده عشان يرسم الشاشة أول ما الداتا توصل
+
+        // 2. بنجيب الشركات والسجلات من الجداول الجديدة
+        const { data: companies, error: cErr } = await sb.from('tc_companies').select('*');
+        const { data: records, error: rErr } = await sb.from('tc_insurance_records').select('*');
+        
+        if (cErr || rErr) throw new Error('خطأ في تحميل البيانات من الجداول');
+
+        // 3. بنحولهم للشكل اللي الواجهة بتحبه
+        const mappedRecords = records.map(r => {
+            const comp = companies.find(c => c.id === r.company_id);
+            return {
+                id: r.id,
+                company: comp ? comp.name : 'غير معروف',
+                insurer: r.insurer || '',
+                provider: r.provider || '',
+                expiry: r.expiry || '',
+                notes: r.notes || '',
+                createdAt: r.created_at ? r.created_at.split('T')[0] : '',
+                previousInsurance: r.previous_insurance || ''
+            };
+        });
+
+        state.records = mappedRecords;
+        localStorage.setItem('insuranceTrial', JSON.stringify(state));
+        
+    } catch (error) {
+        console.error('فشل تحميل البيانات:', error);
+        throw error;
     }
 }
 let saveTimer;
@@ -1122,118 +1196,6 @@ function render(){const root=q('taskCenterResults');if(!root)return;const rows=m
 function install(){if(q('taskCenter'))return;ensure();const aside=document.querySelector('#app > aside'),logout=q('logoutBtn'),nav=document.createElement('button');nav.className='nav';nav.dataset.view='taskCenter';nav.textContent='مركز متابعة الشركات';aside.insertBefore(nav,logout);nav.onclick=()=>{openView('taskCenter');render()};const main=document.querySelector('#app > main');main.insertAdjacentHTML('beforeend',`<section id="taskCenter" class="view"><div class="panel"><div class="panel-title-row"><div><h3>مركز متابعة الشركات</h3><div class="small">كل مستخدم يرى حالات المتابعة التي حددها بنفسه</div></div><button id="refreshTaskCenter" class="secondary">تحديث</button></div><div id="taskSummary" class="task-summary"></div><div id="taskCenterResults"></div></div></section>`);q('refreshTaskCenter').onclick=render;const profile=q('companyReminderBox')||q('profileNotes')?.closest('.panel');if(profile)profile.insertAdjacentHTML('beforeend',`<div id="companyTrackingBox" class="tracking-box"><h4>حالة متابعتي مع الشركة</h4><div class="grid2"><div class="field"><label>الحالة الحالية</label><select id="companyFollowStatus">${statuses.map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div><div class="field"><label>ملاحظة المتابعة</label><textarea id="companyFollowNote" placeholder="مثال: تم التواصل وننتظر صورة البطاقة الضريبية"></textarea></div></div><button id="saveCompanyFollow" class="primary" type="button">حفظ حالة المتابعة</button><div id="companyFollowUpdated" class="small" style="margin-top:7px"></div></div>`);q('saveCompanyFollow').onclick=save;const previous=openCompanyProfile;openCompanyProfile=function(name){const r=previous(name);setTimeout(loadBox,0);return r};document.querySelectorAll('.nav').forEach(b=>{if(!b.onclick&&b.dataset.view)b.onclick=()=>openView(b.dataset.view)})}
 window.addEventListener('load',()=>setTimeout(install,500));
 })();
-</script><script>
-// ==========================================
-// 🚀 نظام إدارة قاعدة البيانات الجديد (النسخة الاحترافية)
-// يقرأ ويكتب في جداول tc_companies و tc_insurance_records
-// ==========================================
-window.addEventListener('load', () => {
-    
-    // 1. دالة سحب البيانات من الجداول الجديدة
-    window.loadCloud = async function() {
-        try {
-            const client = window.authClient || window.supabase || sb;
-            const { data: companies, error: cErr } = await client.from('tc_companies').select('*');
-            const { data: records, error: rErr } = await client.from('tc_insurance_records').select('*');
-            
-            if (cErr || rErr) throw new Error('خطأ في تحميل البيانات');
-
-            // تحويل البيانات للشكل القديم عشان الواجهة تفهمها
-            const mappedRecords = records.map(r => {
-                const comp = companies.find(c => c.id === r.company_id);
-                return {
-                    id: r.id,
-                    company: comp ? comp.name : 'غير معروف',
-                    insurer: r.insurer || '',
-                    provider: r.provider || '',
-                    expiry: r.expiry || '',
-                    notes: r.notes || '',
-                    createdAt: r.created_at ? r.created_at.split('T')[0] : '',
-                    previousInsurance: r.previous_insurance || ''
-                };
-            });
-
-            state.records = mappedRecords;
-            localStorage.setItem('insuranceTrial', JSON.stringify(state));
-            if (typeof render === 'function') render();
-            console.log('✅ تم تحميل البيانات من الجداول الجديدة');
-        } catch (error) {
-            console.error('❌ فشل التحميل:', error);
-        }
-    };
-
-    // 2. تعديل زرار الحفظ (الإضافة)
-    setTimeout(() => {
-        const saveBtn = document.getElementById('saveBtn');
-        if (saveBtn) {
-            const newSaveBtn = saveBtn.cloneNode(true);
-            saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
-            
-            newSaveBtn.onclick = async () => {
-                const companyName = document.getElementById('company').value.trim();
-                const insurer = document.getElementById('insurer').value.trim();
-                const provider = document.getElementById('provider').value.trim();
-                const expiry = document.getElementById('expiry').value.trim();
-                const notes = document.getElementById('notes').value.trim();
-
-                if (!companyName || !insurer || !expiry) {
-                    alert('أكمل البيانات المطلوبة (الشركة، التأمين، التاريخ)');
-                    return;
-                }
-
-                newSaveBtn.disabled = true;
-                newSaveBtn.innerText = 'جاري الحفظ...';
-
-                try {
-                    const client = window.authClient || window.supabase || sb;
-                    
-                    // أ) البحث عن الشركة أو إضافتها
-                    let { data: comp } = await client.from('tc_companies').select('id').eq('name', companyName).maybeSingle();
-                    let compId;
-
-                    if (!comp) {
-                        const { data: newComp, error: cErr } = await client.from('tc_companies').insert([{ name: companyName }]).select().single();
-                        if (cErr) throw cErr;
-                        compId = newComp.id;
-                    } else {
-                        compId = comp.id;
-                    }
-
-                    // ب) إضافة سجل التأمين
-                    const { error: rErr } = await client.from('tc_insurance_records').insert([{
-                        company_id: compId,
-                        insurer: insurer,
-                        provider: provider,
-                        expiry: expiry,
-                        notes: notes
-                    }]);
-                    
-                    if (rErr) throw rErr;
-
-                    alert('تم حفظ السجل في قاعدة البيانات الجديدة بنجاح!');
-                    document.getElementById('company').value = '';
-                    document.getElementById('expiry').value = '';
-                    document.getElementById('notes').value = '';
-                    
-                    // تحديث الشاشة
-                    await loadCloud();
-
-                } catch (err) {
-                    alert('حدث خطأ أثناء الحفظ: ' + err.message);
-                } finally {
-                    newSaveBtn.disabled = false;
-                    newSaveBtn.innerText = 'حفظ السجل';
-                }
-            };
-        }
-    }, 1000); // بنستنى ثانية عشان نضمن إن الزرار موجود في الصفحة
-
-    // 3. منع النظام القديم من الحفظ في "السلة القديمة"
-    window.persist = function() {
-        // بنخليها فاضية عشان ميحفظش في insurance_app_state تاني
-        localStorage.setItem('insuranceTrial', JSON.stringify(state));
-    };
-});
 </script>
 
 </body></html>
