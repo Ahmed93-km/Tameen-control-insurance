@@ -394,7 +394,8 @@ $('periodBtn').onclick=()=>{
   $('periodRecordCount').textContent=rows.length;
   $('periodResults').innerHTML=rows.length?(dateType==='updatedAt'?updatedPeriodTable(rows):table(rows)):(dateType==='newAdditions'?'<p class="warn">لا توجد إضافات جديدة في الفترة المحددة. وسّع تاريخ «من» أو اتركه فارغًا لرؤية أول إضافة لكل شركة.</p>':dateType==='updatedAt'?'<p class="warn">لا توجد تحديثات في الفترة المحددة. السجلات القديمة التي لا تحتوي تاريخ تحديث تستخدم تاريخ الإضافة تلقائيًا.</p>':'<p>لا توجد نتائج.</p>');
 };
-$('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};function exportTable(id,name){
+$('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};
+  function exportTable(id,name){
     let area=document.getElementById(id);
     if(!area||!area.querySelector('table')){
         alert('اعمل البحث أولًا حتى تظهر النتائج ثم اضغط تصدير Excel');
