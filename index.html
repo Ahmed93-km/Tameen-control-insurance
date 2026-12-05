@@ -224,20 +224,21 @@ function openDashboardRows(title,rows){let box=$('dashboardDetail');box.classLis
 function renderDashboardTileSettings(){let el=$('dashboardTileSettings');if(!el)return;let types=[['expiring','تأمين ينتهي خلال مدة التنبيه'],['expired','تأمينات منتهية'],['companies','إجمالي الشركات'],['insurers','عدد شركات التأمين'],['providers','عدد مقدمي الخدمة'],['missingExpiry','سجلات بدون تاريخ انتهاء'],['currentYear','تسجيلات السنة الحالية']];el.innerHTML=(settings.dashboardTiles||[]).length?`<div class="small">الخانات المضافة — يمكنك تعديل الاسم ونوع البيانات أو حذف الخانة:</div>`+(settings.dashboardTiles||[]).map((t,i)=>`<div class="panel" style="margin-top:8px;padding:12px"><div class="grid2"><div class="field"><label>اسم الخانة</label><input data-tile-title="${i}" value="${esc(t.title)}"></div><div class="field"><label>نوع البيانات</label><select data-tile-type="${i}">${types.map(([v,l])=>`<option value="${v}" ${t.type===v?'selected':''}>${l}</option>`).join('')}</select></div></div><label class="permission"><input type="checkbox" data-tile-visible="${i}" ${t.visible===false?"":"checked"}> إظهار الخانة في الصفحة الرئيسية</label><div class="row"><button class="secondary" type="button" data-save-tile="${i}">حفظ التعديل</button><button class="secondary" type="button" data-remove-tile="${i}">حذف الخانة</button></div></div>`).join(''):'<div class="small">لم تضف خانات مخصصة بعد.</div>';el.querySelectorAll('[data-save-tile]').forEach(btn=>btn.onclick=()=>{let i=Number(btn.dataset.saveTile),title=el.querySelector(`[data-tile-title="${i}"]`).value.trim(),type=el.querySelector(`[data-tile-type="${i}"]`).value;if(!title){msg('اسم الخانة مطلوب');return}settings.dashboardTiles[i]={...settings.dashboardTiles[i],title,type,visible:el.querySelector(`[data-tile-visible="${i}"]`).checked};persist();renderDashboardTileSettings();renderDashboardTiles();msg('تم تعديل الخانة')});el.querySelectorAll('[data-remove-tile]').forEach(btn=>btn.onclick=()=>{settings.dashboardTiles.splice(Number(btn.dataset.removeTile),1);persist();renderDashboardTileSettings();renderDashboardTiles();msg('تم حذف الخانة من الصفحة الرئيسية')})}
 $('addDashboardTile').onclick=()=>{let title=$('newTileTitle').value.trim(),type=$('newTileType').value;if(!title){msg('اكتب اسم الخانة أولًا');$('newTileTitle').focus();return}settings.dashboardTiles=settings.dashboardTiles||[];settings.dashboardTiles.push({id:Date.now(),title,type});$('newTileTitle').value='';persist();renderDashboardTileSettings();renderDashboardTiles();msg('تمت إضافة الخانة للصفحة الرئيسية')};
 function bindDashboard(){[['companyCard','companies'],['monthCard','month'],['insurerCard','insurers'],['providerCard','providers']].forEach(([id,type])=>{let el=$(id);el.onclick=()=>dashboardOpen(type);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')dashboardOpen(type)}});$('expiringCard').onclick=()=>openDashboardRows('الشركات التي ينتهي تأمينها خلال '+(Number(settings.alertDays)||90)+' يوم',expiryBuckets().soon);$('expiredCard').onclick=()=>openDashboardRows('الشركات ذات التأمين المنتهي',expiryBuckets().expired);$('expiringCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('expiringCard').click()};$('expiredCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('expiredCard').click()};$('latestLimit').onchange=render;$('exportLatest').onclick=()=>{let n=Number($('latestLimit').value||10),rows=newCompanyRegistrations().slice(0,n);if(!rows.length){msg('لا توجد شركات جديدة للتصدير');return}exportRows(rows,'latest_new_companies.xlsx')}}
-function newCompanyRegistrations(){let groups={};(state.records||[]).forEach(r=>{let k=normCompany(r.company);if(!k)return;(groups[k]||(groups[k]=[])).push(r)});let rows=[];Object.values(groups).forEach(list=>{let explicit=list.filter(r=>r.registrationType==='new').sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0));if(explicit.length){rows.push(explicit[0]);return}let first=[...list].sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0)||Number(a.id||0)-Number(b.id||0))[0];if(first)rows.push(first)});return rows.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0))} function latestRecordPerCompany(rows){
-  let grouped={};
-  (rows||[]).forEach(r=>{let k=normCompany(r.company);if(!k)return;let old=grouped[k];if(!old||String(r.expiry||'').localeCompare(String(old.expiry||''))>0||(String(r.expiry||'')===String(old.expiry||'')&&Number(r.id||0)>Number(old.id||0)))grouped[k]=r});
-  let a=session&&accounts[session];
-  let restricted=a&&a.role!=='super_admin'&&a.role!=='admin'&&a.accessScope==='selected_providers';
-  if(!restricted&&Array.isArray(state.companies)&&state.companies.length){
-    state.companies.forEach(c=>{
-      let k=normCompany(c.company);
-      if(k&&!grouped[k]){
-        grouped[k]={id:'comp-'+c.id,companyId:c.id,company:c.company,insurer:'',provider:'',expiry:'',notes:c.notes||'',createdAt:c.createdAt||'',registrationType:'new'};
-      }
+function newCompanyRegistrations(){let groups={};(state.records||[]).forEach(r=>{let k=normCompany(r.company);if(!k)return;(groups[k]||(groups[k]=[])).push(r)});let rows=[];Object.values(groups).forEach(list=>{let explicit=list.filter(r=>r.registrationType==='new').sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0));if(explicit.length){rows.push(explicit[0]);return}let first=[...list].sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0)||Number(a.id||0)-Number(b.id||0))[0];if(first)rows.push(first)});return rows.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0))}  function latestRecordPerCompany(rows) {
+    let grouped = {};
+    (rows || []).forEach(r => {
+        let k = normCompany(r.company);
+        if (!k) return;
+
+        // تجاهل السجلات الفاضية
+        if (!r.expiry || String(r.expiry).trim() === '' || String(r.expiry).trim() === '—') return;
+
+        let old = grouped[k];
+        if (!old || String(r.expiry || '').localeCompare(String(old.expiry || '')) > 0 || (String(r.expiry || '') === String(old.expiry || '') && Number(r.id || 0) > Number(old.id || 0))) {
+            grouped[k] = r;
+        }
     });
-  }
-  return Object.values(grouped).sort((a,b)=>String(a.company||'').localeCompare(String(b.company||''),'ar'));
+    return Object.values(grouped).sort((a, b) => String(a.company || '').localeCompare(String(b.company || ''), 'ar'));
 }
 function render(){persist();fillSelects();let totalCompanies=uniqueCompanies().length;$('companyCount').textContent=totalCompanies;$('monthCount').textContent=lastMonthRows().length;$('insurerCount').textContent=state.insurers.length;$('providerCount').textContent=state.providers.length;renderDashboardTiles();renderDashboardTileSettings();let latestN=Number($('latestLimit')?.value||10);$('latest').innerHTML=table(newCompanyRegistrations().slice(0,latestN));let q=$('search').value.toLowerCase();$('recordsResults').innerHTML=table(latestRecordPerCompany(visibleRecords()).filter(r=>r.company.toLowerCase().includes(q)||combo(r.insurer,r.provider).toLowerCase().includes(q)));enhanceCompanyMergeTable();$('insurerMaster').innerHTML=state.insurers.map(x=>`<div class="master-item"><div><b>${esc(x)}</b> <span class="small">${visibleRecords().filter(r=>r.insurer===x).length} سجل</span></div><div class="master-actions"><button class="secondary master-edit" data-master-type="insurer" data-master-name="${esc(x)}">تعديل</button><button class="secondary master-delete" data-master-type="insurer" data-master-name="${esc(x)}">حذف</button></div></div>`).join('');$('providerMaster').innerHTML=state.providers.map(x=>`<div class="master-item"><div><b>${esc(x)}</b> <span class="small">${visibleRecords().filter(r=>r.provider===x).length} سجل</span></div><div class="master-actions"><button class="secondary master-edit" data-master-type="provider" data-master-name="${esc(x)}">تعديل</button><button class="secondary master-delete" data-master-type="provider" data-master-name="${esc(x)}">حذف</button></div></div>`).join('');renderPermissionUsers();applySettingsToUI()}
 function renderPermissionUsers(){if(!$('permissionUser'))return;let current=$('permissionUser').value;$('permissionUser').innerHTML=Object.entries(accounts).map(([id,a])=>`<option value="${id}">${esc(a.name)}</option>`).join('');$('permissionUser').value=current&&accounts[current]?current:'admin';renderPermissionEditor()}
@@ -1095,48 +1096,26 @@ function install(){if(q('taskCenter'))return;ensure();const aside=document.query
 window.addEventListener('load',()=>setTimeout(install,500));
 })();
 </script><script>
-// كود المزامنة مع شاشة تحميل (عشان البيانات تظهر صح من أول مرة)
+// كود المزامنة الصامت
 window.addEventListener('load', () => {
-    // 1. إنشاء شاشة التحميل
-    const loader = document.createElement('div');
-    loader.id = 'global-loader';
-    loader.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:#f4f7fa;z-index:999999;display:none;justify-content:center;align-items:center;flex-direction:column;font-family:Tahoma;';
-    loader.innerHTML = '<div style="font-size:22px;color:#078b8e;font-weight:bold;margin-bottom:20px;">جاري تحميل أحدث البيانات...</div><div style="border:5px solid #e0e0e0;border-top:5px solid #078b8e;border-radius:50%;width:50px;height:50px;animation:spin 1s linear infinite;"></div><style>@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}</style>';
-    document.body.appendChild(loader);
-
-    // 2. مراقبة تسجيل الدخول
-    const syncInterval = setInterval(async () => {
+    setTimeout(async () => {
         const app = document.getElementById('app');
-        if (app && !app.classList.contains('hidden')) {
-            clearInterval(syncInterval); // المستخدم دخل
-            
-            if (window.authClient) {
-                loader.style.display = 'flex'; // إظهار شاشة التحميل
-                
-                try {
-                    // سحب الداتا
-                    const { data } = await window.authClient.from('insurance_app_state').select('state, settings').eq('id', 'main').maybeSingle();
-                    
-                    if (data && data.state) {
-                        // تحديث الذاكرة
-                        state = data.state;
-                        if (data.settings) settings = data.settings;
-                        
-                        // حفظ في المتصفح
-                        localStorage.setItem('insuranceTrial', JSON.stringify(state));
-                        localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
-                        
-                        // إعادة رسم الشاشة بالبيانات الصح
-                        if (typeof render === 'function') render();
-                    }
-                } catch (e) {
-                    console.error('خطأ في المزامنة:', e);
+        if (app && !app.classList.contains('hidden') && window.authClient) {
+            try {
+                const { data } = await window.authClient.from('insurance_app_state').select('state, settings').eq('id', 'main').maybeSingle();
+                if (data && data.state) {
+                    state = data.state;
+                    if (data.settings) settings = data.settings;
+                    localStorage.setItem('insuranceTrial', JSON.stringify(state));
+                    localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
+                    if (typeof render === 'function') render();
+                    console.log('✅ تم تحديث البيانات بنجاح');
                 }
-                
-                loader.style.display = 'none'; // إخفاء شاشة التحميل
+            } catch (e) {
+                console.error('❌ فشل التحديث:', e);
             }
         }
-    }, 500); // بيفحص كل نص ثانية
+    }, 1000); // ثانية واحدة بعد ما الصفحة تفتح
 });
 </script>
 
