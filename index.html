@@ -203,42 +203,66 @@ function allPreviousInsuranceText(row){
  history.sort((a,b)=>b.year-a.year);
  return history.map(x=>x.year+': '+x.value).join('\n');
 }
-function exportRows(rows,fileName){
-    if(!accounts[session].exportExcel||!settings.enableExcel){msg('ليس لديك صلاحية تصدير Excel');return}
-    if(!rows.length){msg('لا توجد بيانات للتصدير');return}
-    
+function exportRows(rows, fileName) {
+    if (!accounts[session].exportExcel || !settings.enableExcel) { msg('ليس لديك صلاحية تصدير Excel'); return; }
+    if (!rows.length) { msg('لا توجد بيانات للتصدير'); return; }
+
     try {
-        // تجهيز البيانات بالشكل المطلوب
+        // 1. بنجمع السجلات مرة واحدة بس حسب اسم الشركة (عشان السرعة)
+        const recordsByCompany = {};
+        (state.records || []).forEach(r => {
+            const key = String(r.company || '').trim().toLowerCase();
+            if (!recordsByCompany[key]) recordsByCompany[key] = [];
+            recordsByCompany[key].push(r);
+        });
+
+        // 2. بنجهز البيانات
         const dataToExport = rows.map(r => {
-            let historyText = allPreviousInsuranceText(r);
+            let currentYear = Number(String(r.expiry || '').slice(0, 4)) || new Date().getFullYear();
+            let history = [], seen = new Set();
+            const companyKey = String(r.company || '').trim().toLowerCase();
+            
+            // بنجيب تاريخ الشركة من الذاكرة (سريع جداً)
+            (recordsByCompany[companyKey] || []).forEach(oldRec => {
+                let year = Number(String(oldRec.expiry || '').slice(0, 4));
+                if (!year || year >= currentYear) return;
+                let value = [oldRec.insurer, oldRec.provider].filter(v => v && v !== '—').join(' - ');
+                let key = year + '|' + value;
+                if (value && !seen.has(key)) {
+                    seen.add(key);
+                    history.push({ year, value });
+                }
+            });
+            
+            if (r.previousInsurance) {
+                let year = currentYear - 1, key = year + '|' + r.previousInsurance;
+                if (!seen.has(key)) { seen.add(key); history.push({ year, value: r.previousInsurance }); }
+            }
+            if (r.insurance2025 && 2025 < currentYear) {
+                let key = '2025|' + r.insurance2025;
+                if (!seen.has(key)) { seen.add(key); history.push({ year: 2025, value: r.insurance2025 }); }
+            }
+            
+            history.sort((a, b) => b.year - a.year);
+            let historyText = history.map(x => `${x.year}: ${x.value}`).join(' | ') || '—';
+
             return {
                 "الشركة": r.company || '',
                 "شركة التأمين ومقدم الخدمة": [r.insurer, r.provider].filter(Boolean).join(' - '),
                 "تاريخ الانتهاء": r.expiry || '',
-                "كل التأمينات السابقة": historyText ? historyText.replace(/\n/g, ' | ') : '—',
+                "كل التأمينات السابقة": historyText,
                 "ملاحظات": r.notes || '—'
             };
         });
 
-        // إنشاء ملف الإكسيل باستخدام المكتبة (سريع جداً)
+        // 3. إنشاء الإكسيل
         const ws = XLSX.utils.json_to_sheet(dataToExport);
-        
-        // ظبط عرض الأعمدة عشان تبقى مقروءة
-        ws['!cols'] = [
-            { wch: 30 }, 
-            { wch: 30 }, 
-            { wch: 15 }, 
-            { wch: 40 }, 
-            { wch: 30 }  
-        ];
+        ws['!cols'] = [{ wch: 30 }, { wch: 30 }, { wch: 15 }, { wch: 40 }, { wch: 30 }];
 
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "البيانات");
 
-        // تغيير الامتداد لـ xlsx لو كان xls
         let finalName = String(fileName || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
-        
-        // حفظ الملف مباشرة
         XLSX.writeFile(wb, finalName);
         msg('تم تصدير الملف بنجاح');
 
