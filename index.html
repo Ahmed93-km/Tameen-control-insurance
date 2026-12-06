@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;inset:0;z-index:30000;background:#f4f7faf2;display:none;place-items:center}.tc-loader-card{background:#fff;border:1px solid #dfe6ed;border-radius:18px;padding:22px 30px;box-shadow:0 12px 40px #0002;text-align:center}.tc-spinner{width:34px;height:34px;border:4px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;margin:0 auto 12px;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><b>جاري تحميل بيانات الشركات...</b><div class="small">يتم جلب البيانات المنظمة من Supabase</div></div></div><script>
+<!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
 // كود تصحيح الذاكرة المحلية (Local Storage) قبل تحميل التطبيق
 (function() {
     const originalGetItem = localStorage.getItem;
@@ -290,7 +290,42 @@ function newCompanyRegistrations(){let groups={};(state.records||[]).forEach(r=>
 }
 let recordsPage=1;const RECORDS_PAGE_SIZE=50;
 function renderRecordsPage(){const root=$('recordsResults');if(!root)return;const vr=visibleRecords(),q=($('search')?.value||'').trim().toLowerCase(),latest=latestRecordPerCompany(vr).filter(r=>!q||r.company.toLowerCase().includes(q)||combo(r.insurer,r.provider).toLowerCase().includes(q)),pages=Math.max(1,Math.ceil(latest.length/RECORDS_PAGE_SIZE));recordsPage=Math.min(Math.max(1,recordsPage),pages);const from=(recordsPage-1)*RECORDS_PAGE_SIZE;root.innerHTML=table(latest.slice(from,from+RECORDS_PAGE_SIZE));let nav=$('recordsPager');if(!nav){nav=document.createElement('div');nav.id='recordsPager';nav.className='records-pager';root.after(nav)}nav.innerHTML=`<button id="recordsPrev" class="secondary" ${recordsPage===1?'disabled':''}>السابق</button><span>صفحة ${recordsPage} من ${pages} | ${latest.length} شركة</span><button id="recordsNext" class="secondary" ${recordsPage===pages?'disabled':''}>التالي</button>`;$('recordsPrev').onclick=()=>{recordsPage--;renderRecordsPage()};$('recordsNext').onclick=()=>{recordsPage++;renderRecordsPage()};enhanceCompanyMergeTable()}
-function render(){persist();fillSelects();const vr=visibleRecords();$('companyCount').textContent=uniqueCompanies().length;$('monthCount').textContent=lastMonthRows().length;$('insurerCount').textContent=state.insurers.length;$('providerCount').textContent=state.providers.length;renderDashboardTiles();renderDashboardTileSettings();let latestN=Number($('latestLimit')?.value||10);$('latest').innerHTML=table(newCompanyRegistrations().slice(0,latestN));renderRecordsPage();const ic=new Map(),pc=new Map();vr.forEach(r=>{if(r.insurer)ic.set(r.insurer,(ic.get(r.insurer)||0)+1);if(r.provider)pc.set(r.provider,(pc.get(r.provider)||0)+1)});$('insurerMaster').innerHTML=state.insurers.map(x=>`<div class="master-item"><div><b>${esc(x)}</b> <span class="small">${ic.get(x)||0} سجل</span></div><div class="master-actions"><button class="secondary master-edit" data-master-type="insurer" data-master-name="${esc(x)}">تعديل</button><button class="secondary master-delete" data-master-type="insurer" data-master-name="${esc(x)}">حذف</button></div></div>`).join('');$('providerMaster').innerHTML=state.providers.map(x=>`<div class="master-item"><div><b>${esc(x)}</b> <span class="small">${pc.get(x)||0} سجل</span></div><div class="master-actions"><button class="secondary master-edit" data-master-type="provider" data-master-name="${esc(x)}">تعديل</button><button class="secondary master-delete" data-master-type="provider" data-master-name="${esc(x)}">حذف</button></div></div>`).join('');renderPermissionUsers();applySettingsToUI()}
+function render(){
+  persist();
+  const activeView = document.querySelector('.view.active')?.id || 'home';
+  const vr = visibleRecords();
+  if(activeView === 'home'){
+    $('companyCount').textContent = uniqueCompanies().length;
+    $('monthCount').textContent = lastMonthRows().length;
+    $('insurerCount').textContent = state.insurers.length;
+    $('providerCount').textContent = state.providers.length;
+    renderDashboardTiles();
+    let latestN = Number($('latestLimit')?.value || 10);
+    $('latest').innerHTML = table(newCompanyRegistrations().slice(0, latestN));
+  }
+  if(activeView === 'add'){
+    fillSelects();
+  }
+  if(activeView === 'records'){
+    renderRecordsPage();
+  }
+  if(activeView === 'masters'){
+    const ic = new Map(), pc = new Map();
+    vr.forEach(r => {
+      if(r.insurer) ic.set(r.insurer, (ic.get(r.insurer) || 0) + 1);
+      if(r.provider) pc.set(r.provider, (pc.get(r.provider) || 0) + 1);
+    });
+    $('insurerMaster').innerHTML = state.insurers.map(x => `<div class="master-item"><div><b>${esc(x)}</b> <span class="small">${ic.get(x) || 0} سجل</span></div><div class="master-actions"><button class="secondary master-edit" data-master-type="insurer" data-master-name="${esc(x)}">تعديل</button><button class="secondary master-delete" data-master-type="insurer" data-master-name="${esc(x)}">حذف</button></div></div>`).join('');
+    $('providerMaster').innerHTML = state.providers.map(x => `<div class="master-item"><div><b>${esc(x)}</b> <span class="small">${pc.get(x) || 0} سجل</span></div><div class="master-actions"><button class="secondary master-edit" data-master-type="provider" data-master-name="${esc(x)}">تعديل</button><button class="secondary master-delete" data-master-type="provider" data-master-name="${esc(x)}">حذف</button></div></div>`).join('');
+  }
+  if(activeView === 'settings'){
+    renderDashboardTileSettings();
+  }
+  if(activeView === 'users'){
+    renderPermissionUsers();
+  }
+  applySettingsToUI();
+}
 function renderPermissionUsers(){if(!$('permissionUser'))return;let current=$('permissionUser').value;$('permissionUser').innerHTML=Object.entries(accounts).map(([id,a])=>`<option value="${id}">${esc(a.name)}</option>`).join('');$('permissionUser').value=current&&accounts[current]?current:'admin';renderPermissionEditor()}
 function renderPermissionEditor(){let id=$('permissionUser').value,a=accounts[id];if(!a)return;$('accountStatus').value=a.status||'active';let providers=state.providers.filter(Boolean).sort((x,y)=>x.localeCompare(y,'ar'));$('permissionEditor').innerHTML=`<div class="grid2"><div><label>اسم المستخدم للدخول</label><input id="editUsername" value="${esc(a.username||id)}" ${id==='admin'?'readonly':''}></div><div><label>الرقم السري</label><input id="editPassword" type="text" value="${esc(a.password||'1234')}"></div><div><label>الاسم الظاهر</label><input id="editDisplayName" value="${esc(a.name||'')}"></div><div><label>نطاق البيانات</label><select id="editAccessScope"><option value="all" ${(a.accessScope||'all')==='all'?'selected':''}>كل مقدمي الخدمة</option><option value="selected_providers" ${a.accessScope==='selected_providers'?'selected':''}>مقدمو خدمة محددون</option></select></div></div><div id="providerAccessBox" style="margin:15px 0;padding:14px;background:#f5f9fb;border:1px solid #dce7ef;border-radius:12px"><b>مقدمو الخدمة المسموحون</b><div class="grid2" style="margin-top:10px">${providers.map(p=>`<label class="permission"><input type="checkbox" data-provider-access value="${esc(p)}" ${(a.allowedProviders||[]).includes(p)?'checked':''}> ${esc(p)}</label>`).join('')||'<span class="small">لا توجد أسماء مسجلة بعد.</span>'}</div></div><div style="margin:14px 0"><button type="button" id="deleteTrialUser" style="background:#dc2626;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer" ${id==='admin'?'disabled title="لا يمكن حذف المدير الرئيسي"':''}>حذف المستخدم</button><span class="small" style="margin-right:10px;color:#64748b">لا يمكن حذف حساب admin الرئيسي</span></div><h4>الصلاحيات التي ستظهر للمستخدم</h4><div class="grid2">${permissionDefs.map(([key,label])=>`<label class="permission"><input type="checkbox" data-perm="${key}" ${a[key]?'checked':''} ${id==='admin'?'disabled':''}> ${label}</label>`).join('')}</div>`;let delBtn=$('deleteTrialUser');if(delBtn)delBtn.onclick=()=>{let selected=$('permissionUser').value;if(selected==='admin'){alert('لا يمكن حذف حساب المدير الرئيسي');return}let user=accounts[selected];if(!user)return;if(!confirm('هل أنت متأكد من حذف المستخدم: '+(user.name||user.username||selected)+'؟'))return;delete accounts[selected];localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts));renderPermissionUsers();msg('تم حذف المستخدم وحفظ التغيير على Supabase')};let toggle=()=>{$('providerAccessBox').classList.toggle('hidden',$('editAccessScope').value!=='selected_providers')};$('editAccessScope').onchange=toggle;toggle()}
 function applySettingsToUI(){document.querySelector('.brand').textContent='▦ '+settings.systemName;$('systemName').value=settings.systemName;$('alertDays').value=settings.alertDays;['showCompanies','showMonthly','showInsurers','showProviders','showExpiring','showExpired','showLatest','allowNewInsurer','allowNewProvider','keepHistory','duplicateWarning','enableExcel','enablePdf'].forEach(k=>$(k).checked=!!settings[k]);$('companyCount').closest('.card').classList.toggle('hidden',settings.showCompanies===false);$('monthCount').closest('.card').classList.toggle('hidden',!settings.showMonthly);$('insurerCount').closest('.card').classList.toggle('hidden',!settings.showInsurers);$('providerCount').closest('.card').classList.toggle('hidden',!settings.showProviders);$('expiringCard').classList.toggle('hidden',settings.showExpiring===false);$('expiredCard').classList.toggle('hidden',settings.showExpired===false);$('latest').closest('.panel').classList.toggle('hidden',!settings.showLatest);$('newInsurerBox').dataset.allowed=settings.allowNewInsurer;$('newProviderBox').dataset.allowed=settings.allowNewProvider}
@@ -423,7 +458,7 @@ $('company').addEventListener('change',()=>{let name=$('company').value.trim(),r
         $('saveBtn').disabled = false;
         $('saveBtn').textContent = 'حفظ السجل';
     }
-};$('search').oninput=render;
+};$('search').oninput=()=>{recordsPage=1;renderRecordsPage()};
 $('insurer').oninput=()=>{let v=$('insurer').value.trim();$('insurerSearchHint').textContent=v&&!state.insurers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
 $('provider').oninput=()=>{let v=$('provider').value.trim();$('providerSearchHint').textContent=v&&!state.providers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
 $('insurer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('provider').focus()}};
@@ -743,16 +778,28 @@ function accountFromProfile(p){let perms=p.permissions||{};return {name:p.displa
 async function enter(user){const p=await profileFor(user.id);if(p.status==='disabled'){await sb.auth.signOut();throw Error('هذا الحساب موقوف')};session=user.id;accounts[user.id]=accountFromProfile(p);document.getElementById('loginScreen').classList.add('hidden');document.getElementById('app').classList.remove('hidden');applyPermissions();let a=accounts[session];if(a.accessScope==='selected_providers'){let names=(a.allowedProviders||[]).join('، ')||'لا يوجد';document.getElementById('currentRole').textContent+=' | النطاق: '+names;let pc=document.getElementById('providerCard');if(pc)pc.classList.add('hidden')}bindDashboard();render();cloudNotice('متصل بـ Supabase Auth ✓')}
 async function fetchAllRows(tableName, columns, orderCol='id'){
   const pageSize = 1000;
-  let all = [];
-  let from = 0;
-  while(true){
-    let q = sb.from(tableName).select(columns).order('id', { ascending: true }).range(from, from + pageSize - 1);
-    const { data, error } = await q;
-    if(error) throw error;
-    if(!data || !data.length) break;
-    all = all.concat(data);
-    if(data.length < pageSize) break;
-    from += pageSize;
+  const { data: firstPage, count, error } = await sb
+    .from(tableName)
+    .select(columns, { count: 'exact' })
+    .order('id', { ascending: true })
+    .range(0, pageSize - 1);
+  if(error) throw error;
+  if(!firstPage || !firstPage.length) return [];
+  if(firstPage.length < pageSize || !count || count <= pageSize) return firstPage;
+  const tasks = [];
+  for(let from = pageSize; from < count; from += pageSize){
+    tasks.push(
+      sb.from(tableName)
+        .select(columns)
+        .order('id', { ascending: true })
+        .range(from, from + pageSize - 1)
+    );
+  }
+  const results = await Promise.all(tasks);
+  let all = firstPage.slice();
+  for(const res of results){
+    if(res.error) throw res.error;
+    if(res.data && res.data.length) all = all.concat(res.data);
   }
   return all;
 }
@@ -925,14 +972,45 @@ window.tcUpdateRecord = async function(recordId, { insurer, provider, expiry, no
   cloudNotice('تم تحديث السجل في Supabase ✓');
 };
 
-async function loadNormalizedReadLayer(){
-  const [companies, records, insurers, providers] = await Promise.all([
-    fetchAllRows('tc_companies', 'id,company_name,normalized_name,general_notes,is_archived,archived_at,archived_by,created_at,updated_at', 'company_name'),
-    fetchAllRows('tc_insurance_records', 'id,company_id,insurer_id,service_provider_id,policy_number,start_date,expiry_date,insurance_value,premium_value,notes,is_current,previous_record_id,registration_type,legacy_id,created_at,updated_at', 'created_at'),
-    fetchAllRows('tc_insurers', 'id,name', 'name'),
-    fetchAllRows('tc_service_providers', 'id,name', 'name')
-  ]);
+const TC_IDB_NAME = 'tc_fast_cache_v1';
+function tcIdbOpen(){
+  return new Promise((resolve, reject) => {
+    if(!window.indexedDB) return resolve(null);
+    const req = indexedDB.open(TC_IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => resolve(null);
+  });
+}
+async function tcIdbGet(key){
+  try{
+    const db = await tcIdbOpen();
+    if(!db) return null;
+    return await new Promise(res => {
+      const tx = db.transaction('kv', 'readonly');
+      const r = tx.objectStore('kv').get(key);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    });
+  }catch(_e){ return null; }
+}
+async function tcIdbSet(key, val){
+  try{
+    const db = await tcIdbOpen();
+    if(!db) return;
+    await new Promise(res => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = () => res();
+      tx.onerror = () => res();
+    });
+  }catch(_e){}
+}
 
+function hydrateNormalizedSnapshot({ companies, records, insurers, providers }){
   tcCache.companiesByNorm.clear();
   tcCache.insurersByNorm.clear();
   tcCache.providersByNorm.clear();
@@ -968,8 +1046,6 @@ async function loadNormalizedReadLayer(){
       providerId: r.service_provider_id || null,
       provider: providersMap.get(r.service_provider_id) || '',
       expiry: r.expiry_date || '',
-      startDate: r.start_date || '',
-      policyNumber: r.policy_number || '',
       notes: r.notes || '',
       isCurrent: !!r.is_current,
       previousRecordId: r.previous_record_id || null,
@@ -1008,7 +1084,19 @@ async function loadNormalizedReadLayer(){
     archivedRecords: archivedRecords,
     companyProfiles: companyProfiles
   };
-  // Large records stay in memory and Supabase; do not cache them in localStorage.
+  window.__tcDataRev = (window.__tcDataRev || 0) + 1;
+}
+
+async function loadNormalizedReadLayer(){
+  const [companies, records, insurers, providers] = await Promise.all([
+    fetchAllRows('tc_companies', 'id,company_name,normalized_name,general_notes,is_archived,archived_at,created_at,updated_at', 'id'),
+    fetchAllRows('tc_insurance_records', 'id,company_id,insurer_id,service_provider_id,expiry_date,notes,is_current,previous_record_id,registration_type,created_at,updated_at', 'id'),
+    fetchAllRows('tc_insurers', 'id,name', 'id'),
+    fetchAllRows('tc_service_providers', 'id,name', 'id')
+  ]);
+  const snapshot = { companies, records, insurers, providers, savedAt: Date.now() };
+  hydrateNormalizedSnapshot(snapshot);
+  tcIdbSet('normalized_snapshot', snapshot);
 }
 
 async function loadCloud(options={}) {
@@ -1094,10 +1182,16 @@ loginBtn.onclick = async () => {
         bindDashboard();
         render(); // عرض البيانات القديمة لو موجودة فوراً
 
-        // 4. تحميل أحدث بيانات من السيرفر وتحديث الشاشة في الخلفية
+        // 4. تحميل أحدث بيانات من السيرفر وتحديث الشاشة فوراً
         loginBtn.innerText = 'جاري تحميل البيانات...';
-        await loadCloud();
-        render(); // تحديث الشاشة بالبيانات الجديدة
+        const cached = await tcIdbGet('normalized_snapshot');
+        if(cached && Array.isArray(cached.companies) && Array.isArray(cached.records)){
+            hydrateNormalizedSnapshot(cached);
+            render();
+            loadCloud({silent:true}).catch(()=>{});
+        } else {
+            await loadCloud();
+        }
 
     } catch (e) {
         // لو حصل خطأ، نرجع شاشة الدخول
@@ -1168,7 +1262,24 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
   };
   permissionUser.onchange=renderPermissionEditor;
   savePermissions.onclick=async()=>{const id=permissionUser.value,a=accounts[id];if(!a)return;const permissions={};document.querySelectorAll('[data-perm]').forEach(x=>permissions[x.dataset.perm]=x.checked);const body={action:'update',user_id:id,display_name:editDisplayName.value.trim(),status:accountStatus.value,access_scope:editAccessScope.value,allowed_providers:[...document.querySelectorAll('[data-provider-access]:checked')].map(x=>x.value),permissions};try{await invoke('admin-users',body);Object.assign(a,{name:body.display_name,status:body.status,accessScope:body.access_scope,allowedProviders:body.allowed_providers,...permissions});alert('تم حفظ الصلاحيات في Supabase')}catch(e){alert(e.message)}};
-(async()=>{try{const {data}=await sb.auth.getSession();if(data.session){localStorage.removeItem('insuranceTrialAccounts');await loadCloud();await enter(data.session.user);await refreshAuthUsers()}}catch(e){console.error(e);cloudNotice('خطأ في Supabase Auth: '+e.message,'#dc2626')}})();
+(async()=>{try{
+  const {data}=await sb.auth.getSession();
+  if(data.session){
+    localStorage.removeItem('insuranceTrialAccounts');
+    const cached = await tcIdbGet('normalized_snapshot');
+    if(cached && Array.isArray(cached.companies) && Array.isArray(cached.records)){
+      hydrateNormalizedSnapshot(cached);
+      await enter(data.session.user);
+      cloudNotice('جاري مزامنة أحدث البيانات في الخلفية...');
+      loadCloud({silent:true}).then(()=>cloudNotice('متصل بجداول Supabase المنظمة ✓')).catch(()=>{});
+      refreshAuthUsers().catch(()=>{});
+    } else {
+      await enter(data.session.user);
+      await loadCloud();
+      refreshAuthUsers().catch(()=>{});
+    }
+  }
+}catch(e){console.error(e);cloudNotice('خطأ في Supabase Auth: '+e.message,'#dc2626')}})();
 })();
 </script><script>
 window.addEventListener('load', () => {
@@ -1344,8 +1455,19 @@ const norm=v=>typeof normCompany==='function'?normCompany(v):String(v||'').norma
 const isAdmin=()=>{const a=accounts?.[session];return !!a&&['admin','super_admin'].includes(a.role)};
 const canEdit=()=>{const a=accounts?.[session];return !!a&&(isAdmin()||a.edit)};
 async function pages(table,columns,order='id'){
- let out=[],from=0;
- while(true){let q=db.from(table).select(columns).order('id',{ascending:true}).range(from,from+999);const {data,error}=await q;if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;from+=1000}return out;
+ const pageSize=1000;
+ const {data:first,count,error}=await db.from(table).select(columns,{count:'exact'}).order('id',{ascending:true}).range(0,pageSize-1);
+ if(error)throw error;
+ if(!first||!first.length)return [];
+ if(first.length<pageSize||!count||count<=pageSize)return first;
+ const tasks=[];
+ for(let from=pageSize;from<count;from+=pageSize){
+  tasks.push(db.from(table).select(columns).order('id',{ascending:true}).range(from,from+pageSize-1));
+ }
+ const res=await Promise.all(tasks);
+ let out=first.slice();
+ for(const r of res){if(r.error)throw r.error;if(r.data&&r.data.length)out.push(...r.data)}
+ return out;
 }
 async function findCompany(name){
  const {data,error}=await db.from('tc_companies').select('*').eq('normalized_name',norm(name)).maybeSingle();
