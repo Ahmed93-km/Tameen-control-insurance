@@ -1,40 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta name="color-scheme" content="light only"><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}/* /* تنسيقات الوضع الليلي فقط */
-@media (prefers-color-scheme: dark) {
-    #companyMergeToolbar {
-        background-color: #1e293b !important; 
-        border: 1px solid #475569 !important;
-    }
-    #companyMergeToolbar b, 
-    #companyMergeToolbar span {
-        color: #f8fafc !important; 
-    }
-    #companyMergeToolbar table {
-        background-color: transparent !important;
-        width: 100% !important;
-        margin-top: 10px !important;
-        border: 1px solid #334155 !important;
-    }
-    #companyMergeToolbar table th,
-    #companyMergeToolbar table td {
-        background-color: #1e293b !important; 
-        color: #f8fafc !important; 
-        border-bottom: 1px solid #334155 !important;
-        padding: 8px !important;
-        text-align: right;
-    }
-    #companyMergeToolbar table td button {
-        background-color: #ef4444 !important; 
-        color: white !important;
-        border: none !important;
-        padding: 5px 10px !important;
-        border-radius: 6px !important;
-    }
-    /* الزراير الرئيسية */
-    #mergeSelectedCompaniesBtn { background-color: #0d9488 !important; color: white !important; }
-    #archiveSelectedCompaniesBtn { background-color: #d97706 !important; color: white !important; }
-    #deleteSelectedCompaniesBtn { background-color: #dc2626 !important; color: white !important; }
-    #clearMergeSelectionBtn { background-color: #475569 !important; color: white !important; border: none !important; }
-}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
+<!doctype html><html lang="ar" dir="rtl"><head><meta name="color-scheme" content="light only"><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
 // كود تصحيح الذاكرة المحلية (Local Storage) قبل تحميل التطبيق
 (function() {
     const originalGetItem = localStorage.getItem;
@@ -831,8 +795,8 @@ const selectedCompaniesForMerge=new Set();
 function canMergeCompanies(){let a=session&&accounts[session];return !!(a&&(a.role==='super_admin'||a.role==='admin'||a.edit))}
 function ensureMergeToolbar(){
  let view=$('records'),results=$('recordsResults');if(!view||!results||$('companyMergeToolbar'))return;
- let bar=document.createElement('div');bar.id='companyMergeToolbar';bar.className='panel';bar.style.cssText='margin:0 0 14px;padding:12px;border:1px solid #334155;background:#1e293b;color:#f8fafc;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-radius:12px;';;
- bar.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%"><b>إجراءات الشركات المحددة:</b><span id="mergeSelectedCount" class="pill">0 شركة محددة</span><button type="button" id="mergeSelectedCompaniesBtn" disabled style="background:#0f918c;color:#fff !important;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">دمج</button><button type="button" id="archiveSelectedCompaniesBtn" disabled style="background:#f59e0b;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">أرشفة</button><button type="button" id="deleteSelectedCompaniesBtn" disabled style="background:#dc2626;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">حذف نهائي</button><button type="button" id="clearMergeSelectionBtn" class="secondary">إلغاء الكل</button><span class="small">حدد شركة أو أكثر (يبقى التحديد محفوظًا حتى لو بحثت عن اسم آخر).</span></div><div id="selectedCompaniesChips" style="display:none;width:100%;margin-top:8px;padding-top:8px;border-top:1px dashed #99d5cf;display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>';
+ let bar=document.createElement('div');bar.id='companyMergeToolbar';bar.className='panel';bar.style.cssText='margin:0 0 14px;padding:12px;border:1px solid #99d5cf;background:#f0fdfa;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+ bar.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%"><b>إجراءات الشركات المحددة:</b><span id="mergeSelectedCount" class="pill">0 شركة محددة</span><button type="button" id="mergeSelectedCompaniesBtn" disabled style="background:#0f918c;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">دمج</button><button type="button" id="archiveSelectedCompaniesBtn" disabled style="background:#f59e0b;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">أرشفة</button><button type="button" id="deleteSelectedCompaniesBtn" disabled style="background:#dc2626;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">حذف نهائي</button><button type="button" id="clearMergeSelectionBtn" class="secondary">إلغاء الكل</button><span class="small">حدد شركة أو أكثر (يبقى التحديد محفوظًا حتى لو بحثت عن اسم آخر).</span></div><div id="selectedCompaniesChips" style="display:none;width:100%;margin-top:8px;padding-top:8px;border-top:1px dashed #99d5cf;display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>';
  results.parentNode.insertBefore(bar,results);
  $('mergeSelectedCompaniesBtn').onclick=mergeSelectedCompanies;
  $('archiveSelectedCompaniesBtn').onclick=archiveSelectedCompanies;
