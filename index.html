@@ -980,7 +980,11 @@ async function loadCloud() {
         });
 
         state.records = mappedRecords;
-        localStorage.setItem('insuranceTrial', JSON.stringify(state));
+        try {
+    localStorage.setItem('insuranceTrial', JSON.stringify(state));
+} catch (e) {
+    console.warn('مساحة المتصفح امتلت، تم تجاهل الحفظ المحلي (البيانات في السيرفر آمنة).');
+}
         if (typeof render === 'function') render();
         
         console.log('✅ تم تحميل كل البيانات المطلوبة بسرعة');
