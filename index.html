@@ -1541,14 +1541,87 @@ function installUI(){if(el('notifications'))return;
   document.querySelectorAll('.nav').forEach(b=>{if(!b.onclick&&b.dataset.view)b.onclick=()=>openView(b.dataset.view)});
 }
 function wrap(){
-  const oldOpen=openCompanyProfile;openCompanyProfile=function(name){const result=oldOpen(name);setTimeout(renderReminderBox,0);return result};
-  const oldSave=el('saveBtn').onclick;el('saveBtn').onclick=function(){const before=(state.records||[]).length,company=el('company').value.trim();const r=oldSave.apply(this,arguments);if((state.records||[]).length>before)addAudit('إضافة أو تجديد سجل','company',company,{recordCount:(state.records||[]).length});return r};
-  const oldProfileSave=el('saveCompanyProfile').onclick;el('saveCompanyProfile').onclick=function(){const old=activeCompany;const r=oldProfileSave.apply(this,arguments);addAudit('تعديل بيانات شركة','company',old,{newName:activeCompany});return r};
-  const oldArchive=window.archiveCompany;window.archiveCompany=function(encoded){const name=decodeURIComponent(encoded);const before=(state.records||[]).length;const r=oldArchive(encoded);if((state.records||[]).length<before)addAudit('أرشفة شركة','company',name);return r};
-  const oldRestore=window.restoreCompany;window.restoreCompany=function(encoded){const name=decodeURIComponent(encoded);const before=(state.records||[]).length;const r=oldRestore(encoded);if((state.records||[]).length>before)addAudit('استعادة شركة','company',name);return r};
+  const oldOpen=openCompanyProfile;
+  openCompanyProfile=function(name){
+    const result=oldOpen(name);
+    setTimeout(renderReminderBox,0);
+    return result;
+  };
+
+  const oldSave=el('saveBtn').onclick;
+  el('saveBtn').onclick=async function(){
+    const company=el('company').value.trim();
+    const insurer=el('insurer').value.trim();
+    const provider=el('provider').value.trim();
+    const expiry=el('expiry').value.trim();
+    const res=await oldSave.apply(this,arguments);
+    if(company && expiry && !el('saveBtn').disabled){
+      await addAudit('إضافة أو تجديد سجل','company',company,{insurer,provider,expiry,recordCount:(state.records||[]).length});
+    }
+    return res;
+  };
+
+  const oldProfileSave=el('saveCompanyProfile').onclick;
+  el('saveCompanyProfile').onclick=async function(){
+    const old=activeCompany;
+    const newName=(el('profileEditName')?.value||'').trim();
+    const notes=(el('profileNotes')?.value||'').trim();
+    const res=await oldProfileSave.apply(this,arguments);
+    await addAudit('تعديل بيانات شركة','company',old,{newName:newName||activeCompany,note:notes});
+    return res;
+  };
+
+  const oldArchive=window.archiveCompany;
+  window.archiveCompany=async function(encoded){
+    const name=decodeURIComponent(encoded);
+    const res=await oldArchive(encoded);
+    await addAudit('أرشفة شركة','company',name);
+    return res;
+  };
+
+  const oldRestore=window.restoreCompany;
+  window.restoreCompany=async function(encoded){
+    const name=decodeURIComponent(encoded);
+    const res=await oldRestore(encoded);
+    await addAudit('استعادة شركة','company',name);
+    return res;
+  };
+
+  const oldDeleteCompany=window.deleteCompanyPermanently;
+  if(typeof oldDeleteCompany==='function'){
+    window.deleteCompanyPermanently=async function(encoded,fromArchive){
+      const name=decodeURIComponent(encoded);
+      const res=await oldDeleteCompany(encoded,fromArchive);
+      await addAudit('حذف شركة نهائيًا','company',name,{fromArchive:!!fromArchive});
+      return res;
+    };
+  }
+
+  const oldDeleteYear=window.deleteInsuranceYear;
+  if(typeof oldDeleteYear==='function'){
+    window.deleteInsuranceYear=async function(encodedId){
+      const id=decodeURIComponent(encodedId);
+      const rec=(state.records||[]).find(x=>String(x.id)===id)||(state.archivedRecords||[]).find(x=>String(x.id)===id);
+      const res=await oldDeleteYear(encodedId);
+      await addAudit('حذف سجل سنة','insurance_record',rec?.company||id,{expiry:rec?.expiry||''});
+      return res;
+    };
+  }
+
+  const oldMerge=window.mergeSelectedCompanies;
+  if(typeof oldMerge==='function'){
+    window.mergeSelectedCompanies=async function(){
+      const names=[...(selectedCompaniesForMerge||[])];
+      const res=await oldMerge.apply(this,arguments);
+      if(names.length>=2){
+        await addAudit('دمج شركات','company',names.join(' + '),{mergedCount:names.length});
+      }
+      return res;
+    };
+  }
 }
 function init(){ensureData();installUI();wrap();processReminders();setInterval(processReminders,30000);window.addEventListener('focus',processReminders);const oldApply=applyPermissions;applyPermissions=function(){oldApply();const a=currentAccount();document.querySelectorAll('.nav[data-view="audit"]').forEach(x=>x.classList.toggle('hidden',!(a?.viewAudit||['admin','super_admin'].includes(a?.role))))};}
-window.addEventListener('load',()=>setTimeout(init,250));
+window.addEventListener('load',()=>setTimeout(init,750));
 })();
 </script>
 
