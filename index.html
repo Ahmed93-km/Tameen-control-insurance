@@ -2440,4 +2440,17 @@ deleteMaster=async function(type,name){
 };
 })();
 </script>
-<style>.records-pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px;position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;z-index:5}.records-pager button:disabled{opacity:.45}</style><script>(function(){let t;const x=document.getElementById('search');if(x)x.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{recordsPage=1;renderRecordsPage()},250)};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(window.__lastVisibleSync||0)>60000){window.__lastVisibleSync=Date.now();loadCloud({silent:true}).catch(()=>{})}})})();</script></body></html>
+/* تنسيقات الوضع الليلي لشريط الدمج */
+#companyMergeToolbar {
+    background-color: #1e293b !important; /* خلفية غامقة */
+    color: #f8fafc !important; /* كلام أبيض */
+    border: 1px solid #334155 !important;
+}
+#companyMergeToolbar .pill {
+    background-color: #0f172a !important;
+    color: #38bdf8 !important; /* لون أزرق فاتح للرقم */
+}
+#mergeSelectedCompaniesBtn { background-color: #0d9488 !important; color: white !important; }
+#archiveSelectedCompaniesBtn { background-color: #d97706 !important; color: white !important; }
+#deleteSelectedCompaniesBtn { background-color: #dc2626 !important; color: white !important; }
+#clearMergeSelectionBtn { background-color: #475569 !important; color: white !important; border: none !important; }<style>.records-pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px;position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;z-index:5}.records-pager button:disabled{opacity:.45}</style><script>(function(){let t;const x=document.getElementById('search');if(x)x.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{recordsPage=1;renderRecordsPage()},250)};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(window.__lastVisibleSync||0)>60000){window.__lastVisibleSync=Date.now();loadCloud({silent:true}).catch(()=>{})}})})();</script></body></html>
