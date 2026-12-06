@@ -234,7 +234,45 @@ function exportRows(rows,fileName){
  let body=rows.map((r,i)=>`<tr style="background:${i%2?'#ffffff':'#d9eaf4'}"><td>${esc(r.company||'')}</td><td>${esc([r.insurer,r.provider].filter(Boolean).join(' - '))}</td><td>${esc(r.expiry||'')}</td><td style="white-space:pre-line">${esc(allPreviousInsuranceText(r)).replace(/\n/g,'<br>')||'—'}</td><td>${esc(r.notes||'—')}</td></tr>`).join('');
  let table=`<table><thead><tr><th>الشركة</th><th>شركة التأمين ومقدم الخدمة</th><th>تاريخ الانتهاء</th><th>كل التأمينات السابقة</th><th>ملاحظات</th></tr></thead><tbody>${body}</tbody></table>`;
  let title='تقرير الشركات والتأمين';
- let html=`<html dir="rtl"><head><meta charset="UTF-8"><style>body{font-family:Arial;direction:rtl}table{border-collapse:collapse;width:100%;table-layout:auto}td,th{border:1px solid #6f7f85;padding:7px;vertical-align:top;text-align:right}th{background:#1f4e78;color:white;font-weight:bold;text-align:center}.report-title{background:#d9ead3;color:#0f5b5b;font-size:18px;font-weight:bold;text-align:center}</style></head><body><table><tr><td class="report-title" colspan="5">${title}</td></tr></table>${table}</body></html>`;
+ let html=`<html dir="rtl"><head><meta charset="UTF-8"><style>body{font-family:Arial;direction:rtl}table{border-collapse:collapse;width:100%;table-layout:auto}td,th{border:1px solid #6f7f85;padding:7px;vertical-align:top;text-align:right}th{background:#1f4e78;color:white;font-weight:bold;text-align:center}.report-title{background:#d9ead3;color:#0f5b5b;font-size:18px;font-weight:bold;text-align:center}</style></head><body><table><tr><td class="report-title" colspan="5">${title}</td></tr></table>${table}
+<style>
+#recordsQuickNav{position:fixed;left:22px;bottom:22px;z-index:9999;display:none;gap:8px;flex-direction:column}
+#recordsQuickNav button{min-width:132px;border:0;border-radius:14px;padding:12px 14px;background:#087f83;color:#fff;font-weight:bold;box-shadow:0 6px 20px #0003;cursor:pointer}
+#recordsQuickNav button.secondaryQuick{background:#fff;color:#143153;border:1px solid #bdc9d5}
+@media(max-width:700px){#recordsQuickNav{left:10px;bottom:10px}#recordsQuickNav button{min-width:110px;padding:10px;font-size:13px}}
+</style>
+<div id="recordsQuickNav">
+ <button id="recordsGoTop" type="button">↑ أعلى الصفحة</button>
+ <button id="recordsGoHome" class="secondaryQuick" type="button">⌂ الرئيسية</button>
+</div>
+<script>
+(function(){
+ const box=document.getElementById('recordsQuickNav');
+ const sync=()=>{const records=document.getElementById('records');box.style.display=(records&&records.classList.contains('active'))?'flex':'none'};
+ document.getElementById('recordsGoTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+ document.getElementById('recordsGoHome').onclick=()=>{if(typeof openView==='function')openView('home');window.scrollTo({top:0,behavior:'smooth'})};
+ document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));
+ window.addEventListener('scroll',sync,{passive:true}); sync();
+
+ // Complete audit coverage for the main user actions that already save to Supabase/local state.
+ const auditButtons={
+  saveBtn:['save','insurance_record','إضافة أو تجديد سجل تأمين'],
+  saveSettings:['update','settings','إعدادات النظام'],
+  savePermissions:['update','permissions','صلاحيات المستخدمين'],
+  confirmExcelImport:['import','insurance_records','استيراد Excel'],
+  mergeSelectedCompaniesBtn:['merge','company','دمج الشركات المحددة'],
+  deleteSelectedCompaniesBtn:['delete_bulk','company','حذف الشركات المحددة'],
+  saveCompanyReminder:['update','reminder','تنبيه الشركة'],
+  addTrialUser:['create','user','إضافة مستخدم'],
+  deleteTrialUser:['delete','user','حذف مستخدم'],
+  deleteAuthUser:['delete','auth_user','حذف مستخدم الدخول']
+ };
+ Object.entries(auditButtons).forEach(([id,info])=>{const el=document.getElementById(id);if(!el||el.dataset.auditBound)return;el.dataset.auditBound='1';el.addEventListener('click',()=>{setTimeout(()=>{if(typeof addAudit==='function')addAudit(info[0],info[1],info[2],{source:id})},800)})});
+ document.addEventListener('click',e=>{const b=e.target.closest('.master-delete,.master-edit');if(!b)return;setTimeout(()=>{if(typeof addAudit==='function')addAudit(b.classList.contains('master-delete')?'delete':'update',b.dataset.masterType||'master',b.dataset.masterName||'بيان أساسي',{source:'master'})},800)});
+})();
+</script>
+
+</body></html>`;
  let blob=new Blob(['\ufeff',html],{type:'application/vnd.ms-excel;charset=utf-8'}),a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download=String(fileName||'export.xls').replace(/\.xlsx$/i,'.xls');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
@@ -1349,14 +1387,14 @@ deleteCompanyPermanently=async function(encoded){
  const name=decodeURIComponent(encoded),c=await findCompany(name);if(!c){msg('الشركة غير موجودة في Supabase');return}
  const confirmText=prompt(`سيتم حذف شركة «${name}» وكل سجلاتها نهائيًا. اكتب حذف للتأكيد:`,'');if(confirmText!=='حذف'){msg('تم إلغاء الحذف');return}
  const {error}=await db.from('tc_companies').delete().eq('id',c.id);if(error){alert('تعذر الحذف: '+error.message);return}
- await refreshWith(`تم الحذف النهائي لشركة ${name}`);if(activeCompany&&companyMatch(activeCompany,name))openView('records');
+ await recordDatabaseAudit('delete_permanent','company',name,{company_id:c.id});await refreshWith(`تم الحذف النهائي لشركة ${name}`);if(activeCompany&&companyMatch(activeCompany,name))openView('records');
 };
 deleteInsuranceYear=async function(encodedId){
  if(!isAdmin()){msg('حذف سجل سنة متاح للمدير فقط');return}
  const id=decodeURIComponent(encodedId),r=(state.records||[]).find(x=>String(x.id)===id)||(state.archivedRecords||[]).find(x=>String(x.id)===id);if(!r){msg('السجل غير موجود');return}
  if(!confirm(`حذف سجل ${r.expiry||''} فقط من شركة «${r.company}»؟`))return;
  const {error}=await db.rpc('tc_delete_insurance_record_secure',{p_record_id:id});if(error){alert('تعذر حذف السجل: '+error.message);return}
- const company=r.company;await refreshWith('تم حذف سجل السنة وتحديث أحدث سجل للشركة');if(companyRows(company).length)openCompanyProfile(company);else openView('records');
+ const company=r.company;await recordDatabaseAudit('delete','insurance_record',company,{record_id:id,expiry:r.expiry||''});await refreshWith('تم حذف سجل السنة وتحديث أحدث سجل للشركة');if(companyRows(company).length)openCompanyProfile(company);else openView('records');
 };
 
 // Company profile update. normalized_name is generated by PostgreSQL and is never written by the browser.
@@ -1413,4 +1451,42 @@ deleteMaster=async function(type,name){
 window.addEventListener('load',()=>setTimeout(()=>{if(session)refreshNormalized().catch(console.error)},2500));
 })();
 </script>
+
+<style>
+#recordsQuickNav{position:fixed;left:22px;bottom:22px;z-index:9999;display:none;gap:8px;flex-direction:column}
+#recordsQuickNav button{min-width:132px;border:0;border-radius:14px;padding:12px 14px;background:#087f83;color:#fff;font-weight:bold;box-shadow:0 6px 20px #0003;cursor:pointer}
+#recordsQuickNav button.secondaryQuick{background:#fff;color:#143153;border:1px solid #bdc9d5}
+@media(max-width:700px){#recordsQuickNav{left:10px;bottom:10px}#recordsQuickNav button{min-width:110px;padding:10px;font-size:13px}}
+</style>
+<div id="recordsQuickNav">
+ <button id="recordsGoTop" type="button">↑ أعلى الصفحة</button>
+ <button id="recordsGoHome" class="secondaryQuick" type="button">⌂ الرئيسية</button>
+</div>
+<script>
+(function(){
+ const box=document.getElementById('recordsQuickNav');
+ const sync=()=>{const records=document.getElementById('records');box.style.display=(records&&records.classList.contains('active'))?'flex':'none'};
+ document.getElementById('recordsGoTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+ document.getElementById('recordsGoHome').onclick=()=>{if(typeof openView==='function')openView('home');window.scrollTo({top:0,behavior:'smooth'})};
+ document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));
+ window.addEventListener('scroll',sync,{passive:true}); sync();
+
+ // Complete audit coverage for the main user actions that already save to Supabase/local state.
+ const auditButtons={
+  saveBtn:['save','insurance_record','إضافة أو تجديد سجل تأمين'],
+  saveSettings:['update','settings','إعدادات النظام'],
+  savePermissions:['update','permissions','صلاحيات المستخدمين'],
+  confirmExcelImport:['import','insurance_records','استيراد Excel'],
+  mergeSelectedCompaniesBtn:['merge','company','دمج الشركات المحددة'],
+  deleteSelectedCompaniesBtn:['delete_bulk','company','حذف الشركات المحددة'],
+  saveCompanyReminder:['update','reminder','تنبيه الشركة'],
+  addTrialUser:['create','user','إضافة مستخدم'],
+  deleteTrialUser:['delete','user','حذف مستخدم'],
+  deleteAuthUser:['delete','auth_user','حذف مستخدم الدخول']
+ };
+ Object.entries(auditButtons).forEach(([id,info])=>{const el=document.getElementById(id);if(!el||el.dataset.auditBound)return;el.dataset.auditBound='1';el.addEventListener('click',()=>{setTimeout(()=>{if(typeof addAudit==='function')addAudit(info[0],info[1],info[2],{source:id})},800)})});
+ document.addEventListener('click',e=>{const b=e.target.closest('.master-delete,.master-edit');if(!b)return;setTimeout(()=>{if(typeof addAudit==='function')addAudit(b.classList.contains('master-delete')?'delete':'update',b.dataset.masterType||'master',b.dataset.masterName||'بيان أساسي',{source:'master'})},800)});
+})();
+</script>
+
 </body></html>
