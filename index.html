@@ -536,16 +536,24 @@ $('periodBtn').onclick=()=>{
       if(!groups.has(k)) groups.set(k, []);
       groups.get(k).push(r);
     }
+    const firstAddMap=new Map();
+    groups.forEach((list,k)=>{
+      const nonHist=list.filter(x=>x.registrationType!=='history');
+      const dates=nonHist.map(x=>String(x.createdAt||'').trim().slice(0,10)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+      if(dates.length) firstAddMap.set(k, dates[0]);
+    });
     const updatedOnly=source.filter(r=>{
       if(r.registrationType==='history')return false;
       const k=normCompany(r.company);
       const compList=groups.get(k)||[];
+      const u=String(r.updatedAt||'').trim().slice(0,10);
+      const c=String(r.createdAt||'').trim().slice(0,10);
+      const firstDate=firstAddMap.get(k)||'';
       const hasPriorOrRenewal=
         r.registrationType==='renewal' ||
         !!r.previousRecordId ||
+        (firstDate && c && c>firstDate) ||
         compList.some(x=>x.id!==r.id && (x.registrationType==='history'||x.registrationType==='renewal'||String(x.createdAt||'')<String(r.createdAt||'')||String(x.expiry||'')!==String(r.expiry||'')));
-      const u=String(r.updatedAt||'').trim().slice(0,10);
-      const c=String(r.createdAt||'').trim().slice(0,10);
       const hasExplicitUpdate=!!u && !!c && u!==c;
       if(!hasPriorOrRenewal && !hasExplicitUpdate)return false;
       const effDate=/^\d{4}-\d{2}-\d{2}$/.test(u)?u:c;
@@ -556,6 +564,7 @@ $('periodBtn').onclick=()=>{
     $('periodCompanyCount').textContent=rows.length;
     $('periodRecordCount').textContent=rows.length;
     $('periodResults').innerHTML=rows.length?updatedPeriodTable(rows):'<p class="warn">لا توجد سجلات محدثة أو مجددة في الفترة المحددة.</p>';
+    return;
   }
 };
 $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};function exportTable(id, name) {
