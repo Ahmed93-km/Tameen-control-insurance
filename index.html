@@ -501,7 +501,7 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
-  // 3. الإضافات الجديدة فقط: أول تسجيل فعلي لكل شركة (registrationType === 'new' أو أقدم سجل غير تاريخي)
+  // 3. الإضافات الجديدة فقط: السجل الأساسي لإضافة الشركة لأول مرة (registrationType === 'new') وليس التجديدات أو السجلات التاريخية
   if(dateType==='newAdditions'){
     const groups=new Map();
     for(const r of source){
@@ -515,6 +515,9 @@ $('periodBtn').onclick=()=>{
       const explicitNew=list.filter(x=>x.registrationType==='new')
         .sort((a,b)=>String(a.createdAt||'9999-12-31').localeCompare(String(b.createdAt||'9999-12-31')));
       if(explicitNew.length){ firstRows.push(explicitNew[0]); return; }
+      const onlyNonRenewal=list.filter(x=>x.registrationType!=='renewal')
+        .sort((a,b)=>String(a.createdAt||'9999-12-31').localeCompare(String(b.createdAt||'9999-12-31')));
+      if(onlyNonRenewal.length){ firstRows.push(onlyNonRenewal[0]); return; }
       const earliest=[...list].sort((a,b)=>String(a.createdAt||'9999-12-31').localeCompare(String(b.createdAt||'9999-12-31')));
       if(earliest.length) firstRows.push(earliest[0]);
     });
@@ -1078,6 +1081,8 @@ function hydrateNormalizedSnapshot({ companies, records, insurers, providers }){
   records.forEach(r => {
     const comp = companiesMap.get(r.company_id);
     if(!comp) return;
+    const recCreated = r.created_at ? String(r.created_at).slice(0,10) : '';
+    const compCreated = comp.created_at ? String(comp.created_at).slice(0,10) : '';
     const mapped = {
       id: r.id,
       companyId: r.company_id,
@@ -1091,7 +1096,8 @@ function hydrateNormalizedSnapshot({ companies, records, insurers, providers }){
       isCurrent: !!r.is_current,
       previousRecordId: r.previous_record_id || null,
       registrationType: r.registration_type || (r.is_current ? 'new' : 'history'),
-      createdAt: r.created_at ? String(r.created_at).slice(0,10) : '',
+      createdAt: recCreated,
+      companyCreatedAt: compCreated,
       updatedAt: r.updated_at || ''
     };
     if(comp.is_archived){
