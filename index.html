@@ -1319,4 +1319,124 @@ window.addEventListener('load',()=>setTimeout(install,500));
 })();
 </script>
 
+
+<!-- TC_NORMALIZED_TABLES_FIX_V1 -->
+<script>
+(function(){
+'use strict';
+const db=window.authClient;
+if(!db){console.error('Supabase client is unavailable');return}
+const $id=id=>document.getElementById(id);
+const norm=v=>String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+const isAdmin=()=>{const a=accounts?.[session];return !!a&&['admin','super_admin'].includes(a.role)};
+const canEdit=()=>{const a=accounts?.[session];return !!a&&(isAdmin()||a.edit)};
+async function pages(table,columns,order='id'){
+ let out=[],from=0;
+ while(true){let q=db.from(table).select(columns).range(from,from+999);if(order)q=q.order(order);const {data,error}=await q;if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break;from+=1000}return out;
+}
+async function findCompany(name){
+ const {data,error}=await db.from('tc_companies').select('*').eq('normalized_name',norm(name)).maybeSingle();
+ if(error)throw error;return data;
+}
+async function refreshNormalized(){
+ const [companies,records,insurers,providers]=await Promise.all([
+  pages('tc_companies','id,company_name,normalized_name,general_notes,is_archived,archived_at,archived_by,created_at,updated_at','company_name'),
+  pages('tc_insurance_records','id,company_id,insurer_id,service_provider_id,policy_number,start_date,expiry_date,insurance_value,premium_value,notes,is_current,previous_record_id,registration_type,created_at,updated_at','created_at'),
+  pages('tc_insurers','id,name','name'),pages('tc_service_providers','id,name','name')
+ ]);
+ const cm=new Map(companies.map(x=>[x.id,x])),im=new Map(insurers.map(x=>[x.id,x.name])),pm=new Map(providers.map(x=>[x.id,x.name]));
+ const active=[],archived=[],profiles={};
+ companies.forEach(c=>profiles[norm(c.company_name)]={id:c.id,notes:c.general_notes||''});
+ records.forEach(r=>{const c=cm.get(r.company_id);if(!c)return;const x={id:r.id,companyId:c.id,company:c.company_name,insurerId:r.insurer_id,insurer:im.get(r.insurer_id)||'',providerId:r.service_provider_id,provider:pm.get(r.service_provider_id)||'',expiry:r.expiry_date||'',startDate:r.start_date||'',policyNumber:r.policy_number||'',notes:r.notes||'',isCurrent:!!r.is_current,previousRecordId:r.previous_record_id||null,registrationType:r.registration_type||(r.is_current?'new':'history'),createdAt:r.created_at?String(r.created_at).slice(0,10):'',updatedAt:r.updated_at||'',archivedAt:c.archived_at||''};(c.is_archived?archived:active).push(x)});
+ state={...state,insurers:insurers.map(x=>x.name).filter(Boolean),providers:providers.map(x=>x.name).filter(Boolean),companies:companies.filter(c=>!c.is_archived).map(c=>({id:c.id,company:c.company_name,notes:c.general_notes||'',createdAt:c.created_at||'',updatedAt:c.updated_at||''})),records:active,archivedRecords:archived,companyProfiles:profiles};
+ try{localStorage.setItem('insuranceTrial',JSON.stringify({...state,records:active.slice(0,300),archivedRecords:archived.slice(0,100)}))}catch(e){}
+ fillSelects();render();if(typeof renderArchivedCompanies==='function')renderArchivedCompanies();return state;
+}
+window.tcRefreshNormalized=refreshNormalized;
+async function refreshWith(message){await refreshNormalized();if(message)msg(message)}
+
+// Archive / restore always update tc_companies, then reload from Supabase.
+archiveCompany=async function(encoded){
+ if(!accounts?.[session]?.archive){msg('ليس لديك صلاحية الأرشفة');return}
+ const name=decodeURIComponent(encoded),c=await findCompany(name);if(!c){msg('الشركة غير موجودة في Supabase');return}
+ if(!confirm(`سيتم أرشفة شركة «${name}» وكل سجلاتها. هل تريد المتابعة؟`))return;
+ const {error}=await db.from('tc_companies').update({is_archived:true,archived_at:new Date().toISOString(),archived_by:session,updated_by:session}).eq('id',c.id);if(error){alert(error.message);return}
+ await refreshWith(`تمت أرشفة شركة ${name}`);
+};
+restoreCompany=async function(encoded){
+ if(!accounts?.[session]?.archive){msg('ليس لديك صلاحية الاستعادة');return}
+ const name=decodeURIComponent(encoded),c=await findCompany(name);if(!c){msg('الشركة غير موجودة في Supabase');return}
+ if(!confirm(`استعادة شركة «${name}» وكل سجلاتها؟`))return;
+ const {error}=await db.from('tc_companies').update({is_archived:false,archived_at:null,archived_by:null,updated_by:session}).eq('id',c.id);if(error){alert(error.message);return}
+ await refreshWith(`تمت استعادة شركة ${name}`);
+};
+deleteCompanyPermanently=async function(encoded){
+ if(!isAdmin()){msg('الحذف النهائي متاح لمدير النظام فقط');return}
+ const name=decodeURIComponent(encoded),c=await findCompany(name);if(!c){msg('الشركة غير موجودة في Supabase');return}
+ const confirmText=prompt(`سيتم حذف شركة «${name}» وكل سجلاتها نهائيًا. اكتب حذف للتأكيد:`,'');if(confirmText!=='حذف'){msg('تم إلغاء الحذف');return}
+ const {error}=await db.from('tc_companies').delete().eq('id',c.id);if(error){alert('تعذر الحذف: '+error.message);return}
+ await refreshWith(`تم الحذف النهائي لشركة ${name}`);if(activeCompany&&companyMatch(activeCompany,name))openView('records');
+};
+deleteInsuranceYear=async function(encodedId){
+ if(!isAdmin()){msg('حذف سجل سنة متاح للمدير فقط');return}
+ const id=decodeURIComponent(encodedId),r=(state.records||[]).find(x=>String(x.id)===id)||(state.archivedRecords||[]).find(x=>String(x.id)===id);if(!r){msg('السجل غير موجود');return}
+ if(!confirm(`حذف سجل ${r.expiry||''} فقط من شركة «${r.company}»؟`))return;
+ const {error}=await db.rpc('tc_delete_insurance_record_secure',{p_record_id:id});if(error){alert('تعذر حذف السجل: '+error.message);return}
+ const company=r.company;await refreshWith('تم حذف سجل السنة وتحديث أحدث سجل للشركة');if(companyRows(company).length)openCompanyProfile(company);else openView('records');
+};
+
+// Company profile update. normalized_name is generated by PostgreSQL and is never written by the browser.
+$id('saveCompanyProfile').onclick=async function(){
+ if(!companyEditMode||!canEdit()){msg('ليس لديك صلاحية التعديل');return}
+ const old=activeCompany,newName=$id('profileEditName').value.trim(),notes=$id('profileNotes').value.trim();if(!newName){msg('اكتب اسم الشركة');return}
+ const c=await findCompany(old);if(!c){msg('الشركة غير موجودة في Supabase');return}
+ if(!confirm(`حفظ تعديل بيانات شركة «${old}»؟`))return;
+ const {error}=await db.from('tc_companies').update({company_name:newName,general_notes:notes||null,updated_by:session}).eq('id',c.id);if(error){alert('تعذر التعديل: '+error.message);return}
+ activeCompany=newName;companyEditMode=false;await refreshNormalized();openCompanyProfile(newName);setCompanyEditMode(false);msg('تم تحديث اسم وملاحظات الشركة');
+};
+
+// Merge is atomic in PostgreSQL.
+mergeSelectedCompanies=async function(){
+ if(!canMergeCompanies()){msg('ليس لديك صلاحية دمج الشركات');return}
+ const names=[...selectedCompaniesForMerge];if(names.length<2){msg('اختر شركتين على الأقل');return}
+ let target=prompt('اكتب الاسم الموحد:',names[0]);if(target===null)return;target=target.trim().replace(/\s+/g,' ');if(!target)return;
+ const {data:comps,error:findErr}=await db.from('tc_companies').select('id,company_name').in('company_name',names);if(findErr){alert(findErr.message);return}if(!comps||comps.length<2){alert('لم تُعثر على كل الشركات المحددة في Supabase');return}
+ if(!confirm(`دمج ${comps.length} شركات تحت اسم «${target}»؟`))return;
+ const {error}=await db.rpc('tc_merge_companies_secure',{p_company_ids:comps.map(x=>x.id),p_target_name:target});if(error){alert('تعذر الدمج: '+error.message);return}
+ selectedCompaniesForMerge.clear();await refreshWith('تم دمج الشركات مع الاحتفاظ بكل السجلات');
+};
+archiveSelectedCompanies=async function(){
+ if(!accounts?.[session]?.archive){msg('ليس لديك صلاحية الأرشفة');return}const names=[...selectedCompaniesForMerge];if(!names.length)return;
+ const {data:rows,error:e}=await db.from('tc_companies').select('id').in('company_name',names);if(e){alert(e.message);return}
+ const {error}=await db.from('tc_companies').update({is_archived:true,archived_at:new Date().toISOString(),archived_by:session,updated_by:session}).in('id',rows.map(x=>x.id));if(error){alert(error.message);return}
+ selectedCompaniesForMerge.clear();await refreshWith('تمت أرشفة الشركات المحددة');
+};
+deleteSelectedCompanies=async function(){
+ if(!isAdmin()){msg('الحذف النهائي متاح للمدير فقط');return}const names=[...selectedCompaniesForMerge];if(!names.length)return;
+ if(prompt(`سيتم حذف ${names.length} شركة نهائيًا. اكتب حذف:`,'')!=='حذف')return;
+ const {data:rows,error:e}=await db.from('tc_companies').select('id').in('company_name',names);if(e){alert(e.message);return}
+ const {error}=await db.from('tc_companies').delete().in('id',rows.map(x=>x.id));if(error){alert(error.message);return}
+ selectedCompaniesForMerge.clear();await refreshWith('تم الحذف النهائي للشركات المحددة');
+};
+
+// Master rename/delete now persist in normalized tables.
+renameMaster=async function(type,oldName){
+ if(!accounts?.[session]?.manageMasters&&!isAdmin()){msg('ليس لديك صلاحية إدارة القوائم');return}
+ const table=type==='insurer'?'tc_insurers':'tc_service_providers',entered=prompt('اكتب الاسم الجديد',oldName);if(entered===null)return;const newName=entered.trim();if(!newName||norm(newName)===norm(oldName))return;
+ const {data:oldRow,error:oe}=await db.from(table).select('id,name').eq('normalized_name',norm(oldName)).maybeSingle();if(oe||!oldRow){alert(oe?.message||'الاسم غير موجود');return}
+ const {data:existing,error:ee}=await db.from(table).select('id,name').eq('normalized_name',norm(newName)).maybeSingle();if(ee){alert(ee.message);return}
+ if(existing){if(!confirm(`الاسم موجود. سيتم دمج «${oldName}» داخل «${existing.name}». متابعة؟`))return;const fn=type==='insurer'?'tc_merge_insurers_secure':'tc_merge_providers_secure';const {error}=await db.rpc(fn,{p_source_id:oldRow.id,p_target_id:existing.id});if(error){alert(error.message);return}}
+ else {const {error}=await db.from(table).update({name:newName}).eq('id',oldRow.id);if(error){alert(error.message);return}}
+ await refreshWith('تم تعديل القائمة وتحديث السجلات المرتبطة');
+};
+deleteMaster=async function(type,name){
+ if(!accounts?.[session]?.manageMasters&&!isAdmin()){msg('ليس لديك صلاحية إدارة القوائم');return}
+ const table=type==='insurer'?'tc_insurers':'tc_service_providers';if(!confirm(`حذف «${name}» من القائمة؟ ستظل السجلات القديمة محفوظة بدون ربط.`))return;
+ const {error}=await db.from(table).delete().eq('normalized_name',norm(name));if(error){alert(error.message);return}await refreshWith('تم حذف الاسم من القائمة');
+};
+
+// Refresh after login/background loading has completed.
+window.addEventListener('load',()=>setTimeout(()=>{if(session)refreshNormalized().catch(console.error)},2500));
+})();
+</script>
 </body></html>
