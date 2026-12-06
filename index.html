@@ -839,8 +839,7 @@ async function deleteSelectedCompanies() {
     let names = [...selectedCompaniesForMerge];
     if (!names.length) { msg('حدد شركة واحدة على الأقل'); return }
     
-    let check = prompt('تحذير: سيتم حذف ' + names.length + ' شركة وكل سجلاتها نهائيًا.\n\nاكتب كلمة حذف للتأكيد:', '');
-    if (check !== 'حذف') { msg('تم إلغاء الحذف النهائي'); return }
+    if (!confirm('تحذير: سيتم حذف ' + names.length + ' شركة وكل سجلاتها نهائيًا. هل تريد التأكيد؟')) { msg('تم إلغاء الحذف النهائي'); return }
 
     try {
         // الحذف من جدول الشركات (بسبب ON DELETE CASCADE هيحذف السجلات المرتبطة)
@@ -1720,7 +1719,7 @@ restoreCompany=async function(encoded){
 deleteCompanyPermanently=async function(encoded){
  if(!isAdmin()){msg('الحذف النهائي متاح لمدير النظام فقط');return}
  const name=decodeURIComponent(encoded),c=await findCompany(name);if(!c){msg('الشركة غير موجودة في Supabase');return}
- const confirmText=prompt(`سيتم حذف شركة «${name}» وكل سجلاتها نهائيًا. اكتب حذف للتأكيد:`,'');if(confirmText!=='حذف'){msg('تم إلغاء الحذف');return}
+ if(!confirm(`سيتم حذف شركة «${name}» وكل سجلاتها نهائيًا. هل تريد التأكيد؟`)){msg('تم إلغاء الحذف');return}
  const {error}=await db.from('tc_companies').delete().eq('id',c.id);if(error){alert('تعذر الحذف: '+error.message);return}
  await refreshWith(`تم الحذف النهائي لشركة ${name}`);if(activeCompany&&companyMatch(activeCompany,name))openView('records');
 };
@@ -1760,7 +1759,7 @@ archiveSelectedCompanies=async function(){
 };
 deleteSelectedCompanies=async function(){
  if(!isAdmin()){msg('الحذف النهائي متاح للمدير فقط');return}const names=[...selectedCompaniesForMerge];if(!names.length)return;
- if(prompt(`سيتم حذف ${names.length} شركة نهائيًا. اكتب حذف:`,'')!=='حذف')return;
+ if(!confirm(`سيتم حذف ${names.length} شركة نهائيًا. هل تريد التأكيد؟`))return;
  const {data:rows,error:e}=await db.from('tc_companies').select('id').in('company_name',names);if(e){alert(e.message);return}
  const {error}=await db.from('tc_companies').delete().in('id',rows.map(x=>x.id));if(error){alert(error.message);return}
  selectedCompaniesForMerge.clear();await refreshWith('تم الحذف النهائي للشركات المحددة');
