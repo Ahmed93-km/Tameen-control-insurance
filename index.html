@@ -1255,7 +1255,7 @@ function ensureData(){
 }
 function actor(){const a=currentAccount();return {userId:String(session||''),username:a?.username||'',displayName:a?.name||a?.username||'مستخدم'};}
 function addAudit(action,entityType,entityName,details={}){
-  if(!session)return;ensureData();const a=actor();state.auditLog.unshift({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),at:nowIso(),...a,action,entityType,entityName:String(entityName||''),details});
+  if(!session)return;ensureData();const a=actor();state.auditLog.unshift({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),at:nowIso(),created_at:nowIso(),...a,action,entityType,entityName:String(entityName||''),details:details||{}});
   if(state.auditLog.length>3000)state.auditLog.length=3000;
   if(typeof persist==='function')persist();
 }
@@ -1274,7 +1274,20 @@ function renderReminderBox(){const box=el('companyReminderBox');if(!box||!active
   el('companyReminderEnabled').checked=!!mine?.enabled;el('companyReminderAt').value=mine?.dueAt?String(mine.dueAt).slice(0,16):'';el('companyReminderText').value=mine?.text||el('profileNotes')?.value||'';el('companyReminderStatus').textContent=mine?`آخر ضبط: ${new Date(mine.updatedAt||mine.createdAt).toLocaleString('ar-EG')}`:'لم يتم ضبط تنبيه شخصي لهذه الشركة.';
 }
 function saveReminder(){if(!activeCompany)return;ensureData();const enabled=el('companyReminderEnabled').checked,due=el('companyReminderAt').value,text=el('companyReminderText').value.trim();if(enabled&&!due){alert('حدد تاريخ ووقت التنبيه');return}if(enabled&&!text){alert('اكتب نص التنبيه أو اترك ملاحظة الشركة');return}const key=String(activeCompany).trim().toLowerCase();let r=state.companyReminders.find(x=>x.userId===String(session)&&String(x.company).trim().toLowerCase()===key);if(!r){const a=actor();r={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),company:activeCompany,userId:a.userId,username:a.username,createdAt:nowIso()};state.companyReminders.push(r)}Object.assign(r,{enabled,dueAt:due?new Date(due).toISOString():'',text,updatedAt:nowIso()});state.notifications=state.notifications.filter(n=>n.reminderId!==r.id);persist();addAudit(enabled?'تفعيل تنبيه شركة':'إيقاف تنبيه شركة','company',activeCompany,{dueAt:r.dueAt,text});processReminders();renderReminderBox();msg('تم حفظ التنبيه الشخصي');}
-function renderAudit(){ensureData();const box=el('auditResults');if(!box)return;const q=(el('auditSearch')?.value||'').trim().toLowerCase();const rows=state.auditLog.filter(x=>!q||[x.displayName,x.username,x.action,x.entityName].join(' ').toLowerCase().includes(q)).slice(0,1000);box.innerHTML=rows.length?`<div class="audit-table-wrap"><table><thead><tr><th>التاريخ</th><th>المستخدم</th><th>الإجراء</th><th>العنصر</th><th>التفاصيل</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${safe(new Date(x.at).toLocaleString('ar-EG'))}</td><td>${safe(x.displayName)}<div class="small">${safe(x.username)}</div></td><td>${safe(x.action)}</td><td>${safe(x.entityName||x.entityType)}</td><td>${safe(JSON.stringify(x.details||{}))}</td></tr>`).join('')}</tbody></table></div>`:'<p>لا توجد أنشطة مسجلة بعد.</p>';}
+function renderAudit(){
+  ensureData();const box=el('auditResults');if(!box)return;
+  const query=(el('auditSearch')?.value||'').trim().toLowerCase();
+  const dateValue=x=>x.at||x.created_at||x.createdAt||x.updatedAt||x.dueAt||'';
+  const formatDate=x=>{const raw=dateValue(x);if(!raw)return 'غير مسجل';const d=new Date(raw);return Number.isNaN(d.getTime())?'غير مسجل':d.toLocaleString('ar-EG')};
+  const actorName=x=>x.displayName||x.display_name||x.username_snapshot||x.username||'النظام';
+  const actorUser=x=>x.username||x.username_snapshot||'';
+  const actionName=x=>x.action||'إجراء غير محدد';
+  const entityName=x=>x.entityName||x.entity_name||x.company||x.entityType||x.entity_type||'—';
+  const detailsObject=x=>x.details??x.new_values??x.metadata??{};
+  const formatDetails=x=>{const d=detailsObject(x);if(!d)return '—';if(typeof d==='string')return d;const out=[];if(d.from||d.to)out.push(`الحالة: ${d.from||'—'} ← ${d.to||'—'}`);if(d.text)out.push(`النص: ${d.text}`);if(d.note)out.push(`الملاحظة: ${d.note}`);if(d.dueAt)out.push(`الموعد: ${formatDate({at:d.dueAt})}`);if(d.newName)out.push(`الاسم الجديد: ${d.newName}`);if(d.recordCount!=null)out.push(`عدد السجلات: ${d.recordCount}`);if(!out.length)Object.entries(d).forEach(([k,v])=>out.push(`${k}: ${typeof v==='object'?JSON.stringify(v):v}`));return out.join(' | ')||'—'};
+  const rows=state.auditLog.filter(x=>!query||[actorName(x),actorUser(x),actionName(x),entityName(x),formatDetails(x)].join(' ').toLowerCase().includes(query)).slice(0,1000);
+  box.innerHTML=rows.length?`<div class="audit-table-wrap"><table><thead><tr><th>التاريخ</th><th>المستخدم</th><th>الإجراء</th><th>العنصر</th><th>التفاصيل</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${safe(formatDate(x))}</td><td>${safe(actorName(x))}<div class="small">${safe(actorUser(x))}</div></td><td>${safe(actionName(x))}</td><td>${safe(entityName(x))}</td><td>${safe(formatDetails(x))}</td></tr>`).join('')}</tbody></table></div>`:'<p>لا توجد أنشطة مسجلة بعد.</p>';
+}
 function installUI(){if(el('notifications'))return;
   const aside=document.querySelector('#app > aside');const logout=el('logoutBtn');const bell=document.createElement('button');bell.id='notificationBell';bell.type='button';bell.className='secondary notification-bell';bell.innerHTML='🔔 <span class="bell-label">الإشعارات</span> <span id="notificationBadge" class="notification-badge hidden">0</span>';document.getElementById('app').appendChild(bell);bell.onclick=()=>{openView('notifications');renderNotifications()};
   const auditBtn=document.createElement('button');auditBtn.className='nav admin-nav';auditBtn.dataset.view='audit';auditBtn.textContent='سجل النشاط';aside.insertBefore(auditBtn,logout);auditBtn.onclick=()=>{openView('audit');renderAudit()};
