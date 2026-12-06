@@ -514,7 +514,7 @@ $('periodBtn').onclick=()=>{
       const hasHistoryOrRenewal=list.some(x=>x.registrationType==='history'||x.registrationType==='renewal');
       if(hasHistoryOrRenewal)return;
       const explicitNew=list.filter(x=>x.registrationType==='new')
-        .sort((a,b)=>String(a.createdAt||'9999-12-31').localeCompare(String(b.createdAt||'9999-12-31')));
+        .sort((a,b)=>String(a.createdAt||'9999-12-31').localeCompare(String(b.createdAt||'9999-12-31'))||String(a.id||'').localeCompare(String(b.id||'')));
       if(explicitNew.length){ firstRows.push(explicitNew[0]); return; }
       if(list.length===1){ firstRows.push(list[0]); }
     });
@@ -530,12 +530,24 @@ $('periodBtn').onclick=()=>{
 
   // 4. السجلات المحدثة فقط: شركة قديمة تم تجديد أو تحديث تاريخها التأميني أو بياناتها
   if(dateType==='updatedAt'){
+    const groups=new Map();
+    for(const r of source){
+      const k=normCompany(r.company);if(!k)continue;
+      if(!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    }
     const updatedOnly=source.filter(r=>{
       if(r.registrationType==='history')return false;
+      const k=normCompany(r.company);
+      const compList=groups.get(k)||[];
+      const hasPriorOrRenewal=
+        r.registrationType==='renewal' ||
+        !!r.previousRecordId ||
+        compList.some(x=>x.id!==r.id && (x.registrationType==='history'||x.registrationType==='renewal'||String(x.createdAt||'')<String(r.createdAt||'')||String(x.expiry||'')!==String(r.expiry||'')));
       const u=String(r.updatedAt||'').trim().slice(0,10);
       const c=String(r.createdAt||'').trim().slice(0,10);
-      const isRenewalOrUpdated=(r.registrationType==='renewal') || (!!u && !!c && u!==c);
-      if(!isRenewalOrUpdated)return false;
+      const hasExplicitUpdate=!!u && !!c && u!==c;
+      if(!hasPriorOrRenewal && !hasExplicitUpdate)return false;
       const effDate=/^\d{4}-\d{2}-\d{2}$/.test(u)?u:c;
       if(!/^\d{4}-\d{2}-\d{2}$/.test(effDate))return false;
       return (!f || effDate>=f) && (!t || effDate<=t);
