@@ -1,4 +1,27 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta name="color-scheme" content="light only"><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
+<!doctype html><html lang="ar" dir="rtl"><head><meta name="color-scheme" content="light only"><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}/* تظبيط جدول الشركات المحددة جوه شريط الدمج للوضع الليلي */
+#companyMergeToolbar table {
+    background-color: transparent !important;
+    width: 100% !important;
+    margin-top: 10px !important;
+    border: 1px solid #334155 !important;
+}
+#companyMergeToolbar table th,
+#companyMergeToolbar table td {
+    background-color: #1e293b !important; /* نفس لون الشريط الغامق */
+    color: #f8fafc !important; /* كلام أبيض */
+    border-bottom: 1px solid #334155 !important;
+    padding: 8px !important;
+    text-align: right;
+}
+#companyMergeToolbar table td button {
+    background-color: #ef4444 !important; /* لون أحمر لزرار الإزالة */
+    color: white !important;
+    border: none !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    font-weight: bold !important;
+}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
 // كود تصحيح الذاكرة المحلية (Local Storage) قبل تحميل التطبيق
 (function() {
     const originalGetItem = localStorage.getItem;
