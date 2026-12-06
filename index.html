@@ -1003,49 +1003,56 @@ async function saveCloud(){
   else cloudNotice('متصل بجداول Supabase المنظمة ✓')
 }
 const oldPersist=persist;persist=function(){oldPersist();clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,650)};
-loginBtn.onclick=async()=>{
-  try{
-    loginBtn.disabled=true;
-    loginBtn.innerText='جاري الدخول...';
-    const u=loginUser.value.trim(),pw=password.value;
-    if(!u||!pw)throw Error('اكتب اسم المستخدم والرقم السري');
-    
-    // محاولة تسجيل الدخول مع إعادة المحاولة لو الحساب لسه بيتفعل
-    let authData = null, authError = null;
-    for (let i = 0; i < 4; i++) {
-        const res = await sb.auth.signInWithPassword({email:emailFor(u),password:pw});
-        if (!res.error) { authData = res.data; authError = null; break; }
-        authError = res.error;
-        if (authError.message === 'Invalid login credentials') {
-            await new Promise(r => setTimeout(r, 1500)); // نستنى ثانية ونص ونحاول تاني
-        } else {
-            break;
+loginBtn.onclick = async () => {
+    try {
+        loginBtn.disabled = true;
+        loginBtn.innerText = 'جاري التحقق...';
+        const u = loginUser.value.trim(), pw = password.value;
+        if (!u || !pw) throw Error('اكتب اسم المستخدم والرقم السري');
+
+        // 1. التحقق من المستخدم والباسورد (سريع جداً)
+        const { data, error } = await sb.auth.signInWithPassword({ email: emailFor(u), password: pw });
+        if (error) throw error;
+
+        // 2. جلب البروفايل والصلاحيات (سريع جداً)
+        const p = await profileFor(data.user.id);
+        if (p.status === 'disabled') {
+            await sb.auth.signOut();
+            throw Error('هذا الحساب موقوف');
         }
-    }
-    
-    if (authError) throw authError;
-    
-    await loadCloud();
-    
-    // محاولة الدخول للتطبيق (عشان البروفايل)
-    let success = false;
-    for (let i = 0; i < 3; i++) {
-        try {
-            await enter(authData.user);
-            success = true;
-            break;
-        } catch (enterErr) {
-            await new Promise(r => setTimeout(r, 1000));
+
+        // 3. الدخول للبرنامج فوراً (حتى لو البيانات لسه بتتحمل)
+        session = data.user.id;
+        accounts[data.user.id] = accountFromProfile(p);
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        applyPermissions();
+        
+        let a = accounts[session];
+        if (a.accessScope === 'selected_providers') {
+            let names = (a.allowedProviders || []).join('، ') || 'لا يوجد';
+            document.getElementById('currentRole').textContent += ' | النطاق: ' + names;
+            let pc = document.getElementById('providerCard');
+            if (pc) pc.classList.add('hidden');
         }
+        
+        bindDashboard();
+        render(); // عرض البيانات القديمة لو موجودة فوراً
+
+        // 4. تحميل أحدث بيانات من السيرفر وتحديث الشاشة في الخلفية
+        loginBtn.innerText = 'جاري تحميل البيانات...';
+        await loadCloud();
+        render(); // تحديث الشاشة بالبيانات الجديدة
+
+    } catch (e) {
+        // لو حصل خطأ، نرجع شاشة الدخول
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('app').classList.add('hidden');
+        alert(e.message === 'Invalid login credentials' ? 'اسم المستخدم أو الرقم السري غير صحيح' : e.message);
+    } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerText = 'دخول';
     }
-    if (!success) throw new Error('الحساب لم يكتمل تفعيله بعد، حاول مرة أخرى.');
-    
-  }catch(e){
-    alert(e.message==='Invalid login credentials'?'اسم المستخدم أو الرقم السري غير صحيح، أو الحساب جديد ولم يكتمل تفعيله بعد.':e.message)
-  }finally{
-    loginBtn.disabled=false;
-    loginBtn.innerText='دخول';
-  }
 };
 logoutBtn.onclick=async()=>{await sb.auth.signOut();location.reload()};
 changeMyPasswordBtn.classList.remove('nav');changeMyPasswordBtn.classList.add('secondary');changeMyPasswordBtn.style.cssText='width:100%;margin:4px 0 8px';
