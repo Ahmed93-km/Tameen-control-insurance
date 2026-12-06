@@ -313,11 +313,12 @@ function dashboardTypeLabel(type){return ({expiring:'تأمين ينتهي خل�
 function renderDashboardTiles(){let b=expiryBuckets();$('alertDaysLabel').textContent=Number(settings.alertDays)||90;$('expiringCount').textContent=b.soon.length;$('expiredCount').textContent=b.expired.length;$('customDashboardTiles').innerHTML=(settings.dashboardTiles||[]).map((t,i)=>({t,i})).filter(x=>x.t.visible!==false).map(({t,i})=>`<div class="card dashboard-card custom-dashboard-card" role="button" tabindex="0" data-custom-tile="${i}">${esc(t.title||dashboardTypeLabel(t.type))}<b>${dashboardMetric(t.type)}</b><span class="click-hint">${esc(dashboardTypeLabel(t.type))} — اضغط للتفاصيل</span></div>`).join('');document.querySelectorAll('[data-custom-tile]').forEach(el=>{let go=()=>openCustomTile(Number(el.dataset.customTile));el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()}})}
 function openCustomTile(index){let t=(settings.dashboardTiles||[])[index];if(!t)return;openDashboardRows(t.title||dashboardTypeLabel(t.type),rowsForDashboardType(t.type))}
 function rowsForDashboardType(type){let b=expiryBuckets();if(type==='expiring')return b.soon;if(type==='expired')return b.expired;if(type==='missingExpiry')return b.missing;if(type==='companies')return uniqueCompanies();if(type==='currentYear'){let y=String(new Date().getFullYear());return state.records.filter(r=>(r.createdAt||'').startsWith(y))}return state.records}
-function openDashboardRows(title,rows){let box=$('dashboardDetail');box.classList.remove('hidden');box.innerHTML=`<div class="panel-title-row"><h3>${esc(title)}</h3><button class="secondary" onclick="$ ('dashboardDetail').classList.add('hidden')">إغلاق</button></div><div>${table(rows)}</div>`;box.scrollIntoView({behavior:'smooth',block:'start'})}
+function openDashboardRows(title,rows){let box=$('dashboardDetail');box.classList.remove('hidden');box.innerHTML=`<div class="panel-title-row"><h3>${esc(title)}</h3><button class="secondary" onclick="$('dashboardDetail').classList.add('hidden')">إغلاق</button></div><div>${table(rows)}</div>`;box.scrollIntoView({behavior:'smooth',block:'start'})}
 function renderDashboardTileSettings(){let el=$('dashboardTileSettings');if(!el)return;let types=[['expiring','تأمين ينتهي خلال مدة التنبيه'],['expired','تأمينات منتهية'],['companies','إجمالي الشركات'],['insurers','عدد شركات التأمين'],['providers','عدد مقدمي الخدمة'],['missingExpiry','سجلات بدون تاريخ انتهاء'],['currentYear','تسجيلات السنة الحالية']];el.innerHTML=(settings.dashboardTiles||[]).length?`<div class="small">الخانات المضافة — يمكنك تعديل الاسم ونوع البيانات أو حذف الخانة:</div>`+(settings.dashboardTiles||[]).map((t,i)=>`<div class="panel" style="margin-top:8px;padding:12px"><div class="grid2"><div class="field"><label>اسم الخانة</label><input data-tile-title="${i}" value="${esc(t.title)}"></div><div class="field"><label>نوع البيانات</label><select data-tile-type="${i}">${types.map(([v,l])=>`<option value="${v}" ${t.type===v?'selected':''}>${l}</option>`).join('')}</select></div></div><label class="permission"><input type="checkbox" data-tile-visible="${i}" ${t.visible===false?"":"checked"}> إظهار الخانة في الصفحة الرئيسية</label><div class="row"><button class="secondary" type="button" data-save-tile="${i}">حفظ التعديل</button><button class="secondary" type="button" data-remove-tile="${i}">حذف الخانة</button></div></div>`).join(''):'<div class="small">لم تضف خانات مخصصة بعد.</div>';el.querySelectorAll('[data-save-tile]').forEach(btn=>btn.onclick=()=>{let i=Number(btn.dataset.saveTile),title=el.querySelector(`[data-tile-title="${i}"]`).value.trim(),type=el.querySelector(`[data-tile-type="${i}"]`).value;if(!title){msg('اسم الخانة مطلوب');return}settings.dashboardTiles[i]={...settings.dashboardTiles[i],title,type,visible:el.querySelector(`[data-tile-visible="${i}"]`).checked};persist();renderDashboardTileSettings();renderDashboardTiles();msg('تم تعديل الخانة')});el.querySelectorAll('[data-remove-tile]').forEach(btn=>btn.onclick=()=>{settings.dashboardTiles.splice(Number(btn.dataset.removeTile),1);persist();renderDashboardTileSettings();renderDashboardTiles();msg('تم حذف الخانة من الصفحة الرئيسية')})}
 $('addDashboardTile').onclick=()=>{let title=$('newTileTitle').value.trim(),type=$('newTileType').value;if(!title){msg('اكتب اسم الخانة أولًا');$('newTileTitle').focus();return}settings.dashboardTiles=settings.dashboardTiles||[];settings.dashboardTiles.push({id:Date.now(),title,type});$('newTileTitle').value='';persist();renderDashboardTileSettings();renderDashboardTiles();msg('تمت إضافة الخانة للصفحة الرئيسية')};
 function bindDashboard(){[['companyCard','companies'],['monthCard','month'],['insurerCard','insurers'],['providerCard','providers']].forEach(([id,type])=>{let el=$(id);el.onclick=()=>dashboardOpen(type);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')dashboardOpen(type)}});$('expiringCard').onclick=()=>openDashboardRows('الشركات التي ينتهي تأمينها خلال '+(Number(settings.alertDays)||90)+' يوم',expiryBuckets().soon);$('expiredCard').onclick=()=>openDashboardRows('الشركات ذات التأمين المنتهي',expiryBuckets().expired);$('expiringCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('expiringCard').click()};$('expiredCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('expiredCard').click()};$('latestLimit').onchange=render;$('exportLatest').onclick=()=>{let n=Number($('latestLimit').value||10),rows=newCompanyRegistrations().slice(0,n);if(!rows.length){msg('لا توجد شركات جديدة للتصدير');return}exportRows(rows,'latest_new_companies.xlsx')}}
-function newCompanyRegistrations(){let groups={};(state.records||[]).forEach(r=>{let k=normCompany(r.company);if(!k)return;(groups[k]||(groups[k]=[])).push(r)});let rows=[];Object.values(groups).forEach(list=>{let explicit=list.filter(r=>r.registrationType==='new').sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0));if(explicit.length){rows.push(explicit[0]);return}let first=[...list].sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0)||Number(a.id||0)-Number(a.id||0))[0];if(first)rows.push(first)});return rows.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0))}  function latestRecordPerCompany(rows) {
+function newCompanyRegistrations(){let groups={};(state.records||[]).forEach(r=>{let k=normCompany(r.company);if(!k)return;(groups[k]||(groups[k]=[])).push(r)});let rows=[];Object.values(groups).forEach(list=>{let explicit=list.filter(r=>r.registrationType==='new').sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0));if(explicit.length){rows.push(explicit[0]);return}let first=[...list].sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0)||Number(a.id||0)-Number(a.id||0))[0];if(first)rows.push(first)});return rows.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0))}
+function latestRecordPerCompany(rows) {
   let grouped = {};
   (rows || []).forEach(r => {
     let k = normCompany(r.company);
@@ -427,7 +428,6 @@ function clearCompanyDependentFields(){
 }
 $('company').addEventListener('input',()=>{
  let name=$('company').value.trim();
- // بمجرد مسح اسم الشركة أو بدء كتابة اسم مختلف، امسح بيانات الشركة السابقة لمنع الحفظ بالخطأ
  if(!name||!companyRows(name).length)clearCompanyDependentFields();
 });
 $('company').addEventListener('change',()=>{let name=$('company').value.trim(),rows=companyRows(name);if(!rows.length){$('company').dataset.existing='';$('saveBtn').textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('expiry').value='';$('notes').value='';return}let latest=rows.find(r=>r.expiry)||rows[0];$('company').dataset.existing='1';$('insurer').value=latest.insurer||'';$('provider').value=latest.provider||'';$('notes').value=latest.notes||'';$('expiry').value=latest.expiry||'';$('saveBtn').textContent='حفظ التجديد الجديد';msg('تم تحميل بيانات الشركة المسجلة. يمكنك تعديلها قبل حفظ التجديد.')});$('saveBtn').onclick = async () => {
@@ -528,7 +528,6 @@ $('periodBtn').onclick=()=>{
   const dateType=$('periodDateType').value||'expiry';
   const source=visibleRecords();
 
-  // 1. البحث بتاريخ انتهاء التأمين: يعتمد على السجل الحالي فقط لكل شركة (وليس السجلات التاريخية القديمة)
   if(dateType==='expiry'){
     const latest=latestRecordPerCompany(source);
     const rows=latest.filter(r=>{
@@ -541,7 +540,6 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
-  // 2. البحث بتاريخ التسجيل (كل الإضافات والتجديدات الفعلية المسجلة في الفترة)
   if(dateType==='createdAt'){
     const rows=source.filter(r=>{
       if(r.registrationType==='history')return false;
@@ -555,7 +553,6 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
-  // 3. الإضافات الجديدة فقط: شركة أُضيفت لأول مرة فقط (وليست شركة قديمة تم تجديد أو تحديث تاريخها التأميني)
   const getNewAdditionIds = () => {
     const groups=new Map();
     for(const r of source){
@@ -588,7 +585,6 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
-  // 4. السجلات المحدثة فقط = (كل السجلات في تاريخ التسجيل) مطروحًا منها (كل السجلات الخاصة بالشركات التي أضيفت لأول مرة في نفس الفترة)
   if(dateType==='updatedAt'){
     const newAdditionIds = getNewAdditionIds();
     const newAdditionCompanies = new Set();
@@ -627,12 +623,10 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
     }
 
     try {
-        // 1. تجهيز الشيت بالترتيب المطلوب
         let data = [
             ["الشركة", "شركة التأمين ومقدم الخدمة", "تاريخ الانتهاء", "كل التأمينات السابقة", "تاريخ التسجيل", "ملاحظات"]
         ];
 
-        // تجميع السجلات لكل شركة مسبقًا لتسريع التصدير لـ 4000+ شركة بدون تهنيج
         let recordsByCompany = {};
         (state.records || []).forEach(r => {
             let k = normCompany(r.company);
@@ -690,7 +684,6 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
         }
 
         if (id === 'recordsResults') {
-            // في قسم "كل السجلات": تصدير كل الشركات بالكامل (مع احترام البحث الحالي إن وجد)
             let vr = visibleRecords();
             let q = ($('search')?.value || '').trim().toLowerCase();
             let allLatest = latestRecordPerCompany(vr).filter(r =>
@@ -708,7 +701,6 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
                 data.push(buildRowFromRecord(r));
             });
         } else {
-            // باقي الأقسام (مثل البحث بالفترة): تصدير الصفوف الظاهرة في الجدول
             let table = area.querySelector('table');
             let headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
 
@@ -767,16 +759,15 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
             });
         }
 
-        // إنشاء الشيت وتنسيق عرض الأعمدة
         let ws = XLSX.utils.aoa_to_sheet(data);
         
         ws['!cols'] = [
-            { wch: 35 }, // عرض عمود الشركة
-            { wch: 35 }, // عرض عمود التأمين والخدمة
-            { wch: 15 }, // عرض عمود تاريخ الانتهاء
-            { wch: 45 }, // عرض عمود التأمينات السابقة
-            { wch: 15 }, // عرض عمود تاريخ التسجيل
-            { wch: 30 }  // عرض عمود الملاحظات
+            { wch: 35 },
+            { wch: 35 },
+            { wch: 15 },
+            { wch: 45 },
+            { wch: 15 },
+            { wch: 30 }
         ];
 
         let wb = XLSX.utils.book_new();
@@ -792,7 +783,6 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
     }
 }
 
-// اختصارات وحركة سريعة بين الإضافة والسجلات
 (function(){
  function makeNavButton(id,text,target){let b=document.createElement('button');b.type='button';b.id=id;b.className='secondary quick-view-btn';b.textContent=text;b.onclick=()=>openView(target);return b}
  let addView=$('add'),recordsView=$('records');
@@ -801,7 +791,6 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
  if(addView){addView.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;let tag=(e.target.tagName||'').toLowerCase();if(tag==='textarea'||e.target.type==='button'||e.target.type==='submit')return;e.preventDefault();let save=$('saveBtn');if(save&&!save.disabled)save.click()})}
 })();
 
-// دمج شركات متعددة تحت اسم موحد مع الاحتفاظ بكل السجلات التاريخية
 const selectedCompaniesForMerge=new Set();
 function canMergeCompanies(){let a=session&&accounts[session];return !!(a&&(a.role==='super_admin'||a.role==='admin'||a.edit))}
 function ensureMergeToolbar(){
@@ -853,7 +842,6 @@ function enhanceCompanyMergeTable(){
  updateMergeSelectedCount();
 }
 
-// دالة الدمج الاحترافية (تشتغل على الجداول الجديدة)
 async function mergeSelectedCompanies() {
     if (!canMergeCompanies()) { msg('ليس لديك صلاحية دمج الشركات'); return }
     let names = [...selectedCompaniesForMerge];
@@ -869,13 +857,11 @@ async function mergeSelectedCompanies() {
     if(btn) { btn.innerText = 'جاري الدمج...'; btn.disabled = true; }
 
     try {
-        // جلب الـ IDs للشركات المحددة
         const { data: comps, error: findErr } = await sb.from('tc_companies').select('id').in('company_name', names);
         if (findErr || !comps || comps.length === 0) throw new Error('لم يتم العثور على الشركات');
 
         const idsToMerge = comps.map(c => c.id);
 
-        // نداء دالة الدمج في سوبابيز
         const { error } = await sb.rpc('merge_companies_secure', {
             company_ids: idsToMerge,
             target_name: target
@@ -885,7 +871,6 @@ async function mergeSelectedCompanies() {
         msg('تم دمج الشركات بنجاح في قاعدة البيانات');
         selectedCompaniesForMerge.clear();
         
-        // تحديث الشاشة
         await loadCloud();
         render();
 
@@ -896,7 +881,6 @@ async function mergeSelectedCompanies() {
     }
 }
 
-// دالة الأرشفة الاحترافية
 async function archiveSelectedCompanies() {
     if (!canMergeCompanies() || !accounts[session].archive) { msg('ليس لديك صلاحية أرشفة الشركات'); return }
     let names = [...selectedCompaniesForMerge];
@@ -917,7 +901,6 @@ async function archiveSelectedCompanies() {
     }
 }
 
-// دالة الحذف النهائي الاحترافية
 async function deleteSelectedCompanies() {
     let a = session && accounts[session];
     if (!(session === 'admin' || (a && a.role === 'admin'))) { msg('الحذف النهائي متاح لمدير النظام فقط'); return }
@@ -927,7 +910,6 @@ async function deleteSelectedCompanies() {
     if (!confirm('تحذير: سيتم حذف ' + names.length + ' شركة وكل سجلاتها نهائيًا. هل تريد التأكيد؟')) { msg('تم إلغاء الحذف النهائي'); return }
 
     try {
-        // الحذف من جدول الشركات (بسبب ON DELETE CASCADE هيحذف السجلات المرتبطة)
         const { error } = await sb.from('tc_companies').delete().in('company_name', names);
         if (error) throw error;
         
@@ -939,7 +921,7 @@ async function deleteSelectedCompanies() {
         alert('حدث خطأ أثناء الحذف: ' + err.message);
     }
 }
-// زر رجوع عام يحفظ ترتيب الصفحات المفتوحة داخل البرنامج
+
 (function(){
  let pageHistory=[],navigatingBack=false;
  const originalOpenView=openView;
@@ -1188,7 +1170,7 @@ window.tcUpdateRecord = async function(recordId, { insurer, provider, expiry, no
 
 const TC_IDB_NAME = 'tc_fast_cache_v1';
 function tcIdbOpen(){
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     if(!window.indexedDB) return resolve(null);
     const req = indexedDB.open(TC_IDB_NAME, 1);
     req.onupgradeneeded = () => {
@@ -1341,7 +1323,7 @@ async function loadCloud(options={}) {
   })();
   return window.__tcLoadPromise;
 }
-// تحديث تلقائي عند تغيير البيانات من أي مستخدم بدون Refresh يدوي.
+
 let tcRealtimeTimer=null;
 function scheduleRealtimeReload(){
   clearTimeout(tcRealtimeTimer);
@@ -1370,18 +1352,15 @@ loginBtn.onclick = async () => {
         const u = String(document.getElementById('loginUser')?.value || '').trim(), pw = String(document.getElementById('password')?.value || '');
         if (!u || !pw) throw Error('اكتب اسم المستخدم والرقم السري');
 
-        // 1. التحقق من المستخدم والباسورد (سريع جداً)
         const { data, error } = await sb.auth.signInWithPassword({ email: emailFor(u), password: pw });
         if (error) throw error;
 
-        // 2. جلب البروفايل والصلاحيات (سريع جداً)
         const p = await profileFor(data.user.id);
         if (p.status === 'disabled') {
             await sb.auth.signOut();
             throw Error('هذا الحساب موقوف');
         }
 
-        // 3. الدخول للبرنامج فوراً (حتى لو البيانات لسه بتتحمل)
         session = data.user.id;
         accounts[data.user.id] = accountFromProfile(p);
         document.getElementById('loginScreen').classList.add('hidden');
@@ -1397,9 +1376,8 @@ loginBtn.onclick = async () => {
         }
         
         bindDashboard();
-        render(); // عرض البيانات القديمة لو موجودة فوراً
+        render();
 
-        // 4. تحميل أحدث بيانات من السيرفر وتحديث الشاشة فوراً
         loginBtn.innerText = 'جاري تحميل البيانات...';
         const cached = await tcIdbGet('normalized_snapshot');
         if(cached && Array.isArray(cached.companies) && Array.isArray(cached.records)){
@@ -1411,7 +1389,6 @@ loginBtn.onclick = async () => {
         }
 
     } catch (e) {
-        // لو حصل خطأ، نرجع شاشة الدخول
         document.getElementById('loginScreen').classList.remove('hidden');
         document.getElementById('app').classList.add('hidden');
         alert(e.message === 'Invalid login credentials' ? 'اسم المستخدم أو الرقم السري غير صحيح' : e.message);
@@ -1429,7 +1406,6 @@ accounts[created.user_id]={name:display_name,username,role:'viewer',status:'acti
 renderPermissionUsers();permissionUser.value=created.user_id;renderPermissionEditor();
 alert('تم إنشاء المستخدم. حدّد مقدمي الخدمة والصلاحيات ثم اضغط حفظ الصلاحيات');
 setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
-  // Users page reads Supabase profiles only. Passwords never reach the browser.
   async function refreshAuthUsers(){
     if(!session||!accounts[session]?.manageUsers)return;
     const {data,error}=await sb.from('profiles').select('*').order('created_at');
@@ -1445,7 +1421,6 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
     select.value=accounts[current]?current:(accounts[session]?session:(Object.keys(accounts)[0]||''));
     renderPermissionEditor();
   };
-  // Refresh users automatically whenever the Users page is opened.
   document.querySelectorAll('.nav[data-view="users"]').forEach(btn=>{
     const previousHandler=btn.onclick;
     btn.onclick=async function(event){
@@ -1515,7 +1490,6 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
     try{ localStorage.setItem(THEME_KEY, enabled ? '1' : '0'); }catch(_e){}
   }
 
-  // تطبيق الوضع الليلي المحفوظ مبكرًا
   try{
     if(localStorage.getItem(THEME_KEY) === '1'){
       document.body.classList.add('dark-mode');
@@ -1584,13 +1558,11 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
 window.addEventListener('load', () => {
     const oldDaysInput = document.getElementById('alertDays');
     if (oldDaysInput && !document.getElementById('alertDaysMin')) {
-        // 1. هنخفي الخانة القديمة بتاعة (90 يوم) عشان منتلخبطش
         const oldDiv = oldDaysInput.closest('.field');
         if (oldDiv) oldDiv.style.display = 'none';
 
-        // 2. هنضيف الخانات الجديدة (من وإلى والإيميل)
         const newFields = document.createElement('div');
-        newFields.className = 'grid2'; // عشان يظهروا جنب بعض
+        newFields.className = 'grid2';
         newFields.innerHTML = `
             <div class="field"><label>تنبيه للشركات اللي هتنتهي خلال (من) أيام</label><input id="alertDaysMin" type="number" min="1" max="365" value="30"></div>
             <div class="field"><label>إلى (أيام)</label><input id="alertDaysMax" type="number" min="1" max="365" value="60"></div>
@@ -1602,7 +1574,6 @@ window.addEventListener('load', () => {
         emailDiv.innerHTML = '<label>إيميل استقبال التنبيهات (Gmail)</label><input id="alertEmail" type="email" placeholder="example@gmail.com">';
         newFields.after(emailDiv);
 
-        // 3. تعديل زرار الحفظ عشان يقرأ الرقمين الجداد
         const saveBtn = document.getElementById('saveSettings');
         if (saveBtn) {
             const newSaveBtn = saveBtn.cloneNode(true);
@@ -1630,7 +1601,6 @@ window.addEventListener('load', () => {
             });
         }
 
-        // 4. تحميل البيانات المحفوظة لما نفتح الإعدادات
         const navSettings = document.querySelector('.nav[data-view="settings"]');
         if (navSettings) {
             navSettings.addEventListener('click', () => {
@@ -1645,179 +1615,701 @@ window.addEventListener('load', () => {
         }
     }
 });
-</script><!-- COPILOT_NOTIFICATIONS_AUDIT_V1 -->
+</script>
+
+<!-- COPILOT_AUDIT_AND_TASK_CENTER_INSTANT_V2 -->
 <style>
-.notification-bell{position:fixed;top:18px;left:22px;z-index:10020;width:auto;min-width:145px;margin:0;text-align:center;box-shadow:0 6px 20px #0002;background:#fff}.notification-bell:hover{border-color:#078b8e;background:#f0fdfa}@media(max-width:700px){.notification-bell{top:10px;left:10px;min-width:auto;padding:9px 11px}.notification-bell .bell-label{display:none}}.notification-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:#dc2626;color:#fff;font-size:12px;font-weight:700}.notification-list{display:grid;gap:10px}.notification-item{border:1px solid #dbe5ea;border-radius:14px;padding:12px;background:#fff}.notification-item.unread{border-right:5px solid #0b8f91;background:#f0fdfa}.notification-meta{font-size:12px;color:#64748b;margin-top:6px}.audit-table-wrap{overflow:auto}.reminder-box{border:1px solid #cfe2f5;background:#f7fbff;border-radius:14px;padding:14px;margin-top:16px}.reminder-status{font-size:12px;color:#526579;margin-top:7px}
+.notification-bell{position:fixed;top:18px;left:22px;z-index:10020;width:auto;min-width:145px;margin:0;text-align:center;box-shadow:0 6px 20px #0002;background:#fff}
+.notification-bell:hover{border-color:#078b8e;background:#f0fdfa}
+@media(max-width:700px){.notification-bell{top:10px;left:10px;min-width:auto;padding:9px 11px}.notification-bell .bell-label{display:none}}
+.notification-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:#dc2626;color:#fff;font-size:12px;font-weight:700}
+.notification-list{display:grid;gap:10px}
+.notification-item{border:1px solid #dbe5ea;border-radius:14px;padding:12px;background:#fff}
+.notification-item.unread{border-right:5px solid #0b8f91;background:#f0fdfa}
+.notification-meta{font-size:12px;color:#64748b;margin-top:6px}
+.audit-table-wrap{overflow:auto}
+.reminder-box{border:1px solid #cfe2f5;background:#f7fbff;border-radius:14px;padding:14px;margin-top:16px}
+.reminder-status{font-size:12px;color:#526579;margin-top:7px}
+.task-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.task-summary button{border:1px solid #dbe5ea;background:#fff;border-radius:14px;padding:13px;text-align:right;cursor:pointer}
+.task-summary button.active{border-color:#078b8e;background:#ecfeff}
+.task-summary b{display:block;font-size:24px;color:#078b8e}
+.task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.task-card{border:1px solid #dbe5ea;border-radius:14px;padding:14px;background:#fff}
+.task-card h4{margin:0 0 7px}
+.task-chip{display:inline-block;padding:4px 9px;border-radius:20px;background:#e6f7f7;color:#087f83;font-size:12px}
+.tracking-box{border:1px solid #d9e7ea;background:#fbfeff;border-radius:14px;padding:14px;margin-top:14px}
+body.dark-mode .notification-bell{background:#111b2e;border-color:#2a3d5a;color:#e2e8f0}
+body.dark-mode .notification-item{background:#152238;border-color:#283a56}
+body.dark-mode .notification-item.unread{background:#102b2f;border-right-color:#2dd4bf}
+body.dark-mode .notification-meta,body.dark-mode .reminder-status{color:#94a3b8}
+body.dark-mode .reminder-box,body.dark-mode .tracking-box{background:#122238;border-color:#264063}
+body.dark-mode .task-summary button,body.dark-mode .task-card{background:#152238;border-color:#283a56;color:#e2e8f0}
+body.dark-mode .task-summary button.active{background:#102e32;border-color:#2dd4bf}
+body.dark-mode .task-chip{background:#123338;color:#5eead4}
 </style>
+
 <script>
 (function(){
 'use strict';
-const MOD='notifications-audit-v1';
-const el=id=>document.getElementById(id);
-const safe=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nowIso=()=>new Date().toISOString();
-const currentAccount=()=>window.accounts?.[window.session]||accounts?.[session]||null;
-function ensureData(){
-  state.notifications=Array.isArray(state.notifications)?state.notifications:[];
-  state.companyReminders=Array.isArray(state.companyReminders)?state.companyReminders:[];
-  state.auditLog=Array.isArray(state.auditLog)?state.auditLog:[];
-}
-function actor(){const a=currentAccount();return {userId:String(session||''),username:a?.username||'',displayName:a?.name||a?.username||'مستخدم'};}
-async function addAudit(action,entityType,entityName,details={}){
-  if(!session)return;ensureData();const a=actor(),stamp=nowIso();
-  const localRow={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),at:stamp,created_at:stamp,...a,action,entityType,entityName:String(entityName||''),details:details||{}};
-  state.auditLog.unshift(localRow);if(state.auditLog.length>1000)state.auditLog.length=1000;if(typeof persist==='function')persist();
-  try{const client=window.authClient||window.sb;if(client){const {error}=await client.from('tc_audit_logs').insert({user_id:session,username_snapshot:a.username||'',action:String(action||'activity'),entity_type:String(entityType||'system'),entity_name:String(entityName||''),new_values:details||{},metadata:{display_name:a.displayName||'',source:'web'}});if(error)console.error('Audit insert failed',error)}}catch(error){console.error('Audit insert failed',error)}
-}
-window.addAudit=addAudit;
-function targetMatches(n){return n.userId===String(session)||n.username===currentAccount()?.username;}
-function dueNotifications(){ensureData();const now=Date.now();return state.notifications.filter(n=>targetMatches(n)&&n.enabled!==false&&new Date(n.dueAt).getTime()<=now);}
-function unreadCount(){return dueNotifications().filter(n=>!n.readAt).length;}
-function updateBell(){const b=el('notificationBadge');if(!b)return;const n=unreadCount();b.textContent=n;b.classList.toggle('hidden',!n);}
-function createNotification(reminder){ensureData();if(state.notifications.some(n=>n.reminderId===reminder.id))return;state.notifications.unshift({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),reminderId:reminder.id,userId:reminder.userId,username:reminder.username,company:reminder.company,text:reminder.text,dueAt:reminder.dueAt,createdAt:nowIso(),enabled:true,readAt:null});}
-function processReminders(){ensureData();const now=Date.now();state.companyReminders.filter(r=>r.enabled!==false&&new Date(r.dueAt).getTime()<=now).forEach(createNotification);updateBell();}
-function renderNotifications(){processReminders();const rows=dueNotifications().sort((a,b)=>String(b.dueAt).localeCompare(String(a.dueAt)));const box=el('notificationResults');if(!box)return;box.innerHTML=rows.length?'<div class="notification-list">'+rows.map(n=>`<div class="notification-item ${n.readAt?'':'unread'}"><b>${safe(n.company||'تنبيه')}</b><div>${safe(n.text||'')}</div><div class="notification-meta">${new Date(n.dueAt).toLocaleString('ar-EG')}</div><div style="margin-top:8px"><button class="secondary" data-read-notification="${safe(n.id)}">${n.readAt?'تعليم كغير مقروء':'تعليم كمقروء'}</button>${n.company?` <button class="secondary" data-open-company="${encodeURIComponent(n.company)}">فتح الشركة</button>`:''} <button class="secondary" style="color:#b91c1c;border-color:#fecaca" data-delete-notification="${safe(n.id)}">حذف</button></div></div>`).join('')+'</div>':'<p>لا توجد إشعارات مستحقة حاليًا.</p>';
-  box.querySelectorAll('[data-read-notification]').forEach(btn=>btn.onclick=()=>{const n=state.notifications.find(x=>x.id===btn.dataset.readNotification);if(n){n.readAt=n.readAt?null:nowIso();persist();renderNotifications();updateBell();}});
-  box.querySelectorAll('[data-open-company]').forEach(btn=>btn.onclick=()=>openCompanyProfile(decodeURIComponent(btn.dataset.openCompany)));
-  box.querySelectorAll('[data-delete-notification]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.deleteNotification,n=state.notifications.find(x=>x.id===id);if(!n||!confirm('حذف هذا الإشعار؟'))return;state.notifications=state.notifications.filter(x=>x.id!==id);persist();addAudit('حذف إشعار','notification',n.company||'إشعار',{text:n.text||''});renderNotifications();updateBell();});
-}
-function renderReminderBox(){const box=el('companyReminderBox');if(!box||!activeCompany)return;ensureData();const key=String(activeCompany).trim().toLowerCase();const mine=state.companyReminders.filter(r=>r.userId===String(session)&&String(r.company).trim().toLowerCase()===key).sort((a,b)=>String(b.dueAt).localeCompare(String(a.dueAt)))[0];
-  el('companyReminderEnabled').checked=!!mine?.enabled;el('companyReminderAt').value=mine?.dueAt?String(mine.dueAt).slice(0,16):'';el('companyReminderText').value=mine?.text||el('profileNotes')?.value||'';el('companyReminderStatus').textContent=mine?`آخر ضبط: ${new Date(mine.updatedAt||mine.createdAt).toLocaleString('ar-EG')}`:'لم يتم ضبط تنبيه شخصي لهذه الشركة.';
-}
-function saveReminder(){if(!activeCompany)return;ensureData();const enabled=el('companyReminderEnabled').checked,due=el('companyReminderAt').value,text=el('companyReminderText').value.trim();if(enabled&&!due){alert('حدد تاريخ ووقت التنبيه');return}if(enabled&&!text){alert('اكتب نص التنبيه أو اترك ملاحظة الشركة');return}const key=String(activeCompany).trim().toLowerCase();let r=state.companyReminders.find(x=>x.userId===String(session)&&String(x.company).trim().toLowerCase()===key);if(!r){const a=actor();r={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),company:activeCompany,userId:a.userId,username:a.username,createdAt:nowIso()};state.companyReminders.push(r)}Object.assign(r,{enabled,dueAt:due?new Date(due).toISOString():'',text,updatedAt:nowIso()});state.notifications=state.notifications.filter(n=>n.reminderId!==r.id);persist();addAudit(enabled?'تفعيل تنبيه شركة':'إيقاف تنبيه شركة','company',activeCompany,{dueAt:r.dueAt,text});processReminders();renderReminderBox();msg('تم حفظ التنبيه الشخصي');}
-function renderAudit(){
-  ensureData();const box=el('auditResults');if(!box)return;
-  const query=(el('auditSearch')?.value||'').trim().toLowerCase();
-  const dateValue=x=>x.at||x.created_at||x.createdAt||x.updatedAt||x.dueAt||'';
-  const formatDate=x=>{const raw=dateValue(x);if(!raw)return 'غير مسجل';const d=new Date(raw);return Number.isNaN(d.getTime())?'غير مسجل':d.toLocaleString('ar-EG')};
-  const actorName=x=>x.displayName||x.display_name||x.username_snapshot||x.username||'النظام';
-  const actorUser=x=>x.username||x.username_snapshot||'';
-  const actionName=x=>x.action||'إجراء غير محدد';
-  const entityName=x=>x.entityName||x.entity_name||x.company||x.entityType||x.entity_type||'—';
-  const detailsObject=x=>x.details??x.new_values??x.metadata??{};
-  const formatDetails=x=>{const d=detailsObject(x);if(!d)return '—';if(typeof d==='string')return d;const out=[];if(d.from||d.to)out.push(`الحالة: ${d.from||'—'} ← ${d.to||'—'}`);if(d.text)out.push(`النص: ${d.text}`);if(d.note)out.push(`الملاحظة: ${d.note}`);if(d.dueAt)out.push(`الموعد: ${formatDate({at:d.dueAt})}`);if(d.newName)out.push(`الاسم الجديد: ${d.newName}`);if(d.recordCount!=null)out.push(`عدد السجلات: ${d.recordCount}`);if(!out.length)Object.entries(d).forEach(([k,v])=>out.push(`${k}: ${typeof v==='object'?JSON.stringify(v):v}`));return out.join(' | ')||'—'};
-  const rows=state.auditLog.filter(x=>!query||[actorName(x),actorUser(x),actionName(x),entityName(x),formatDetails(x)].join(' ').toLowerCase().includes(query)).slice(0,1000);
-  box.innerHTML=rows.length?`<div class="audit-table-wrap"><table><thead><tr><th>التاريخ</th><th>المستخدم</th><th>الإجراء</th><th>العنصر</th><th>التفاصيل</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${safe(formatDate(x))}</td><td>${safe(actorName(x))}<div class="small">${safe(actorUser(x))}</div></td><td>${safe(actionName(x))}</td><td>${safe(entityName(x))}</td><td>${safe(formatDetails(x))}</td></tr>`).join('')}</tbody></table></div>`:'<p>لا توجد أنشطة مسجلة بعد.</p>';
-}
-window.tcRenderAudit=renderAudit;
-function installUI(){if(el('notifications'))return;
-  const aside=document.querySelector('#app > aside');const logout=el('logoutBtn');const bell=document.createElement('button');bell.id='notificationBell';bell.type='button';bell.className='secondary notification-bell';bell.innerHTML='🔔 <span class="bell-label">الإشعارات</span> <span id="notificationBadge" class="notification-badge hidden">0</span>';document.getElementById('app').appendChild(bell);bell.onclick=()=>{openView('notifications');renderNotifications()};
-  const auditBtn=document.createElement('button');auditBtn.className='nav admin-nav';auditBtn.dataset.view='audit';auditBtn.textContent='سجل النشاط';aside.insertBefore(auditBtn,logout);auditBtn.onclick=async()=>{openView('audit');const old=auditBtn.textContent;auditBtn.disabled=true;auditBtn.textContent='جاري التحميل...';try{const client=window.authClient||window.sb;const {data,error}=await client.from('tc_audit_logs').select('id,user_id,username_snapshot,action,entity_type,entity_name,new_values,metadata,created_at').order('created_at',{ascending:false}).limit(1000);if(error)throw error;state.auditLog=(data||[]).map(x=>({id:x.id,userId:x.user_id,username:x.username_snapshot,displayName:x.metadata?.display_name||x.username_snapshot||'النظام',action:x.action,entityType:x.entity_type,entityName:x.entity_name,details:x.new_values||x.metadata||{},at:x.created_at,created_at:x.created_at}));renderAudit()}catch(e){console.error(e);renderAudit();alert('تعذر تحديث سجل النشاط: '+e.message)}finally{auditBtn.disabled=false;auditBtn.textContent=old}};
-  const main=document.querySelector('#app > main');main.insertAdjacentHTML('beforeend',`<section id="notifications" class="view"><div class="panel"><div class="panel-title-row"><h3>إشعاراتي</h3><button id="markAllNotifications" class="secondary">تعليم الكل كمقروء</button> <button id="deleteReadNotifications" class="secondary" style="color:#b91c1c;border-color:#fecaca">حذف المقروءة</button></div><div id="notificationResults"></div></div></section><section id="audit" class="view"><div class="panel"><div class="panel-title-row"><div><h3>سجل نشاط المستخدمين</h3><div class="small">يعرض آخر 1000 حركة مسجلة داخل البرنامج</div></div><input id="auditSearch" placeholder="بحث بالمستخدم أو الإجراء أو الشركة" style="max-width:340px"></div><div id="auditResults"></div></div></section>`);
-  el('markAllNotifications').onclick=()=>{dueNotifications().forEach(n=>n.readAt=nowIso());persist();renderNotifications();updateBell()};el('deleteReadNotifications').onclick=()=>{const ids=new Set(dueNotifications().filter(n=>n.readAt).map(n=>n.id));if(!ids.size){alert('لا توجد إشعارات مقروءة للحذف');return}if(!confirm('حذف كل الإشعارات المقروءة؟'))return;state.notifications=state.notifications.filter(n=>!ids.has(n.id));persist();renderNotifications();updateBell()};el('auditSearch').oninput=renderAudit;
-  const profilePanel=el('profileNotes')?.closest('.panel');if(profilePanel)profilePanel.insertAdjacentHTML('beforeend',`<div id="companyReminderBox" class="reminder-box"><h4>🔔 تنبيه شخصي لهذه الشركة</h4><label class="permission"><input id="companyReminderEnabled" type="checkbox"> تفعيل التنبيه لي أنا فقط</label><div class="grid2"><div class="field"><label>التاريخ والوقت</label><input id="companyReminderAt" type="datetime-local"></div><div class="field"><label>نص الإشعار</label><textarea id="companyReminderText" placeholder="يُستخدم نص ملاحظات الشركة تلقائيًا ويمكن تعديله"></textarea></div></div><button id="saveCompanyReminder" class="primary" type="button">حفظ التنبيه</button><div id="companyReminderStatus" class="reminder-status"></div></div>`);el('saveCompanyReminder').onclick=saveReminder;
-  document.querySelectorAll('.nav').forEach(b=>{if(!b.onclick&&b.dataset.view)b.onclick=()=>openView(b.dataset.view)});
-}
-function wrap(){
-  const oldOpen=openCompanyProfile;
-  openCompanyProfile=function(name){
-    const result=oldOpen(name);
-    setTimeout(renderReminderBox,0);
-    return result;
-  };
+if(window.__tcAuditTaskInstantBooted) return;
+window.__tcAuditTaskInstantBooted = true;
 
-  const oldSave=el('saveBtn').onclick;
-  el('saveBtn').onclick=async function(){
-    const company=el('company').value.trim();
-    const insurer=el('insurer').value.trim();
-    const provider=el('provider').value.trim();
-    const expiry=el('expiry').value.trim();
-    const res=await oldSave.apply(this,arguments);
-    if(company && expiry && !el('saveBtn').disabled){
-      await addAudit('إضافة أو تجديد سجل','company',company,{insurer,provider,expiry,recordCount:(state.records||[]).length});
+const el = id => document.getElementById(id);
+const safe = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+const nowIso = () => new Date().toISOString();
+const statuses = ['لم يبدأ','جاري التواصل','انتظار مستندات','انتظار موافقة','تم التجديد','متوقف'];
+
+let selectedStatus = 'الكل';
+let reminderTimer = null;
+let wrappedOnce = false;
+
+function currentAccount(){
+  const sid = typeof session !== 'undefined' ? session : window.session;
+  const accs = typeof accounts !== 'undefined' ? accounts : window.accounts;
+  return (sid && accs && accs[sid]) ? accs[sid] : null;
+}
+
+function activeSessionId(){
+  return typeof session !== 'undefined' ? String(session || '') : String(window.session || '');
+}
+
+function ensureStateStores(){
+  if(typeof state === 'undefined' || !state) return false;
+  state.notifications = Array.isArray(state.notifications) ? state.notifications : [];
+  state.companyReminders = Array.isArray(state.companyReminders) ? state.companyReminders : [];
+  state.auditLog = Array.isArray(state.auditLog) ? state.auditLog : [];
+  state.companyTracking = Array.isArray(state.companyTracking) ? state.companyTracking : [];
+  return true;
+}
+
+function actor(){
+  const a = currentAccount();
+  return {
+    userId: activeSessionId(),
+    username: a?.username || '',
+    displayName: a?.name || a?.username || 'مستخدم'
+  };
+}
+
+async function addAudit(action, entityType, entityName, details = {}){
+  if(!activeSessionId() || !ensureStateStores()) return;
+  const a = actor();
+  const stamp = nowIso();
+  const localRow = {
+    id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random()),
+    at: stamp,
+    created_at: stamp,
+    userId: a.userId,
+    username: a.username,
+    displayName: a.displayName,
+    action,
+    entityType,
+    entityName: String(entityName || ''),
+    details: details || {}
+  };
+  state.auditLog.unshift(localRow);
+  if(state.auditLog.length > 1000) state.auditLog.length = 1000;
+  if(typeof persist === 'function') persist();
+
+  try{
+    const client = window.authClient || window.sb;
+    if(client){
+      const { error } = await client.from('tc_audit_logs').insert({
+        user_id: a.userId,
+        username_snapshot: a.username || '',
+        action: String(action || 'activity'),
+        entity_type: String(entityType || 'system'),
+        entity_name: String(entityName || ''),
+        new_values: details || {},
+        metadata: { display_name: a.displayName || '', source: 'web' }
+      });
+      if(error) console.error('Audit insert failed:', error);
     }
-    return res;
+  }catch(err){
+    console.error('Audit insert failed:', err);
+  }
+}
+window.addAudit = addAudit;
+
+function targetMatches(n){
+  const acc = currentAccount();
+  return n.userId === activeSessionId() || (acc?.username && n.username === acc.username);
+}
+function dueNotifications(){
+  if(!ensureStateStores()) return [];
+  const now = Date.now();
+  return state.notifications.filter(n => targetMatches(n) && n.enabled !== false && new Date(n.dueAt).getTime() <= now);
+}
+function unreadCount(){
+  return dueNotifications().filter(n => !n.readAt).length;
+}
+function updateBell(){
+  const b = el('notificationBadge');
+  if(!b) return;
+  const n = unreadCount();
+  b.textContent = n;
+  b.classList.toggle('hidden', !n);
+}
+function createNotification(reminder){
+  if(!ensureStateStores()) return;
+  if(state.notifications.some(n => n.reminderId === reminder.id)) return;
+  state.notifications.unshift({
+    id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random()),
+    reminderId: reminder.id,
+    userId: reminder.userId,
+    username: reminder.username,
+    company: reminder.company,
+    text: reminder.text,
+    dueAt: reminder.dueAt,
+    createdAt: nowIso(),
+    enabled: true,
+    readAt: null
+  });
+}
+function processReminders(){
+  if(!ensureStateStores()) return;
+  const now = Date.now();
+  state.companyReminders
+    .filter(r => r.enabled !== false && r.dueAt && new Date(r.dueAt).getTime() <= now)
+    .forEach(createNotification);
+  updateBell();
+}
+function renderNotifications(){
+  processReminders();
+  const box = el('notificationResults');
+  if(!box) return;
+  const rows = dueNotifications().sort((a,b) => String(b.dueAt).localeCompare(String(a.dueAt)));
+  box.innerHTML = rows.length
+    ? '<div class="notification-list">' + rows.map(n => `
+        <div class="notification-item ${n.readAt ? '' : 'unread'}">
+          <b>${safe(n.company || 'تنبيه')}</b>
+          <div>${safe(n.text || '')}</div>
+          <div class="notification-meta">${new Date(n.dueAt).toLocaleString('ar-EG')}</div>
+          <div style="margin-top:8px">
+            <button type="button" class="secondary" data-read-notification="${safe(n.id)}">${n.readAt ? 'تعليم كغير مقروء' : 'تعليم كمقروء'}</button>
+            ${n.company ? `<button type="button" class="secondary" data-open-company="${encodeURIComponent(n.company)}">فتح الشركة</button>` : ''}
+            <button type="button" class="secondary" style="color:#b91c1c;border-color:#fecaca" data-delete-notification="${safe(n.id)}">حذف</button>
+          </div>
+        </div>`).join('') + '</div>'
+    : '<p>لا توجد إشعارات مستحقة حاليًا.</p>';
+
+  box.querySelectorAll('[data-read-notification]').forEach(btn => {
+    btn.onclick = () => {
+      const n = state.notifications.find(x => x.id === btn.dataset.readNotification);
+      if(n){
+        n.readAt = n.readAt ? null : nowIso();
+        if(typeof persist === 'function') persist();
+        renderNotifications();
+        updateBell();
+      }
+    };
+  });
+  box.querySelectorAll('[data-open-company]').forEach(btn => {
+    btn.onclick = () => typeof openCompanyProfile === 'function' && openCompanyProfile(decodeURIComponent(btn.dataset.openCompany));
+  });
+  box.querySelectorAll('[data-delete-notification]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.deleteNotification;
+      const n = state.notifications.find(x => x.id === id);
+      if(!n || !confirm('حذف هذا الإشعار؟')) return;
+      state.notifications = state.notifications.filter(x => x.id !== id);
+      if(typeof persist === 'function') persist();
+      addAudit('حذف إشعار', 'notification', n.company || 'إشعار', { text: n.text || '' });
+      renderNotifications();
+      updateBell();
+    };
+  });
+}
+
+function currentCompanyName(){
+  return typeof activeCompany !== 'undefined' ? activeCompany : (window.activeCompany || '');
+}
+
+function renderReminderBox(){
+  const box = el('companyReminderBox');
+  const comp = currentCompanyName();
+  if(!box || !comp || !ensureStateStores()) return;
+  const key = String(comp).trim().toLowerCase();
+  const mine = state.companyReminders
+    .filter(r => r.userId === activeSessionId() && String(r.company).trim().toLowerCase() === key)
+    .sort((a,b) => String(b.dueAt).localeCompare(String(a.dueAt)))[0];
+
+  el('companyReminderEnabled').checked = !!mine?.enabled;
+  el('companyReminderAt').value = mine?.dueAt ? String(mine.dueAt).slice(0,16) : '';
+  el('companyReminderText').value = mine?.text || el('profileNotes')?.value || '';
+  el('companyReminderStatus').textContent = mine
+    ? `آخر ضبط: ${new Date(mine.updatedAt || mine.createdAt).toLocaleString('ar-EG')}`
+    : 'لم يتم ضبط تنبيه شخصي لهذه الشركة.';
+}
+
+function saveReminder(){
+  const comp = currentCompanyName();
+  if(!comp || !ensureStateStores()) return;
+  const enabled = el('companyReminderEnabled').checked;
+  const due = el('companyReminderAt').value;
+  const text = el('companyReminderText').value.trim();
+  if(enabled && !due){ alert('حدد تاريخ ووقت التنبيه'); return; }
+  if(enabled && !text){ alert('اكتب نص التنبيه أو اترك ملاحظة الشركة'); return; }
+
+  const key = String(comp).trim().toLowerCase();
+  const a = actor();
+  let r = state.companyReminders.find(x => x.userId === a.userId && String(x.company).trim().toLowerCase() === key);
+  if(!r){
+    r = {
+      id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random()),
+      company: comp,
+      userId: a.userId,
+      username: a.username,
+      createdAt: nowIso()
+    };
+    state.companyReminders.push(r);
+  }
+  Object.assign(r, {
+    enabled,
+    dueAt: due ? new Date(due).toISOString() : '',
+    text,
+    updatedAt: nowIso()
+  });
+  state.notifications = state.notifications.filter(n => n.reminderId !== r.id);
+  if(typeof persist === 'function') persist();
+  addAudit(enabled ? 'تفعيل تنبيه شركة' : 'إيقاف تنبيه شركة', 'company', comp, { dueAt: r.dueAt, text });
+  processReminders();
+  renderReminderBox();
+  if(typeof msg === 'function') msg('تم حفظ التنبيه الشخصي');
+}
+
+function renderAudit(){
+  if(!ensureStateStores()) return;
+  const box = el('auditResults');
+  if(!box) return;
+  const query = (el('auditSearch')?.value || '').trim().toLowerCase();
+  const dateValue = x => x.at || x.created_at || x.createdAt || x.updatedAt || x.dueAt || '';
+  const formatDate = x => {
+    const raw = dateValue(x);
+    if(!raw) return 'غير مسجل';
+    const d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? 'غير مسجل' : d.toLocaleString('ar-EG');
+  };
+  const actorName = x => x.displayName || x.display_name || x.username_snapshot || x.username || 'النظام';
+  const actorUser = x => x.username || x.username_snapshot || '';
+  const actionName = x => x.action || 'إجراء غير محدد';
+  const entityName = x => x.entityName || x.entity_name || x.company || x.entityType || x.entity_type || '—';
+  const detailsObject = x => x.details ?? x.new_values ?? x.metadata ?? {};
+  const formatDetails = x => {
+    const d = detailsObject(x);
+    if(!d) return '—';
+    if(typeof d === 'string') return d;
+    const out = [];
+    if(d.from || d.to) out.push(`الحالة: ${d.from || '—'} ← ${d.to || '—'}`);
+    if(d.text) out.push(`النص: ${d.text}`);
+    if(d.note) out.push(`الملاحظة: ${d.note}`);
+    if(d.dueAt) out.push(`الموعد: ${formatDate({ at: d.dueAt })}`);
+    if(d.newName) out.push(`الاسم الجديد: ${d.newName}`);
+    if(d.recordCount != null) out.push(`عدد السجلات: ${d.recordCount}`);
+    if(!out.length){
+      Object.entries(d).forEach(([k, v]) => {
+        if(k === 'display_name' || k === 'source') return;
+        out.push(`${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`);
+      });
+    }
+    return out.join(' | ') || '—';
   };
 
-  const oldProfileSave=el('saveCompanyProfile').onclick;
-  el('saveCompanyProfile').onclick=async function(){
-    const old=activeCompany;
-    const newName=(el('profileEditName')?.value||'').trim();
-    const notes=(el('profileNotes')?.value||'').trim();
-    const res=await oldProfileSave.apply(this,arguments);
-    await addAudit('تعديل بيانات شركة','company',old,{newName:newName||activeCompany,note:notes});
-    return res;
-  };
+  const rows = state.auditLog.filter(x =>
+    !query || [actorName(x), actorUser(x), actionName(x), entityName(x), formatDetails(x)].join(' ').toLowerCase().includes(query)
+  ).slice(0, 1000);
 
-  const oldArchive=window.archiveCompany;
-  window.archiveCompany=async function(encoded){
-    const name=decodeURIComponent(encoded);
-    const res=await oldArchive(encoded);
-    await addAudit('أرشفة شركة','company',name);
-    return res;
-  };
+  box.innerHTML = rows.length
+    ? `<div class="audit-table-wrap"><table><thead><tr><th>التاريخ</th><th>المستخدم</th><th>الإجراء</th><th>العنصر</th><th>التفاصيل</th></tr></thead><tbody>${rows.map(x => `
+        <tr>
+          <td>${safe(formatDate(x))}</td>
+          <td>${safe(actorName(x))}<div class="small">${safe(actorUser(x))}</div></td>
+          <td>${safe(actionName(x))}</td>
+          <td>${safe(entityName(x))}</td>
+          <td>${safe(formatDetails(x))}</td>
+        </tr>`).join('')}</tbody></table></div>`
+    : '<p>لا توجد أنشطة مسجلة بعد.</p>';
+}
+window.tcRenderAudit = renderAudit;
 
-  const oldRestore=window.restoreCompany;
-  window.restoreCompany=async function(encoded){
-    const name=decodeURIComponent(encoded);
-    const res=await oldRestore(encoded);
-    await addAudit('استعادة شركة','company',name);
-    return res;
-  };
+async function fetchAndRenderAudit(){
+  renderAudit();
+  try{
+    const client = window.authClient || window.sb;
+    if(!client || !ensureStateStores()) return;
+    const { data, error } = await client
+      .from('tc_audit_logs')
+      .select('id,user_id,username_snapshot,action,entity_type,entity_name,new_values,metadata,created_at')
+      .order('created_at', { ascending: false })
+      .limit(1000);
+    if(error) throw error;
+    state.auditLog = (data || []).map(x => ({
+      id: x.id,
+      userId: x.user_id,
+      username: x.username_snapshot,
+      displayName: x.metadata?.display_name || x.username_snapshot || 'النظام',
+      action: x.action,
+      entityType: x.entity_type,
+      entityName: x.entity_name,
+      details: x.new_values || x.metadata || {},
+      at: x.created_at,
+      created_at: x.created_at
+    }));
+    renderAudit();
+  }catch(err){
+    console.error('Audit fetch failed:', err);
+  }
+}
 
-  const oldDeleteCompany=window.deleteCompanyPermanently;
-  if(typeof oldDeleteCompany==='function'){
-    window.deleteCompanyPermanently=async function(encoded,fromArchive){
-      const name=decodeURIComponent(encoded);
-      const res=await oldDeleteCompany(encoded,fromArchive);
-      await addAudit('حذف شركة نهائيًا','company',name,{fromArchive:!!fromArchive});
+function allCompaniesSorted(){
+  if(typeof state === 'undefined' || !state) return [];
+  const names = new Set();
+  (state.records || []).forEach(r => {
+    const c = String(r.company || '').trim();
+    if(c) names.add(c);
+  });
+  (state.companies || []).forEach(c => {
+    const name = String(c.company || c.company_name || '').trim();
+    if(name) names.add(name);
+  });
+  return [...names].sort((a, b) => a.localeCompare(b, 'ar'));
+}
+
+function myTrackingRows(){
+  if(!ensureStateStores()) return [];
+  const uid = activeSessionId();
+  const map = new Map(
+    state.companyTracking
+      .filter(x => x.userId === uid)
+      .map(x => [String(x.company || '').trim().toLowerCase(), x])
+  );
+  return allCompaniesSorted().map(company =>
+    map.get(company.toLowerCase()) || { company, status: 'لم يبدأ', note: '', updatedAt: '', userId: uid }
+  );
+}
+
+function currentTrackingItem(){
+  const comp = currentCompanyName();
+  if(!comp || !ensureStateStores()) return null;
+  const uid = activeSessionId();
+  return state.companyTracking.find(x => x.userId === uid && String(x.company || '').trim().toLowerCase() === String(comp).trim().toLowerCase()) || null;
+}
+
+function loadTrackingBox(){
+  if(!el('companyTrackingBox') || !currentCompanyName()) return;
+  const x = currentTrackingItem();
+  el('companyFollowStatus').value = x?.status || 'لم يبدأ';
+  el('companyFollowNote').value = x?.note || '';
+  el('companyFollowUpdated').textContent = x?.updatedAt
+    ? `آخر تحديث: ${new Date(x.updatedAt).toLocaleString('ar-EG')}`
+    : 'لم يتم تحديد حالة متابعة لهذه الشركة.';
+}
+
+function saveTrackingItem(){
+  const comp = currentCompanyName();
+  if(!comp || !ensureStateStores()) return;
+  const a = actor();
+  const status = el('companyFollowStatus').value;
+  const note = el('companyFollowNote').value.trim();
+  let x = currentTrackingItem();
+  const oldStatus = x?.status || 'لم يبدأ';
+  if(!x){
+    x = {
+      id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random()),
+      company: comp,
+      userId: a.userId,
+      username: a.username,
+      displayName: a.displayName,
+      createdAt: nowIso()
+    };
+    state.companyTracking.push(x);
+  }
+  Object.assign(x, {
+    status,
+    note,
+    updatedAt: nowIso(),
+    username: a.username,
+    displayName: a.displayName
+  });
+  if(typeof persist === 'function') persist();
+  addAudit('تغيير حالة متابعة شركة', 'company', comp, { from: oldStatus, to: status, note });
+  loadTrackingBox();
+  renderTaskCenter();
+  if(typeof msg === 'function') msg('تم حفظ حالة المتابعة الشخصية');
+}
+
+function renderTaskCenter(){
+  const root = el('taskCenterResults');
+  const sum = el('taskSummary');
+  if(!root || !sum || !ensureStateStores()) return;
+  const rows = myTrackingRows();
+  const shown = selectedStatus === 'الكل' ? rows : rows.filter(x => x.status === selectedStatus);
+  const counts = Object.fromEntries(statuses.map(s => [s, rows.filter(x => x.status === s).length]));
+
+  sum.innerHTML = [['الكل', rows.length], ...statuses.map(s => [s, counts[s]])]
+    .map(([s, n]) => `<button type="button" data-task-filter="${safe(s)}" class="${selectedStatus === s ? 'active' : ''}"><span>${safe(s)}</span><b>${n}</b></button>`)
+    .join('');
+
+  sum.querySelectorAll('[data-task-filter]').forEach(b => {
+    b.onclick = () => {
+      selectedStatus = b.dataset.taskFilter;
+      renderTaskCenter();
+    };
+  });
+
+  root.innerHTML = shown.length
+    ? `<div class="task-grid">${shown.map(x => `
+        <div class="task-card">
+          <span class="task-chip">${safe(x.status)}</span>
+          <h4>${safe(x.company)}</h4>
+          <div>${safe(x.note || 'لا توجد ملاحظة متابعة')}</div>
+          <div class="small" style="margin:8px 0">${x.updatedAt ? 'آخر تحديث: ' + new Date(x.updatedAt).toLocaleString('ar-EG') : 'لم يتم تحديثها بعد'}</div>
+          <button type="button" class="secondary" data-task-company="${encodeURIComponent(x.company)}">فتح الشركة</button>
+        </div>`).join('')}</div>`
+    : '<p>لا توجد شركات في هذه الحالة.</p>';
+
+  root.querySelectorAll('[data-task-company]').forEach(b => {
+    b.onclick = () => typeof openCompanyProfile === 'function' && openCompanyProfile(decodeURIComponent(b.dataset.taskCompany));
+  });
+}
+window.tcRenderTaskCenter = renderTaskCenter;
+
+function mountAuditAndTaskCenterUI(){
+  const aside = document.querySelector('#app > aside');
+  const main = document.querySelector('#app > main');
+  const appRoot = document.getElementById('app');
+  if(!aside || !main) return false;
+
+  if(appRoot && !el('notificationBell')){
+    const bell = document.createElement('button');
+    bell.id = 'notificationBell';
+    bell.type = 'button';
+    bell.className = 'secondary notification-bell';
+    bell.innerHTML = '🔔 <span class="bell-label">الإشعارات</span> <span id="notificationBadge" class="notification-badge hidden">0</span>';
+    bell.onclick = () => {
+      if(typeof openView === 'function') openView('notifications');
+      renderNotifications();
+    };
+    appRoot.appendChild(bell);
+  }
+
+  const logout = el('logoutBtn');
+  if(!aside.querySelector('.nav[data-view="audit"]')){
+    const auditBtn = document.createElement('button');
+    auditBtn.type = 'button';
+    auditBtn.className = 'nav admin-nav';
+    auditBtn.dataset.view = 'audit';
+    auditBtn.textContent = 'سجل النشاط';
+    aside.insertBefore(auditBtn, logout || null);
+    auditBtn.onclick = async () => {
+      if(typeof openView === 'function') openView('audit');
+      const oldText = auditBtn.textContent;
+      auditBtn.disabled = true;
+      auditBtn.textContent = 'جاري التحميل...';
+      try{
+        await fetchAndRenderAudit();
+      }finally{
+        auditBtn.disabled = false;
+        auditBtn.textContent = oldText;
+      }
+    };
+  }
+
+  if(!aside.querySelector('.nav[data-view="taskCenter"]')){
+    const taskBtn = document.createElement('button');
+    taskBtn.type = 'button';
+    taskBtn.className = 'nav';
+    taskBtn.dataset.view = 'taskCenter';
+    taskBtn.textContent = 'مركز متابعة الشركات';
+    aside.insertBefore(taskBtn, logout || null);
+    taskBtn.onclick = () => {
+      if(typeof openView === 'function') openView('taskCenter');
+      renderTaskCenter();
+    };
+  }
+
+  if(!el('notifications')){
+    main.insertAdjacentHTML('beforeend', `
+      <section id="notifications" class="view">
+        <div class="panel">
+          <div class="panel-title-row">
+            <h3>إشعاراتي</h3>
+            <div>
+              <button type="button" id="markAllNotifications" class="secondary">تعليم الكل كمقروء</button>
+              <button type="button" id="deleteReadNotifications" class="secondary" style="color:#b91c1c;border-color:#fecaca">حذف المقروءة</button>
+            </div>
+          </div>
+          <div id="notificationResults"></div>
+        </div>
+      </section>`);
+    el('markAllNotifications').onclick = () => {
+      dueNotifications().forEach(n => { n.readAt = nowIso(); });
+      if(typeof persist === 'function') persist();
+      renderNotifications();
+      updateBell();
+    };
+    el('deleteReadNotifications').onclick = () => {
+      const ids = new Set(dueNotifications().filter(n => n.readAt).map(n => n.id));
+      if(!ids.size){ alert('لا توجد إشعارات مقروءة للحذف'); return; }
+      if(!confirm('حذف كل الإشعارات المقروءة؟')) return;
+      state.notifications = state.notifications.filter(n => !ids.has(n.id));
+      if(typeof persist === 'function') persist();
+      renderNotifications();
+      updateBell();
+    };
+  }
+
+  if(!el('audit')){
+    main.insertAdjacentHTML('beforeend', `
+      <section id="audit" class="view">
+        <div class="panel">
+          <div class="panel-title-row">
+            <div>
+              <h3>سجل نشاط المستخدمين</h3>
+              <div class="small">يعرض آخر 1000 حركة مسجلة داخل البرنامج</div>
+            </div>
+            <input id="auditSearch" placeholder="بحث بالمستخدم أو الإجراء أو الشركة" style="max-width:340px">
+          </div>
+          <div id="auditResults"></div>
+        </div>
+      </section>`);
+    el('auditSearch').oninput = renderAudit;
+  }
+
+  if(!el('taskCenter')){
+    main.insertAdjacentHTML('beforeend', `
+      <section id="taskCenter" class="view">
+        <div class="panel">
+          <div class="panel-title-row">
+            <div>
+              <h3>مركز متابعة الشركات</h3>
+              <div class="small">كل مستخدم يرى حالات المتابعة التي حددها بنفسه</div>
+            </div>
+            <button type="button" id="refreshTaskCenter" class="secondary">تحديث</button>
+          </div>
+          <div id="taskSummary" class="task-summary"></div>
+          <div id="taskCenterResults"></div>
+        </div>
+      </section>`);
+    el('refreshTaskCenter').onclick = renderTaskCenter;
+  }
+
+  const profilePanel = el('profileNotes')?.closest('.panel');
+  if(profilePanel && !el('companyReminderBox')){
+    profilePanel.insertAdjacentHTML('beforeend', `
+      <div id="companyReminderBox" class="reminder-box">
+        <h4>🔔 تنبيه شخصي لهذه الشركة</h4>
+        <label class="permission"><input id="companyReminderEnabled" type="checkbox"> تفعيل التنبيه لي أنا فقط</label>
+        <div class="grid2">
+          <div class="field"><label>التاريخ والوقت</label><input id="companyReminderAt" type="datetime-local"></div>
+          <div class="field"><label>نص الإشعار</label><textarea id="companyReminderText" placeholder="يُستخدم نص ملاحظات الشركة تلقائيًا ويمكن تعديله"></textarea></div>
+        </div>
+        <button id="saveCompanyReminder" class="primary" type="button">حفظ التنبيه</button>
+        <div id="companyReminderStatus" class="reminder-status"></div>
+      </div>`);
+    el('saveCompanyReminder').onclick = saveReminder;
+  }
+
+  if(profilePanel && !el('companyTrackingBox')){
+    profilePanel.insertAdjacentHTML('beforeend', `
+      <div id="companyTrackingBox" class="tracking-box">
+        <h4>حالة متابعتي مع الشركة</h4>
+        <div class="grid2">
+          <div class="field"><label>الحالة الحالية</label><select id="companyFollowStatus">${statuses.map(s => `<option value="${safe(s)}">${safe(s)}</option>`).join('')}</select></div>
+          <div class="field"><label>ملاحظة المتابعة</label><textarea id="companyFollowNote" placeholder="مثال: تم التواصل وننتظر صورة البطاقة الضريبية"></textarea></div>
+        </div>
+        <button id="saveCompanyFollow" class="primary" type="button">حفظ حالة المتابعة</button>
+        <div id="companyFollowUpdated" class="small" style="margin-top:7px"></div>
+      </div>`);
+    el('saveCompanyFollow').onclick = saveTrackingItem;
+  }
+
+  return true;
+}
+
+function bindHooksOnce(){
+  if(wrappedOnce) return;
+  wrappedOnce = true;
+
+  if(typeof openCompanyProfile === 'function'){
+    const prevOpen = openCompanyProfile;
+    window.openCompanyProfile = openCompanyProfile = function(name){
+      mountAuditAndTaskCenterUI();
+      const res = prevOpen.apply(this, arguments);
+      renderReminderBox();
+      loadTrackingBox();
       return res;
     };
   }
 
-  const oldDeleteYear=window.deleteInsuranceYear;
-  if(typeof oldDeleteYear==='function'){
-    window.deleteInsuranceYear=async function(encodedId){
-      const id=decodeURIComponent(encodedId);
-      const rec=(state.records||[]).find(x=>String(x.id)===id)||(state.archivedRecords||[]).find(x=>String(x.id)===id);
-      const res=await oldDeleteYear(encodedId);
-      await addAudit('حذف سجل سنة','insurance_record',rec?.company||id,{expiry:rec?.expiry||''});
+  if(typeof applyPermissions === 'function'){
+    const prevPerms = applyPermissions;
+    window.applyPermissions = applyPermissions = function(){
+      mountAuditAndTaskCenterUI();
+      const res = prevPerms.apply(this, arguments);
+      const a = currentAccount();
+      document.querySelectorAll('.nav[data-view="audit"]').forEach(x => {
+        x.classList.toggle('hidden', !(a?.viewAudit || ['admin','super_admin'].includes(a?.role)));
+      });
       return res;
     };
   }
 
-  const oldMerge=window.mergeSelectedCompanies;
-  if(typeof oldMerge==='function'){
-    window.mergeSelectedCompanies=async function(){
-      const names=[...(selectedCompaniesForMerge||[])];
-      const res=await oldMerge.apply(this,arguments);
-      if(names.length>=2){
-        await addAudit('دمج شركات','company',names.join(' + '),{mergedCount:names.length});
+  const saveBtn = el('saveBtn');
+  if(saveBtn && typeof saveBtn.onclick === 'function'){
+    const prevSave = saveBtn.onclick;
+    saveBtn.onclick = async function(){
+      const company = el('company')?.value.trim() || '';
+      const insurer = el('insurer')?.value.trim() || '';
+      const provider = el('provider')?.value.trim() || '';
+      const expiry = el('expiry')?.value.trim() || '';
+      const res = await prevSave.apply(this, arguments);
+      if(company && expiry && !saveBtn.disabled){
+        await addAudit('إضافة أو تجديد سجل', 'company', company, {
+          insurer, provider, expiry, recordCount: (state?.records || []).length
+        });
       }
       return res;
     };
   }
+
+  const profileSave = el('saveCompanyProfile');
+  if(profileSave && typeof profileSave.onclick === 'function'){
+    const prevProfileSave = profileSave.onclick;
+    profileSave.onclick = async function(){
+      const oldName = currentCompanyName();
+      const newName = (el('profileEditName')?.value || '').trim();
+      const notes = (el('profileNotes')?.value || '').trim();
+      const res = await prevProfileSave.apply(this, arguments);
+      await addAudit('تعديل بيانات شركة', 'company', oldName, { newName: newName || currentCompanyName(), note: notes });
+      return res;
+    };
+  }
 }
-function init(){ensureData();installUI();wrap();processReminders();setInterval(processReminders,30000);window.addEventListener('focus',processReminders);const oldApply=applyPermissions;applyPermissions=function(){oldApply();const a=currentAccount();document.querySelectorAll('.nav[data-view="audit"]').forEach(x=>x.classList.toggle('hidden',!(a?.viewAudit||['admin','super_admin'].includes(a?.role))))};}
-window.addEventListener('load',()=>setTimeout(init,750));
+
+function bootImmediate(){
+  mountAuditAndTaskCenterUI();
+  bindHooksOnce();
+  ensureStateStores();
+  processReminders();
+  renderAudit();
+  renderTaskCenter();
+  if(!reminderTimer){
+    reminderTimer = setInterval(processReminders, 30000);
+    window.addEventListener('focus', processReminders);
+  }
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', bootImmediate, { once: true });
+}else{
+  bootImmediate();
+}
 })();
 </script>
-
-<!-- COPILOT_TASK_CENTER_V1 -->
-<style>
-.task-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.task-summary button{border:1px solid #dbe5ea;background:#fff;border-radius:14px;padding:13px;text-align:right;cursor:pointer}.task-summary button.active{border-color:#078b8e;background:#ecfeff}.task-summary b{display:block;font-size:24px;color:#078b8e}.task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.task-card{border:1px solid #dbe5ea;border-radius:14px;padding:14px;background:#fff}.task-card h4{margin:0 0 7px}.task-chip{display:inline-block;padding:4px 9px;border-radius:20px;background:#e6f7f7;color:#087f83;font-size:12px}.tracking-box{border:1px solid #d9e7ea;background:#fbfeff;border-radius:14px;padding:14px;margin-top:14px}
-</style>
-<script>
-(function(){
-'use strict';
-const q=id=>document.getElementById(id);
-const clean=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const statuses=['لم يبدأ','جاري التواصل','انتظار مستندات','انتظار موافقة','تم التجديد','متوقف'];
-let selectedStatus='الكل';
-function ensure(){state.companyTracking=Array.isArray(state.companyTracking)?state.companyTracking:[]}
-function me(){const a=accounts?.[session]||{};return {userId:String(session||''),username:a.username||'',displayName:a.name||a.username||'مستخدم'}}
-function companies(){return [...new Set((state.records||[]).map(r=>String(r.company||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'))}
-function myRows(){ensure();const uid=String(session||'');const map=new Map(state.companyTracking.filter(x=>x.userId===uid).map(x=>[String(x.company).trim().toLowerCase(),x]));return companies().map(company=>map.get(company.toLowerCase())||{company,status:'لم يبدأ',note:'',updatedAt:'',userId:uid})}
-function current(){ensure();return state.companyTracking.find(x=>x.userId===String(session)&&String(x.company).trim().toLowerCase()===String(activeCompany||'').trim().toLowerCase())}
-function loadBox(){if(!q('companyTrackingBox')||!activeCompany)return;const x=current();q('companyFollowStatus').value=x?.status||'لم يبدأ';q('companyFollowNote').value=x?.note||'';q('companyFollowUpdated').textContent=x?.updatedAt?`آخر تحديث: ${new Date(x.updatedAt).toLocaleString('ar-EG')}`:'لم يتم تحديد حالة متابعة لهذه الشركة.'}
-function save(){if(!activeCompany)return;ensure();const a=me(),status=q('companyFollowStatus').value,note=q('companyFollowNote').value.trim();let x=current();const old=x?.status||'لم يبدأ';if(!x){x={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),company:activeCompany,userId:a.userId,username:a.username,displayName:a.displayName,createdAt:new Date().toISOString()};state.companyTracking.push(x)}Object.assign(x,{status,note,updatedAt:new Date().toISOString(),username:a.username,displayName:a.displayName});persist();if(typeof addAudit==='function')addAudit('تغيير حالة متابعة شركة','company',activeCompany,{from:old,to:status,note});loadBox();renderTaskCenter();msg('تم حفظ حالة المتابعة الشخصية')}
-function renderTaskCenter(){const root=q('taskCenterResults');if(!root)return;const rows=myRows(),shown=selectedStatus==='الكل'?rows:rows.filter(x=>x.status===selectedStatus);const counts=Object.fromEntries(statuses.map(s=>[s,rows.filter(x=>x.status===s).length]));q('taskSummary').innerHTML=[['الكل',rows.length],...statuses.map(s=>[s,counts[s]])].map(([s,n])=>`<button data-task-filter="${clean(s)}" class="${selectedStatus===s?'active':''}"><span>${clean(s)}</span><b>${n}</b></button>`).join('');q('taskSummary').querySelectorAll('[data-task-filter]').forEach(b=>b.onclick=()=>{selectedStatus=b.dataset.taskFilter;renderTaskCenter()});root.innerHTML=shown.length?`<div class="task-grid">${shown.map(x=>`<div class="task-card"><span class="task-chip">${clean(x.status)}</span><h4>${clean(x.company)}</h4><div>${clean(x.note||'لا توجد ملاحظة متابعة')}</div><div class="small" style="margin:8px 0">${x.updatedAt?'آخر تحديث: '+new Date(x.updatedAt).toLocaleString('ar-EG'):'لم يتم تحديثها بعد'}</div><button class="secondary" data-task-company="${encodeURIComponent(x.company)}">فتح الشركة</button></div>`).join('')}</div>`:'<p>لا توجد شركات في هذه الحالة.</p>';root.querySelectorAll('[data-task-company]').forEach(b=>b.onclick=()=>openCompanyProfile(decodeURIComponent(b.dataset.taskCompany)))}
-window.tcRenderTaskCenter=renderTaskCenter;
-function install(){if(q('taskCenter'))return;ensure();const aside=document.querySelector('#app > aside'),logout=q('logoutBtn'),nav=document.createElement('button');nav.className='nav';nav.dataset.view='taskCenter';nav.textContent='مركز متابعة الشركات';aside.insertBefore(nav,logout);nav.onclick=()=>{openView('taskCenter');renderTaskCenter()};const main=document.querySelector('#app > main');main.insertAdjacentHTML('beforeend',`<section id="taskCenter" class="view"><div class="panel"><div class="panel-title-row"><div><h3>مركز متابعة الشركات</h3><div class="small">كل مستخدم يرى حالات المتابعة التي حددها بنفسه</div></div><button id="refreshTaskCenter" class="secondary">تحديث</button></div><div id="taskSummary" class="task-summary"></div><div id="taskCenterResults"></div></div></section>`);q('refreshTaskCenter').onclick=render;const profile=q('companyReminderBox')||q('profileNotes')?.closest('.panel');if(profile)profile.insertAdjacentHTML('beforeend',`<div id="companyTrackingBox" class="tracking-box"><h4>حالة متابعتي مع الشركة</h4><div class="grid2"><div class="field"><label>الحالة الحالية</label><select id="companyFollowStatus">${statuses.map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div><div class="field"><label>ملاحظة المتابعة</label><textarea id="companyFollowNote" placeholder="مثال: تم التواصل وننتظر صورة البطاقة الضريبية"></textarea></div></div><button id="saveCompanyFollow" class="primary" type="button">حفظ حالة المتابعة</button><div id="companyFollowUpdated" class="small" style="margin-top:7px"></div></div>`);q('saveCompanyFollow').onclick=save;const previous=openCompanyProfile;openCompanyProfile=function(name){const r=previous(name);setTimeout(loadBox,0);return r};document.querySelectorAll('.nav').forEach(b=>{if(!b.onclick&&b.dataset.view)b.onclick=()=>openView(b.dataset.view)})}
-window.addEventListener('load',()=>setTimeout(install,500));
-})();
-</script>
-
 
 <!-- TC_NORMALIZED_TABLES_FIX_V1 -->
 <script>
@@ -1865,11 +2357,9 @@ async function refreshNormalized(){
 }
 window.tcRefreshNormalized=refreshNormalized;
 async function recordDatabaseAudit(action,entityType,entityName,details={}){if(typeof addAudit==='function')await addAudit(action,entityType,entityName,details)}
-function removeCompanyFromLocal(companyId){state.records=(state.records||[]).filter(r=>r.companyId!==companyId);state.archivedRecords=(state.archivedRecords||[]).filter(r=>r.companyId!==companyId);state.companies=(state.companies||[]).filter(c=>c.id!==companyId)}
 
 async function refreshWith(message){await refreshNormalized();if(message)msg(message)}
 
-// Archive / restore always update tc_companies, then reload from Supabase.
 archiveCompany=async function(encoded){
  if(!accounts?.[session]?.archive){msg('ليس لديك صلاحية الأرشفة');return}
  const name=decodeURIComponent(encoded),c=await findCompany(name);if(!c){msg('الشركة غير موجودة في Supabase');return}
@@ -1901,7 +2391,6 @@ deleteInsuranceYear=async function(encodedId){
  const company=r.company;await refreshWith('تم حذف سجل السنة وتحديث أحدث سجل للشركة');if(companyRows(company).length)openCompanyProfile(company);else openView('records');
 };
 
-// Company profile update. normalized_name is generated by PostgreSQL and is never written by the browser.
 $id('saveCompanyProfile').onclick=async function(){
  if(!companyEditMode||!canEdit()){msg('ليس لديك صلاحية التعديل');return}
  const old=activeCompany,newName=String($id('profileEditName')?.value||'').trim(),notes=String($id('profileNotes')?.value||'').trim();if(!newName){msg('اكتب اسم الشركة');return}
@@ -1911,7 +2400,6 @@ $id('saveCompanyProfile').onclick=async function(){
  activeCompany=newName;companyEditMode=false;await refreshNormalized();openCompanyProfile(newName);setCompanyEditMode(false);msg('تم تحديث اسم وملاحظات الشركة');
 };
 
-// Merge is atomic in PostgreSQL.
 mergeSelectedCompanies=async function(){
  if(!canMergeCompanies()){msg('ليس لديك صلاحية دمج الشركات');return}
  const names=[...selectedCompaniesForMerge];if(names.length<2){msg('اختر شركتين على الأقل');return}
@@ -1935,7 +2423,6 @@ deleteSelectedCompanies=async function(){
  selectedCompaniesForMerge.clear();await refreshWith('تم الحذف النهائي للشركات المحددة');
 };
 
-// Master rename/delete now persist in normalized tables.
 renameMaster=async function(type,oldName){
  if(!accounts?.[session]?.manageMasters&&!isAdmin()){msg('ليس لديك صلاحية إدارة القوائم');return}
  const table=type==='insurer'?'tc_insurers':'tc_service_providers',entered=prompt('اكتب الاسم الجديد',oldName);if(entered===null)return;const newName=entered.trim();if(!newName||norm(newName)===norm(oldName))return;
@@ -1950,9 +2437,6 @@ deleteMaster=async function(type,name){
  const table=type==='insurer'?'tc_insurers':'tc_service_providers';if(!confirm(`حذف «${name}» من القائمة؟ ستظل السجلات القديمة محفوظة بدون ربط.`))return;
  const {error}=await db.from(table).delete().eq('normalized_name',norm(name));if(error){alert(error.message);return}await refreshWith('تم حذف الاسم من القائمة');
 };
-
-// Refresh after login/background loading has completed.
-// Initial load is handled cleanly by loadCloud() upon auth session initialization.
 })();
 </script>
 <style>.records-pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px;position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;z-index:5}.records-pager button:disabled{opacity:.45}</style><script>(function(){let t;const x=document.getElementById('search');if(x)x.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{recordsPage=1;renderRecordsPage()},250)};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(window.__lastVisibleSync||0)>60000){window.__lastVisibleSync=Date.now();loadCloud({silent:true}).catch(()=>{})}})})();</script></body></html>
