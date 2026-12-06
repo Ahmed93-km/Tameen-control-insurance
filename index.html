@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" href="data:,"><script>
+<!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;inset:0;z-index:30000;background:#f4f7faf2;display:none;place-items:center}.tc-loader-card{background:#fff;border:1px solid #dfe6ed;border-radius:18px;padding:22px 30px;box-shadow:0 12px 40px #0002;text-align:center}.tc-spinner{width:34px;height:34px;border:4px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;margin:0 auto 12px;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><b>جاري تحميل بيانات الشركات...</b><div class="small">يتم جلب البيانات المنظمة من Supabase</div></div></div><script>
 // كود تصحيح الذاكرة المحلية (Local Storage) قبل تحميل التطبيق
 (function() {
     const originalGetItem = localStorage.getItem;
@@ -1254,10 +1254,11 @@ function ensureData(){
   state.auditLog=Array.isArray(state.auditLog)?state.auditLog:[];
 }
 function actor(){const a=currentAccount();return {userId:String(session||''),username:a?.username||'',displayName:a?.name||a?.username||'مستخدم'};}
-function addAudit(action,entityType,entityName,details={}){
-  if(!session)return;ensureData();const a=actor();state.auditLog.unshift({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),at:nowIso(),created_at:nowIso(),...a,action,entityType,entityName:String(entityName||''),details:details||{}});
-  if(state.auditLog.length>3000)state.auditLog.length=3000;
-  if(typeof persist==='function')persist();
+async function addAudit(action,entityType,entityName,details={}){
+  if(!session)return;ensureData();const a=actor(),stamp=nowIso();
+  const localRow={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),at:stamp,created_at:stamp,...a,action,entityType,entityName:String(entityName||''),details:details||{}};
+  state.auditLog.unshift(localRow);if(state.auditLog.length>1000)state.auditLog.length=1000;if(typeof persist==='function')persist();
+  try{const client=window.authClient||window.sb;if(client){const {error}=await client.from('tc_audit_logs').insert({user_id:session,username_snapshot:a.username||'',action:String(action||'activity'),entity_type:String(entityType||'system'),entity_name:String(entityName||''),new_values:details||{},metadata:{display_name:a.displayName||'',source:'web'}});if(error)console.error('Audit insert failed',error)}}catch(error){console.error('Audit insert failed',error)}
 }
 function targetMatches(n){return n.userId===String(session)||n.username===currentAccount()?.username;}
 function dueNotifications(){ensureData();const now=Date.now();return state.notifications.filter(n=>targetMatches(n)&&n.enabled!==false&&new Date(n.dueAt).getTime()<=now);}
@@ -1290,7 +1291,7 @@ function renderAudit(){
 }
 function installUI(){if(el('notifications'))return;
   const aside=document.querySelector('#app > aside');const logout=el('logoutBtn');const bell=document.createElement('button');bell.id='notificationBell';bell.type='button';bell.className='secondary notification-bell';bell.innerHTML='🔔 <span class="bell-label">الإشعارات</span> <span id="notificationBadge" class="notification-badge hidden">0</span>';document.getElementById('app').appendChild(bell);bell.onclick=()=>{openView('notifications');renderNotifications()};
-  const auditBtn=document.createElement('button');auditBtn.className='nav admin-nav';auditBtn.dataset.view='audit';auditBtn.textContent='سجل النشاط';aside.insertBefore(auditBtn,logout);auditBtn.onclick=()=>{openView('audit');renderAudit()};
+  const auditBtn=document.createElement('button');auditBtn.className='nav admin-nav';auditBtn.dataset.view='audit';auditBtn.textContent='سجل النشاط';aside.insertBefore(auditBtn,logout);auditBtn.onclick=async()=>{openView('audit');const old=auditBtn.textContent;auditBtn.disabled=true;auditBtn.textContent='جاري التحميل...';try{const client=window.authClient||window.sb;const {data,error}=await client.from('tc_audit_logs').select('id,user_id,username_snapshot,action,entity_type,entity_name,new_values,metadata,created_at').order('created_at',{ascending:false}).limit(1000);if(error)throw error;state.auditLog=(data||[]).map(x=>({id:x.id,userId:x.user_id,username:x.username_snapshot,displayName:x.metadata?.display_name||x.username_snapshot||'النظام',action:x.action,entityType:x.entity_type,entityName:x.entity_name,details:x.new_values||x.metadata||{},at:x.created_at,created_at:x.created_at}));renderAudit()}catch(e){console.error(e);renderAudit();alert('تعذر تحديث سجل النشاط: '+e.message)}finally{auditBtn.disabled=false;auditBtn.textContent=old}};
   const main=document.querySelector('#app > main');main.insertAdjacentHTML('beforeend',`<section id="notifications" class="view"><div class="panel"><div class="panel-title-row"><h3>إشعاراتي</h3><button id="markAllNotifications" class="secondary">تعليم الكل كمقروء</button> <button id="deleteReadNotifications" class="secondary" style="color:#b91c1c;border-color:#fecaca">حذف المقروءة</button></div><div id="notificationResults"></div></div></section><section id="audit" class="view"><div class="panel"><div class="panel-title-row"><div><h3>سجل نشاط المستخدمين</h3><div class="small">يعرض آخر 1000 حركة مسجلة داخل البرنامج</div></div><input id="auditSearch" placeholder="بحث بالمستخدم أو الإجراء أو الشركة" style="max-width:340px"></div><div id="auditResults"></div></div></section>`);
   el('markAllNotifications').onclick=()=>{dueNotifications().forEach(n=>n.readAt=nowIso());persist();renderNotifications();updateBell()};el('deleteReadNotifications').onclick=()=>{const ids=new Set(dueNotifications().filter(n=>n.readAt).map(n=>n.id));if(!ids.size){alert('لا توجد إشعارات مقروءة للحذف');return}if(!confirm('حذف كل الإشعارات المقروءة؟'))return;state.notifications=state.notifications.filter(n=>!ids.has(n.id));persist();renderNotifications();updateBell()};el('auditSearch').oninput=renderAudit;
   const profilePanel=el('profileNotes')?.closest('.panel');if(profilePanel)profilePanel.insertAdjacentHTML('beforeend',`<div id="companyReminderBox" class="reminder-box"><h4>🔔 تنبيه شخصي لهذه الشركة</h4><label class="permission"><input id="companyReminderEnabled" type="checkbox"> تفعيل التنبيه لي أنا فقط</label><div class="grid2"><div class="field"><label>التاريخ والوقت</label><input id="companyReminderAt" type="datetime-local"></div><div class="field"><label>نص الإشعار</label><textarea id="companyReminderText" placeholder="يُستخدم نص ملاحظات الشركة تلقائيًا ويمكن تعديله"></textarea></div></div><button id="saveCompanyReminder" class="primary" type="button">حفظ التنبيه</button><div id="companyReminderStatus" class="reminder-status"></div></div>`);el('saveCompanyReminder').onclick=saveReminder;
@@ -1352,7 +1353,8 @@ async function findCompany(name){
  if(error)throw error;return data;
 }
 async function refreshNormalized(){
- const [companies,records,insurers,providers]=await Promise.all([
+ const loading=document.getElementById('tcDataLoading');if(loading)loading.style.display='grid';
+ try{const [companies,records,insurers,providers]=await Promise.all([
   pages('tc_companies','id,company_name,normalized_name,general_notes,is_archived,archived_at,archived_by,created_at,updated_at','company_name'),
   pages('tc_insurance_records','id,company_id,insurer_id,service_provider_id,policy_number,start_date,expiry_date,insurance_value,premium_value,notes,is_current,previous_record_id,registration_type,created_at,updated_at','created_at'),
   pages('tc_insurers','id,name','name'),pages('tc_service_providers','id,name','name')
@@ -1363,9 +1365,12 @@ async function refreshNormalized(){
  records.forEach(r=>{const c=cm.get(r.company_id);if(!c)return;const x={id:r.id,companyId:c.id,company:c.company_name,insurerId:r.insurer_id,insurer:im.get(r.insurer_id)||'',providerId:r.service_provider_id,provider:pm.get(r.service_provider_id)||'',expiry:r.expiry_date||'',startDate:r.start_date||'',policyNumber:r.policy_number||'',notes:r.notes||'',isCurrent:!!r.is_current,previousRecordId:r.previous_record_id||null,registrationType:r.registration_type||(r.is_current?'new':'history'),createdAt:r.created_at?String(r.created_at).slice(0,10):'',updatedAt:r.updated_at||'',archivedAt:c.archived_at||''};(c.is_archived?archived:active).push(x)});
  state={...state,insurers:insurers.map(x=>x.name).filter(Boolean),providers:providers.map(x=>x.name).filter(Boolean),companies:companies.filter(c=>!c.is_archived).map(c=>({id:c.id,company:c.company_name,notes:c.general_notes||'',createdAt:c.created_at||'',updatedAt:c.updated_at||''})),records:active,archivedRecords:archived,companyProfiles:profiles};
  try{localStorage.setItem('insuranceTrial',JSON.stringify({...state,records:active.slice(0,300),archivedRecords:archived.slice(0,100)}))}catch(e){}
- fillSelects();render();if(typeof renderArchivedCompanies==='function')renderArchivedCompanies();return state;
+ fillSelects();render();if(typeof renderArchivedCompanies==='function')renderArchivedCompanies();return state;}finally{if(loading)loading.style.display='none'}
 }
 window.tcRefreshNormalized=refreshNormalized;
+async function recordDatabaseAudit(action,entityType,entityName,details={}){if(typeof addAudit==='function')await addAudit(action,entityType,entityName,details)}
+function removeCompanyFromLocal(companyId){state.records=(state.records||[]).filter(r=>r.companyId!==companyId);state.archivedRecords=(state.archivedRecords||[]).filter(r=>r.companyId!==companyId);state.companies=(state.companies||[]).filter(c=>c.id!==companyId)}
+
 async function refreshWith(message){await refreshNormalized();if(message)msg(message)}
 
 // Archive / restore always update tc_companies, then reload from Supabase.
@@ -1374,14 +1379,16 @@ archiveCompany=async function(encoded){
  const name=decodeURIComponent(encoded),c=await findCompany(name);if(!c){msg('الشركة غير موجودة في Supabase');return}
  if(!confirm(`سيتم أرشفة شركة «${name}» وكل سجلاتها. هل تريد المتابعة؟`))return;
  const {error}=await db.from('tc_companies').update({is_archived:true,archived_at:new Date().toISOString(),archived_by:session,updated_by:session}).eq('id',c.id);if(error){alert(error.message);return}
- await refreshWith(`تمت أرشفة شركة ${name}`);
+ const moved=(state.records||[]).filter(r=>r.companyId===c.id).map(r=>({...r,archivedAt:new Date().toISOString()}));state.records=(state.records||[]).filter(r=>r.companyId!==c.id);state.archivedRecords=[...(state.archivedRecords||[]),...moved];state.companies=(state.companies||[]).filter(x=>x.id!==c.id);render();if(typeof renderArchivedCompanies==='function')renderArchivedCompanies();
+ await recordDatabaseAudit('archive','company',name,{company_id:c.id,records_count:moved.length});msg(`تمت أرشفة شركة ${name}`);
 };
 restoreCompany=async function(encoded){
  if(!accounts?.[session]?.archive){msg('ليس لديك صلاحية الاستعادة');return}
  const name=decodeURIComponent(encoded),c=await findCompany(name);if(!c){msg('الشركة غير موجودة في Supabase');return}
  if(!confirm(`استعادة شركة «${name}» وكل سجلاتها؟`))return;
  const {error}=await db.from('tc_companies').update({is_archived:false,archived_at:null,archived_by:null,updated_by:session}).eq('id',c.id);if(error){alert(error.message);return}
- await refreshWith(`تمت استعادة شركة ${name}`);
+ const moved=(state.archivedRecords||[]).filter(r=>r.companyId===c.id).map(r=>({...r,archivedAt:''}));state.archivedRecords=(state.archivedRecords||[]).filter(r=>r.companyId!==c.id);state.records=[...(state.records||[]),...moved];state.companies=[...(state.companies||[]),{id:c.id,company:c.company_name,notes:c.general_notes||'',createdAt:c.created_at||'',updatedAt:new Date().toISOString()}];render();if(typeof renderArchivedCompanies==='function')renderArchivedCompanies();
+ await recordDatabaseAudit('restore','company',name,{company_id:c.id,records_count:moved.length});msg(`تمت استعادة شركة ${name}`);
 };
 deleteCompanyPermanently=async function(encoded){
  if(!isAdmin()){msg('الحذف النهائي متاح لمدير النظام فقط');return}
