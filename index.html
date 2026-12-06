@@ -753,18 +753,39 @@ function canMergeCompanies(){let a=session&&accounts[session];return !!(a&&(a.ro
 function ensureMergeToolbar(){
  let view=$('records'),results=$('recordsResults');if(!view||!results||$('companyMergeToolbar'))return;
  let bar=document.createElement('div');bar.id='companyMergeToolbar';bar.className='panel';bar.style.cssText='margin:0 0 14px;padding:12px;border:1px solid #99d5cf;background:#f0fdfa;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
- bar.innerHTML='<b>إجراءات الشركات المحددة:</b><span id="mergeSelectedCount" class="pill">0 شركة محددة</span><button type="button" id="mergeSelectedCompaniesBtn" disabled style="background:#0f918c;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">دمج</button><button type="button" id="archiveSelectedCompaniesBtn" disabled style="background:#f59e0b;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">أرشفة</button><button type="button" id="deleteSelectedCompaniesBtn" disabled style="background:#dc2626;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">حذف نهائي</button><button type="button" id="clearMergeSelectionBtn" class="secondary">إلغاء التحديد</button><span class="small">حدد شركة أو أكثر. الدمج يحتاج شركتين على الأقل.</span>';
+ bar.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%"><b>إجراءات الشركات المحددة:</b><span id="mergeSelectedCount" class="pill">0 شركة محددة</span><button type="button" id="mergeSelectedCompaniesBtn" disabled style="background:#0f918c;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">دمج</button><button type="button" id="archiveSelectedCompaniesBtn" disabled style="background:#f59e0b;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">أرشفة</button><button type="button" id="deleteSelectedCompaniesBtn" disabled style="background:#dc2626;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">حذف نهائي</button><button type="button" id="clearMergeSelectionBtn" class="secondary">إلغاء الكل</button><span class="small">حدد شركة أو أكثر (يبقى التحديد محفوظًا حتى لو بحثت عن اسم آخر).</span></div><div id="selectedCompaniesChips" style="display:none;width:100%;margin-top:8px;padding-top:8px;border-top:1px dashed #99d5cf;display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>';
  results.parentNode.insertBefore(bar,results);
  $('mergeSelectedCompaniesBtn').onclick=mergeSelectedCompanies;
  $('archiveSelectedCompaniesBtn').onclick=archiveSelectedCompanies;
  $('deleteSelectedCompaniesBtn').onclick=deleteSelectedCompanies;
- $('clearMergeSelectionBtn').onclick=()=>{selectedCompaniesForMerge.clear();enhanceCompanyMergeTable()};
+ $('clearMergeSelectionBtn').onclick=()=>{selectedCompaniesForMerge.clear();renderRecordsPage()};
 }
-function updateMergeSelectedCount(){let n=selectedCompaniesForMerge.size,el=$('mergeSelectedCount');if(el)el.textContent=n+' شركة محددة';let merge=$('mergeSelectedCompaniesBtn'),archive=$('archiveSelectedCompaniesBtn'),del=$('deleteSelectedCompaniesBtn');if(merge)merge.disabled=n<2;if(archive)archive.disabled=n<1;if(del)del.disabled=n<1;[merge,archive,del].filter(Boolean).forEach(b=>{b.style.opacity=b.disabled?'.45':'1';b.style.cursor=b.disabled?'not-allowed':'pointer'})}
+function renderSelectedCompaniesChips(){
+ let box=$('selectedCompaniesChips');if(!box)return;
+ let items=[...selectedCompaniesForMerge];
+ if(!items.length){box.style.display='none';box.innerHTML='';return}
+ box.style.display='flex';
+ box.innerHTML='<span class="small" style="font-weight:700;color:#0f5b5b">الشركات المحددة حاليًا:</span>'+items.map(name=>{
+  let enc=encodeURIComponent(name);
+  return `<span style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #0f918c;color:#0f5b5b;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700"><span>${esc(name)}</span><button type="button" class="remove-selected-chip" data-company="${enc}" title="إزالة من التحديد" style="border:0;background:#fee2e2;color:#b91c1c;border-radius:50%;width:18px;height:18px;line-height:16px;padding:0;cursor:pointer;font-weight:700">×</button></span>`;
+ }).join('');
+ box.querySelectorAll('.remove-selected-chip').forEach(btn=>{
+  btn.onclick=()=>{
+   let name=decodeURIComponent(btn.dataset.company);
+   selectedCompaniesForMerge.delete(name);
+   document.querySelectorAll('.merge-company-check').forEach(c=>{if(decodeURIComponent(c.dataset.company)===name)c.checked=false});
+   let allBox=document.querySelector('.merge-select-all');if(allBox)allBox.checked=false;
+   updateMergeSelectedCount();
+  };
+ });
+}
+function updateMergeSelectedCount(){let n=selectedCompaniesForMerge.size,el=$('mergeSelectedCount');if(el)el.textContent=n+' شركة محددة';let merge=$('mergeSelectedCompaniesBtn'),archive=$('archiveSelectedCompaniesBtn'),del=$('deleteSelectedCompaniesBtn');if(merge)merge.disabled=n<2;if(archive)archive.disabled=n<1;if(del)del.disabled=n<1;[merge,archive,del].filter(Boolean).forEach(b=>{b.style.opacity=b.disabled?'.45':'1';b.style.cursor=b.disabled?'not-allowed':'pointer'});renderSelectedCompaniesChips()}
 function enhanceCompanyMergeTable(){
  if(!canMergeCompanies())return;ensureMergeToolbar();let box=$('recordsResults'),tableEl=box&&box.querySelector('table');if(!tableEl){updateMergeSelectedCount();return}
  let head=tableEl.querySelector('thead tr');if(head&&!head.querySelector('.merge-select-all')){let th=document.createElement('th');th.innerHTML='<input type="checkbox" class="merge-select-all" title="تحديد الشركات الظاهرة">';head.insertBefore(th,head.firstChild);th.querySelector('input').onchange=e=>{tableEl.querySelectorAll('.merge-company-check').forEach(c=>{c.checked=e.target.checked;let name=decodeURIComponent(c.dataset.company);e.target.checked?selectedCompaniesForMerge.add(name):selectedCompaniesForMerge.delete(name)});updateMergeSelectedCount()}}
  tableEl.querySelectorAll('tbody tr').forEach(row=>{if(row.querySelector('.merge-company-check'))return;let link=row.querySelector('.company-link');if(!link)return;let name=link.dataset.company||link.textContent.trim(),td=document.createElement('td'),encoded=encodeURIComponent(name);td.innerHTML='<input type="checkbox" class="merge-company-check" data-company="'+encoded+'" '+(selectedCompaniesForMerge.has(name)?'checked':'')+' title="تحديد '+esc(name)+'">';row.insertBefore(td,row.firstChild);td.querySelector('input').onchange=e=>{e.target.checked?selectedCompaniesForMerge.add(name):selectedCompaniesForMerge.delete(name);updateMergeSelectedCount()}});
+ let checks=[...tableEl.querySelectorAll('.merge-company-check')],allBox=tableEl.querySelector('.merge-select-all');
+ if(allBox&&checks.length)allBox.checked=checks.every(c=>c.checked);
  updateMergeSelectedCount();
 }
 
