@@ -469,40 +469,81 @@ function allPreviousInsurance(company,currentRecord){let items=[],seen=new Set()
 function uniqueUpdatedCompanies(rows){let map=new Map();rows.forEach(r=>{let key=companyKey(r.company),stamp=String(r.updatedAt||r.createdAt||'');if(!map.has(key)||stamp>String(map.get(key).updatedAt||map.get(key).createdAt||''))map.set(key,r)});return [...map.values()].map(r=>({...r,allPreviousInsurance:allPreviousInsurance(r.company,r)}))}
 function updatedPeriodTable(rows){if(!rows.length)return '<p>لا توجد نتائج.</p>';return `<table><thead><tr><th>الشركة</th><th>شركة التأمين ومقدم الخدمة</th><th>تاريخ الانتهاء</th><th>كل التأمينات السابقة</th><th>ملاحظات</th></tr></thead><tbody>${rows.map(r=>`<tr><td><button type="button" class="company-link" data-company="${esc(r.company)}">${esc(r.company)}</button></td><td>${esc(insuranceDisplay(r))}</td><td>${esc(r.expiry||'—')}</td><td>${esc(r.allPreviousInsurance||'—')}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}</tbody></table>`}
 $('periodBtn').onclick=()=>{
-  const f=$('from').value,t=$('to').value,dateType=$('periodDateType').value||'expiry';
+  let f=$('from').value, t=$('to').value;
+  if(f && t && f > t){ const tmp=f; f=t; t=tmp; $('from').value=f; $('to').value=t; }
+  const dateType=$('periodDateType').value||'expiry';
   const source=visibleRecords();
-  // Build once, not once for every record. This keeps search fast with thousands of rows.
-  const firstByCompany=new Map();
+
+  // 1. البحث بتاريخ انتهاء التأمين: يعتمد على السجل الحالي فقط لكل شركة (وليس السجلات التاريخية القديمة)
+  if(dateType==='expiry'){
+    const latest=latestRecordPerCompany(source);
+    const rows=latest.filter(r=>{
+      const d=String(r.expiry||'').trim().slice(0,10);
+      return /^\d{4}-\d{2}-\d{2}$/.test(d) && (!f || d>=f) && (!t || d<=t);
+    }).sort((a,b)=>String(a.expiry||'').localeCompare(String(b.expiry||'')));
+    $('periodCompanyCount').textContent=rows.length;
+    $('periodRecordCount').textContent=rows.length;
+    $('periodResults').innerHTML=rows.length?table(rows):'<p>لا توجد شركات ينتهي تأمينها في هذه الفترة.</p>';
+    return;
+  }
+
+  // 2. البحث بتاريخ التسجيل (كل الإضافات والتجديدات الفعلية المسجلة في الفترة)
+  if(dateType==='createdAt'){
+    const rows=source.filter(r=>{
+      if(r.registrationType==='history')return false;
+      const d=String(r.createdAt||'').trim().slice(0,10);
+      return /^\d{4}-\d{2}-\d{2}$/.test(d) && (!f || d>=f) && (!t || d<=t);
+    }).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+    const companyKeys=new Set(rows.map(r=>companyKey(r.company)));
+    $('periodCompanyCount').textContent=companyKeys.size;
+    $('periodRecordCount').textContent=rows.length;
+    $('periodResults').innerHTML=rows.length?table(rows):'<p>لا توجد تسجيلات في هذه الفترة.</p>';
+    return;
+  }
+
+  // 3. الإضافات الجديدة فقط: أول تسجيل فعلي لكل شركة (registrationType === 'new' أو أقدم سجل غير تاريخي)
   if(dateType==='newAdditions'){
+    const groups=new Map();
     for(const r of source){
       if(r.registrationType==='history')continue;
       const k=normCompany(r.company);if(!k)continue;
-      const stamp=String(r.createdAt||r.updatedAt||'').slice(0,10);
-      const prev=firstByCompany.get(k);
-      if(!prev||stamp&&(!prev.stamp||stamp<prev.stamp)||(stamp===prev.stamp&&Number(r.id||0)<Number(prev.row.id||0)))firstByCompany.set(k,{row:r,stamp});
+      if(!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
     }
+    const firstRows=[];
+    groups.forEach(list=>{
+      const explicitNew=list.filter(x=>x.registrationType==='new')
+        .sort((a,b)=>String(a.createdAt||'9999-12-31').localeCompare(String(b.createdAt||'9999-12-31')));
+      if(explicitNew.length){ firstRows.push(explicitNew[0]); return; }
+      const earliest=[...list].sort((a,b)=>String(a.createdAt||'9999-12-31').localeCompare(String(b.createdAt||'9999-12-31')));
+      if(earliest.length) firstRows.push(earliest[0]);
+    });
+    const rows=firstRows.filter(r=>{
+      const d=String(r.createdAt||'').trim().slice(0,10);
+      return /^\d{4}-\d{2}-\d{2}$/.test(d) && (!f || d>=f) && (!t || d<=t);
+    }).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+    $('periodCompanyCount').textContent=rows.length;
+    $('periodRecordCount').textContent=rows.length;
+    $('periodResults').innerHTML=rows.length?table(rows):'<p class="warn">لا توجد إضافات جديدة في الفترة المحددة.</p>';
+    return;
   }
-  let rows=source.filter(r=>{
-    if(dateType==='createdAt'&&r.registrationType==='history')return false;
-    if(dateType==='newAdditions'){
+
+  // 4. السجلات المحدثة فقط: يعتمد على updatedAt الفعلي فقط (عندما يختلف عن createdAt أو يكون تجديداً)، ولا يخلطه مع الإضافة الأولى
+  if(dateType==='updatedAt'){
+    const updatedOnly=source.filter(r=>{
       if(r.registrationType==='history')return false;
-      const first=firstByCompany.get(normCompany(r.company));
-      if(!first||String(first.row.id)!==String(r.id))return false;
-    }
-    // Older imported rows may not have updatedAt; createdAt is the best available audit date.
-    let raw=dateType==='newAdditions'?(r.createdAt||r.updatedAt):dateType==='updatedAt'?(r.updatedAt||r.createdAt):r[dateType];
-    const d=String(raw||'').slice(0,10);
-    return d&&(!f||d>=f)&&(!t||d<=t);
-  }).sort((a,b)=>{
-    const av=String(dateType==='newAdditions'?(a.createdAt||a.updatedAt):dateType==='updatedAt'?(a.updatedAt||a.createdAt):a[dateType]||'');
-    const bv=String(dateType==='newAdditions'?(b.createdAt||b.updatedAt):dateType==='updatedAt'?(b.updatedAt||b.createdAt):b[dateType]||'');
-    return bv.localeCompare(av);
-  });
-  if(dateType==='updatedAt')rows=uniqueUpdatedCompanies(rows);
-  const companyKeys=new Set(rows.map(r=>companyKey(r.company)));
-  $('periodCompanyCount').textContent=companyKeys.size;
-  $('periodRecordCount').textContent=rows.length;
-  $('periodResults').innerHTML=rows.length?(dateType==='updatedAt'?updatedPeriodTable(rows):table(rows)):(dateType==='newAdditions'?'<p class="warn">لا توجد إضافات جديدة في الفترة المحددة. وسّع تاريخ «من» أو اتركه فارغًا لرؤية أول إضافة لكل شركة.</p>':dateType==='updatedAt'?'<p class="warn">لا توجد تحديثات في الفترة المحددة. السجلات القديمة التي لا تحتوي تاريخ تحديث تستخدم تاريخ الإضافة تلقائيًا.</p>':'<p>لا توجد نتائج.</p>');
+      const u=String(r.updatedAt||'').trim().slice(0,10);
+      const c=String(r.createdAt||'').trim().slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(u))return false;
+      const isActualUpdate=(r.registrationType==='renewal') || (c && u!==c);
+      if(!isActualUpdate)return false;
+      return (!f || u>=f) && (!t || u<=t);
+    }).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+    const rows=uniqueUpdatedCompanies(updatedOnly);
+    $('periodCompanyCount').textContent=rows.length;
+    $('periodRecordCount').textContent=rows.length;
+    $('periodResults').innerHTML=rows.length?updatedPeriodTable(rows):'<p class="warn">لا توجد سجلات محدثة أو مجددة في الفترة المحددة.</p>';
+  }
 };
 $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};function exportTable(id, name) {
     let area = document.getElementById(id);
