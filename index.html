@@ -563,7 +563,7 @@ function canMergeCompanies(){let a=session&&accounts[session];return !!(a&&(a.ro
 function ensureMergeToolbar(){
  let view=$('records'),results=$('recordsResults');if(!view||!results||$('companyMergeToolbar'))return;
  let bar=document.createElement('div');bar.id='companyMergeToolbar';bar.className='panel';bar.style.cssText='margin:0 0 14px;padding:12px;border:1px solid #99d5cf;background:#f0fdfa;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
- bar.innerHTML='<b>إجراءات الشركات المحددة:</b><span id="mergeSelectedCount" class="pill">0 شركة محددة</span><button type="button" id="mergeSelectedCompaniesBtn" disabled style="background:#0f918c;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">دمج</button><button type="button" id="archiveSelectedCompaniesBtn" disabled style="background:#f59e0b;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">أرشفة</button><button type="button" id="deleteSelectedCompaniesBtn" disabled style="background:#dc2626;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">حذف نهائي</button><button type="button" id="clearMergeSelectionBtn" class="secondary">إلغاء التحديد</button><span class="small">حدد شركة أو أكثر. الدمج يحتاج شركتين على الأقل. يتم إنشاء نسخة احتياطية قبل أي إجراء.</span>';
+ bar.innerHTML='<b>إجراءات الشركات المحددة:</b><span id="mergeSelectedCount" class="pill">0 شركة محددة</span><button type="button" id="mergeSelectedCompaniesBtn" disabled style="background:#0f918c;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">دمج</button><button type="button" id="archiveSelectedCompaniesBtn" disabled style="background:#f59e0b;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">أرشفة</button><button type="button" id="deleteSelectedCompaniesBtn" disabled style="background:#dc2626;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer">حذف نهائي</button><button type="button" id="clearMergeSelectionBtn" class="secondary">إلغاء التحديد</button><span class="small">حدد شركة أو أكثر. الدمج يحتاج شركتين على الأقل.</span>';
  results.parentNode.insertBefore(bar,results);
  $('mergeSelectedCompaniesBtn').onclick=mergeSelectedCompanies;
  $('archiveSelectedCompaniesBtn').onclick=archiveSelectedCompanies;
@@ -577,37 +577,94 @@ function enhanceCompanyMergeTable(){
  tableEl.querySelectorAll('tbody tr').forEach(row=>{if(row.querySelector('.merge-company-check'))return;let link=row.querySelector('.company-link');if(!link)return;let name=link.dataset.company||link.textContent.trim(),td=document.createElement('td'),encoded=encodeURIComponent(name);td.innerHTML='<input type="checkbox" class="merge-company-check" data-company="'+encoded+'" '+(selectedCompaniesForMerge.has(name)?'checked':'')+' title="تحديد '+esc(name)+'">';row.insertBefore(td,row.firstChild);td.querySelector('input').onchange=e=>{e.target.checked?selectedCompaniesForMerge.add(name):selectedCompaniesForMerge.delete(name);updateMergeSelectedCount()}});
  updateMergeSelectedCount();
 }
-function archiveSelectedCompanies(){
- if(!canMergeCompanies()||!accounts[session].archive){msg('ليس لديك صلاحية أرشفة الشركات');return}
- let names=[...selectedCompaniesForMerge];if(!names.length){msg('حدد شركة واحدة على الأقل');return}
- let count=(state.records||[]).filter(r=>names.some(n=>companyMatch(r.company,n))).length;if(!count){msg('لا توجد سجلات نشطة للشركات المحددة');return}
- if(!confirm('سيتم أرشفة '+names.length+' شركة وكل سجلاتها وعددها '+count+'.\n\nيمكن استعادتها لاحقًا. هل تريد المتابعة؟'))return;
- createAutoBackup();state.archivedRecords=state.archivedRecords||[];let now=new Date().toISOString();
- let moving=state.records.filter(r=>names.some(n=>companyMatch(r.company,n))).map(r=>({...r,archivedAt:now,archivedBy:session}));state.archivedRecords.push(...moving);state.records=state.records.filter(r=>!names.some(n=>companyMatch(r.company,n)));
- selectedCompaniesForMerge.clear();persist();fillSelects();render();renderArchivedCompanies();msg('تمت أرشفة '+names.length+' شركة مع الاحتفاظ بكل السجلات');
-}
-function deleteSelectedCompanies(){
- let a=session&&accounts[session];if(!(session==='admin'||(a&&a.role==='admin'))){msg('الحذف النهائي متاح لمدير النظام فقط');return}
- let names=[...selectedCompaniesForMerge];if(!names.length){msg('حدد شركة واحدة على الأقل');return}
- let active=(state.records||[]).filter(r=>names.some(n=>companyMatch(r.company,n))).length,archived=(state.archivedRecords||[]).filter(r=>names.some(n=>companyMatch(r.company,n))).length,total=active+archived;
- if(!total){msg('لا توجد سجلات للشركات المحددة');return}
- let check=prompt('تحذير: سيتم حذف '+names.length+' شركة و'+total+' سجل نهائيًا من السجلات الحالية والمؤرشفة.\n\nاكتب كلمة حذف للتأكيد:','');if(check!=='حذف'){msg('تم إلغاء الحذف النهائي');return}
- createAutoBackup();state.records=(state.records||[]).filter(r=>!names.some(n=>companyMatch(r.company,n)));state.archivedRecords=(state.archivedRecords||[]).filter(r=>!names.some(n=>companyMatch(r.company,n)));
- selectedCompaniesForMerge.clear();persist();fillSelects();render();renderArchivedCompanies();msg('تم الحذف النهائي بعد إنشاء نسخة احتياطية');
-}
-function mergeSelectedCompanies(){
- if(!canMergeCompanies()){msg('ليس لديك صلاحية دمج الشركات');return}
- let names=[...selectedCompaniesForMerge];if(names.length<2){msg('اختر شركتين على الأقل للدمج');return}
- let suggested=names[0],target=prompt('اكتب الاسم الموحد الذي ستظهر تحته كل الشركات المحددة:\n\n'+names.join('\n'),suggested);if(target===null)return;target=String(target).trim().replace(/\s+/g,' ');if(!target){msg('يجب كتابة اسم الشركة الموحد');return}
- let affected=(state.records||[]).filter(r=>names.some(n=>companyMatch(r.company,n))).length+(state.archivedRecords||[]).filter(r=>names.some(n=>companyMatch(r.company,n))).length;
- if(!confirm('سيتم دمج '+names.length+' شركات تحت اسم «'+target+'» مع نقل '+affected+' سجل حالي وتاريخي.\n\nلن يتم حذف أي سجل. هل تريد المتابعة؟'))return;
- createAutoBackup();
- (state.records||[]).forEach(r=>{if(names.some(n=>companyMatch(r.company,n)))r.company=target});
- (state.archivedRecords||[]).forEach(r=>{if(names.some(n=>companyMatch(r.company,n)))r.company=target});
- if(state.auditLog)state.auditLog.unshift({date:new Date().toISOString(),user:session,action:'دمج شركات',details:names.join(' + ')+' => '+target});
- selectedCompaniesForMerge.clear();persist();fillSelects();render();msg('تم دمج '+names.length+' شركات تحت اسم '+target+' مع الاحتفاظ بكل السجلات');
+
+// دالة الدمج الاحترافية (تشتغل على الجداول الجديدة)
+async function mergeSelectedCompanies() {
+    if (!canMergeCompanies()) { msg('ليس لديك صلاحية دمج الشركات'); return }
+    let names = [...selectedCompaniesForMerge];
+    if (names.length < 2) { msg('اختر شركتين على الأقل للدمج'); return }
+    let suggested = names[0], target = prompt('اكتب الاسم الموحد الذي ستظهر تحته كل الشركات المحددة:\n\n' + names.join('\n'), suggested);
+    if (target === null) return;
+    target = String(target).trim().replace(/\s+/g, ' ');
+    if (!target) { msg('يجب كتابة اسم الشركة الموحد'); return }
+
+    if (!confirm('سيتم دمج ' + names.length + ' شركات تحت اسم «' + target + '».\n\nهل تريد المتابعة؟')) return;
+
+    const btn = $('mergeSelectedCompaniesBtn');
+    if(btn) { btn.innerText = 'جاري الدمج...'; btn.disabled = true; }
+
+    try {
+        // جلب الـ IDs للشركات المحددة
+        const { data: comps, error: findErr } = await sb.from('tc_companies').select('id').in('company_name', names);
+        if (findErr || !comps || comps.length === 0) throw new Error('لم يتم العثور على الشركات');
+
+        const idsToMerge = comps.map(c => c.id);
+
+        // نداء دالة الدمج في سوبابيز
+        const { error } = await sb.rpc('merge_companies_secure', {
+            company_ids: idsToMerge,
+            target_name: target
+        });
+        if (error) throw error;
+
+        msg('تم دمج الشركات بنجاح في قاعدة البيانات');
+        selectedCompaniesForMerge.clear();
+        
+        // تحديث الشاشة
+        await loadCloud();
+        render();
+
+    } catch (err) {
+        alert('حدث خطأ أثناء الدمج: ' + err.message);
+    } finally {
+        if(btn) { btn.innerText = 'دمج'; btn.disabled = false; }
+    }
 }
 
+// دالة الأرشفة الاحترافية
+async function archiveSelectedCompanies() {
+    if (!canMergeCompanies() || !accounts[session].archive) { msg('ليس لديك صلاحية أرشفة الشركات'); return }
+    let names = [...selectedCompaniesForMerge];
+    if (!names.length) { msg('حدد شركة واحدة على الأقل'); return }
+    
+    if (!confirm('سيتم أرشفة ' + names.length + ' شركة. هل تريد المتابعة؟')) return;
+
+    try {
+        const { error } = await sb.from('tc_companies').update({ is_archived: true }).in('company_name', names);
+        if (error) throw error;
+        
+        msg('تمت أرشفة الشركات بنجاح');
+        selectedCompaniesForMerge.clear();
+        await loadCloud();
+        render();
+    } catch (err) {
+        alert('حدث خطأ أثناء الأرشفة: ' + err.message);
+    }
+}
+
+// دالة الحذف النهائي الاحترافية
+async function deleteSelectedCompanies() {
+    let a = session && accounts[session];
+    if (!(session === 'admin' || (a && a.role === 'admin'))) { msg('الحذف النهائي متاح لمدير النظام فقط'); return }
+    let names = [...selectedCompaniesForMerge];
+    if (!names.length) { msg('حدد شركة واحدة على الأقل'); return }
+    
+    let check = prompt('تحذير: سيتم حذف ' + names.length + ' شركة وكل سجلاتها نهائيًا.\n\nاكتب كلمة حذف للتأكيد:', '');
+    if (check !== 'حذف') { msg('تم إلغاء الحذف النهائي'); return }
+
+    try {
+        // الحذف من جدول الشركات (بسبب ON DELETE CASCADE هيحذف السجلات المرتبطة)
+        const { error } = await sb.from('tc_companies').delete().in('company_name', names);
+        if (error) throw error;
+        
+        msg('تم الحذف النهائي للشركات بنجاح');
+        selectedCompaniesForMerge.clear();
+        await loadCloud();
+        render();
+    } catch (err) {
+        alert('حدث خطأ أثناء الحذف: ' + err.message);
+    }
+}
 // زر رجوع عام يحفظ ترتيب الصفحات المفتوحة داخل البرنامج
 (function(){
  let pageHistory=[],navigatingBack=false;
