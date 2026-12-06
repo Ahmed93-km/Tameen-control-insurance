@@ -24,71 +24,29 @@
     };
 })();
 </script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سجل تأمين الشركات</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial;background:#f4f7fa;color:#14233c}button,input,select,textarea{font:inherit}.hidden{display:none!important}.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0c7f83,#143153)}.login-card{width:min(430px,92vw);background:#fff;padding:30px;border-radius:24px;box-shadow:0 20px 60px #0018}.login-card h1{margin:0 0 8px}.field{margin:15px 0}label{display:block;font-weight:bold;font-size:14px;margin-bottom:7px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6e2;border-radius:12px;background:#fff}textarea{min-height:80px}.primary{border:0;border-radius:12px;padding:12px 18px;background:#078b8e;color:#fff;font-weight:bold;cursor:pointer}.secondary{border:1px solid #bdc9d5;border-radius:12px;padding:11px 16px;background:#fff;cursor:pointer}.note{background:#eef6ff;border:1px solid #cfe2f5;padding:12px;border-radius:12px;color:#245f8f;font-size:13px;line-height:1.7}aside{position:fixed;right:0;top:0;bottom:0;width:260px;background:#fff;border-left:1px solid #dfe6ed;padding:20px}.brand{font-size:19px;font-weight:bold;color:#087f83;margin-bottom:24px}.userbox{background:#f1f6f7;padding:12px;border-radius:14px;margin-bottom:18px}.nav{width:100%;border:0;background:transparent;padding:12px;border-radius:12px;text-align:right;margin:3px 0;cursor:pointer}.nav.active{background:#078b8e;color:#fff}.logout{position:absolute;bottom:20px;left:20px;right:20px}main{margin-right:260px;padding:28px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.panel,.card{background:#fff;border:1px solid #dfe6ed;border-radius:20px;padding:20px;box-shadow:0 4px 16px #14233c0a}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card b{display:block;font-size:30px;color:#078b8e;margin-top:8px}.view{display:none}.view.active{display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{display:flex;gap:10px;align-items:end}.row>*{flex:1}.toast{background:#eaf8ef;color:#176b3a;padding:12px;border-radius:12px;margin-bottom:15px}.warn{background:#fff8e7;border:1px solid #efd99e;padding:12px;border-radius:12px}.pill{background:#e8f7f7;color:#087f83;padding:5px 9px;border-radius:14px;display:inline-block}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:10px;border-bottom:1px solid #edf1f4;text-align:right;font-size:14px}th{background:#f4f7fa}.small{font-size:12px;color:#6a7888}.permission{display:flex;gap:8px;align-items:center}.permission input{width:auto}.exportbar{display:flex;gap:8px;margin:12px 0}.exportbar button{border:1px solid #178a52;background:#ecfdf3;color:#067647;border-radius:10px;padding:8px 12px;cursor:pointer}@media(max-width:900px){aside{position:relative;width:100%}.logout{position:static;margin-top:15px}main{margin:0}.cards,.grid2{grid-template-columns:1fr 1fr}}@media(max-width:600px){.cards,.grid2{grid-template-columns:1fr}.row{display:block}.row>*{margin-bottom:9px}}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial;background:#f4f7fa;color:#14233c}button,input,select,textarea{font:inherit}.hidden{display:none!important}.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0c7f83,#143153)}.login-card{width:min(430px,92vw);background:#fff;padding:30px;border-radius:24px;box-shadow:0 20px 60px #0018}.login-card h1{margin:0 0 8px}.field{margin:15px 0}label{display:block;font-weight:bold;font-size:14px;margin-bottom:7px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6e2;border-radius:12px;background:#fff}textarea{min-height:80px}.primary{border:0;border-radius:12px;padding:12px 18px;background:#078b8e;color:#fff;font-weight:bold;cursor:pointer}.secondary{border:1px solid #bdc9d5;border-radius:12px;padding:11px 16px;background:#fff;cursor:pointer}.note{background:#eef6ff;border:1px solid #cfe2f5;padding:12px;border-radius:12px;color:#245f8f;font-size:13px;line-height:1.7}aside{position:fixed;right:0;top:0;bottom:0;width:260px;background:#fff;border-left:1px solid #dfe6ed;padding:20px}.brand{font-size:19px;font-weight:bold;color:#087f83;margin-bottom:24px}.userbox{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f1f6f7;padding:12px;border-radius:14px;margin-bottom:18px}.userbox-info{min-width:0;flex:1}.account-menu-btn{border:1px solid #cbd6e2;background:#fff;color:#14233c;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:.15s}.account-menu-btn:hover{border-color:#078b8e;background:#eefafa}.account-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid #d5e0ea;border-radius:14px;box-shadow:0 12px 28px rgba(15,23,42,.14);padding:6px;z-index:2000;display:none;flex-direction:column;gap:4px}.account-dropdown.open{display:flex}.account-menu-item{width:100%;border:0;background:transparent;color:#14233c;padding:9px 11px;border-radius:10px;text-align:right;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:13px}.account-menu-item:hover{background:#f1f6f7}.account-menu-item.danger{color:#b91c1c}.account-menu-item.danger:hover{background:#fef2f2}.account-menu-divider{height:1px;background:#e5edf3;margin:2px 4px}.nav{width:100%;border:0;background:transparent;padding:12px;border-radius:12px;text-align:right;margin:3px 0;cursor:pointer}.nav.active{background:#078b8e;color:#fff}.logout{position:absolute;bottom:20px;left:20px;right:20px}main{margin-right:260px;padding:28px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.panel,.card{background:#fff;border:1px solid #dfe6ed;border-radius:20px;padding:20px;box-shadow:0 4px 16px #14233c0a}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card b{display:block;font-size:30px;color:#078b8e;margin-top:8px}.view{display:none}.view.active{display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{display:flex;gap:10px;align-items:end}.row>*{flex:1}.toast{background:#eaf8ef;color:#176b3a;padding:12px;border-radius:12px;margin-bottom:15px}.warn{background:#fff8e7;border:1px solid #efd99e;padding:12px;border-radius:12px}.pill{background:#e8f7f7;color:#087f83;padding:5px 9px;border-radius:14px;display:inline-block}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:10px;border-bottom:1px solid #edf1f4;text-align:right;font-size:14px}th{background:#f4f7fa}.small{font-size:12px;color:#6a7888}.permission{display:flex;gap:8px;align-items:center}.permission input{width:auto}.exportbar{display:flex;gap:8px;margin:12px 0}.exportbar button{border:1px solid #178a52;background:#ecfdf3;color:#067647;border-radius:10px;padding:8px 12px;cursor:pointer}@media(max-width:900px){aside{position:relative;width:100%}.logout{position:static;margin-top:15px}main{margin:0}.cards,.grid2{grid-template-columns:1fr 1fr}}@media(max-width:600px){.cards,.grid2{grid-template-columns:1fr}.row{display:block}.row>*{margin-bottom:9px}}
 .summary-click{cursor:pointer;border:1px solid #d8e3ea;transition:.15s;user-select:none}.summary-click:hover{transform:translateY(-2px);box-shadow:0 7px 18px #0f172a1a;border-color:#0b8f91}.summary-click:focus{outline:3px solid #99e0e1}.summary-click b{pointer-events:none}.summary-click span{font-size:11px;color:#087f83;display:block;margin-top:5px}.dashboard-card{cursor:pointer;transition:.15s}.dashboard-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0f172a1a;border-color:#0b8f91}.dashboard-detail{margin-top:16px}.dashboard-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}.dashboard-toolbar label{min-width:180px}.dashboard-toolbar select{margin-top:5px}.click-hint{display:block;font-size:11px;color:#078588;margin-top:5px}.panel-title-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.company-link{border:0;background:transparent;color:#087f83;font-weight:bold;text-decoration:underline;cursor:pointer;padding:0}.profile-hero{background:linear-gradient(135deg,#eefafa,#f8fbff);border:1px solid #cfe5e5;border-radius:18px;padding:20px;margin-bottom:16px}.profile-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}.history-table tr.current-record{background:#f0fbf9}.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}@media(max-width:600px){.profile-cards{grid-template-columns:1fr}}.master-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #edf1f4}.master-edit{padding:7px 10px;font-size:12px;white-space:nowrap;color:#087f83;border-color:#b9dada}.master-edit:active{background:#e8f7f7}.master-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}.master-delete{padding:7px 10px;font-size:12px;white-space:nowrap;color:#b42318;border-color:#f0c5c5}.master-delete:active{background:#fff0f0}.alert-card{border-color:#e7c27a;background:linear-gradient(135deg,#fffaf0,#fff)}.alert-card b{color:#a45b00}.custom-dashboard-card{border-style:dashed}.dashboard-card:focus{outline:2px solid #0b8588;outline-offset:2px}
 .period-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 10px}.period-count-card{background:#eef8f8;border:1px solid #cde7e6;border-radius:14px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}.period-count-card span{font-size:14px;color:#31556a}.period-count-card b{font-size:25px;color:#078b8e;font-weight:800;font-variant-numeric:tabular-nums}@media(max-width:600px){.period-counts{grid-template-columns:1fr}.period-count-card{padding:11px 13px}}
 
-/* زر الإعدادات المنسدل (تغيير الرقم السري + الوضع الليلي/النهاري + تسجيل الخروج) */
-.quick-settings-wrap{position:relative;margin:6px 0 10px}
-.quick-settings-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #cbd6e2;background:#f8fafc;color:#14233c;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer;transition:.15s}
-.quick-settings-trigger:hover{border-color:#078b8e;background:#eefafa}
-.quick-settings-menu{margin-top:6px;border:1px solid #cbd6e2;background:#fff;border-radius:14px;padding:6px;box-shadow:0 10px 25px rgba(15,23,42,.12);display:grid;gap:4px}
-.quick-settings-item{width:100%;border:0;background:transparent;color:#14233c;border-radius:10px;padding:10px 12px;text-align:right;cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.quick-settings-item:hover{background:#f1f5f9}
-.quick-settings-item.danger{color:#b91c1c}
-.quick-settings-item.danger:hover{background:#fef2f2}
-.theme-pill-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:#e2e8f0;color:#1e293b}
-
-/* الوضع الليلي (Dark Mode) */
+/* الوضع الليلي */
 body.dark-mode{background:#0b1220;color:#e2e8f0}
-body.dark-mode .login-card{background:#111b2e;color:#e2e8f0;box-shadow:0 20px 60px rgba(0,0,0,.55)}
-body.dark-mode input,body.dark-mode select,body.dark-mode textarea{background:#0f172a;color:#f1f5f9;border-color:#334155}
-body.dark-mode .secondary{background:#162238;color:#e2e8f0;border-color:#334155}
-body.dark-mode .secondary:hover{background:#1e2d48}
-body.dark-mode .note{background:#13263f;border-color:#264973;color:#93c5fd}
-body.dark-mode aside{background:#111b2e;border-left-color:#1e293b;color:#e2e8f0}
-body.dark-mode .brand{color:#2dd4bf}
-body.dark-mode .userbox{background:#18253d}
-body.dark-mode .nav{color:#cbd5e1}
-body.dark-mode .nav:hover{background:#1a2942}
-body.dark-mode .nav.active{background:#0d9488;color:#fff}
-body.dark-mode .panel,body.dark-mode .card{background:#111b2e;border-color:#1e293b;color:#e2e8f0;box-shadow:0 4px 16px rgba(0,0,0,.35)}
-body.dark-mode .card b,body.dark-mode .period-count-card b{color:#2dd4bf}
-body.dark-mode .alert-card{background:linear-gradient(135deg,#2a1f0d,#172033);border-color:#78531a}
+body.dark-mode .login{background:linear-gradient(135deg,#062c30,#0f172a)}
+body.dark-mode .login-card,body.dark-mode aside,body.dark-mode .panel,body.dark-mode .card,body.dark-mode .account-dropdown,body.dark-mode .tc-loader-card,body.dark-mode #cloudStatus,body.dark-mode .notification-bell,body.dark-mode .notification-item,body.dark-mode .task-card,body.dark-mode .task-summary button{background:#111827;color:#e2e8f0;border-color:#1e293b}
+body.dark-mode .userbox,body.dark-mode .profile-hero,body.dark-mode .period-count-card,body.dark-mode .tracking-box,body.dark-mode .reminder-box{background:#172033;border-color:#26334d}
+body.dark-mode .nav,body.dark-mode .account-menu-item,body.dark-mode .company-link{color:#cbd5e1}
+body.dark-mode .nav:hover,body.dark-mode .account-menu-item:hover,body.dark-mode .notification-bell:hover{background:#1e293b}
+body.dark-mode .nav.active{background:#078b8e;color:#fff}
+body.dark-mode input,body.dark-mode select,body.dark-mode textarea,body.dark-mode .secondary,body.dark-mode .account-menu-btn{background:#0f172a;color:#e2e8f0;border-color:#334155}
+body.dark-mode th{background:#1e293b;color:#f1f5f9}
+body.dark-mode td,body.dark-mode .master-item{border-color:#1e293b}
+body.dark-mode tr:hover td{background:rgba(255,255,255,.02)}
+body.dark-mode .small,body.dark-mode .reminder-status,body.dark-mode .notification-meta{color:#94a3b8}
+body.dark-mode .note{background:#0f2438;border-color:#1e3a5f;color:#bae6fd}
+body.dark-mode .warn{background:#2a210c;border-color:#6b4e16;color:#fde68a}
+body.dark-mode .pill,body.dark-mode .task-chip{background:#0d3538;color:#5eead4}
+body.dark-mode .records-pager{background:#111827;border-color:#1e293b}
+body.dark-mode .alert-card{background:linear-gradient(135deg,#241c0d,#111827);border-color:#785316}
 body.dark-mode .alert-card b{color:#fbbf24}
-body.dark-mode .period-count-card{background:#13263a;border-color:#23415e}
-body.dark-mode .period-count-card span{color:#cbd5e1}
-body.dark-mode .toast{background:#113325;color:#6ee7b7}
-body.dark-mode .warn{background:#2d220e;border-color:#785518;color:#fde68a}
-body.dark-mode .pill{background:#133138;color:#5eead4}
-body.dark-mode th{background:#18253d;color:#e2e8f0}
-body.dark-mode th,body.dark-mode td{border-bottom-color:#1e293b}
-body.dark-mode .small{color:#94a3b8}
-body.dark-mode .company-link{color:#2dd4bf}
-body.dark-mode .profile-hero{background:linear-gradient(135deg,#132b36,#142036);border-color:#234656}
-body.dark-mode .history-table tr.current-record{background:#112c30}
-body.dark-mode .archived-row{background:#0f172a}
-body.dark-mode .archive-panel{background:#251a10;border-color:#7c4a1b}
-body.dark-mode .quick-settings-trigger{background:#162238;color:#e2e8f0;border-color:#334155}
-body.dark-mode .quick-settings-trigger:hover{background:#1e2d48;border-color:#2dd4bf}
-body.dark-mode .quick-settings-menu{background:#111b2e;border-color:#334155;box-shadow:0 12px 28px rgba(0,0,0,.55)}
-body.dark-mode .quick-settings-item{color:#e2e8f0}
-body.dark-mode .quick-settings-item:hover{background:#1b2942}
-body.dark-mode .quick-settings-item.danger{color:#fca5a5}
-body.dark-mode .quick-settings-item.danger:hover{background:#3b161b}
-body.dark-mode .theme-pill-badge{background:#1e293b;color:#e2e8f0}
-body.dark-mode .tc-loader-card{background:#111b2e;border-color:#334155;color:#e2e8f0}
-body.dark-mode #cloudStatus{background:#111b2e !important;border-color:#334155 !important;color:#e2e8f0 !important}
-body.dark-mode .records-pager{background:#111b2e;border-top-color:#1e293b}
-body.dark-mode .notification-bell{background:#111b2e;color:#e2e8f0;border-color:#334155}
-body.dark-mode .notification-item{background:#111b2e;border-color:#1e293b}
-body.dark-mode .notification-item.unread{background:#112a30;border-right-color:#2dd4bf}
-body.dark-mode .reminder-box,body.dark-mode .tracking-box{background:#132238;border-color:#284569}
-body.dark-mode .task-card{background:#111b2e;border-color:#1e293b}
-body.dark-mode .task-summary button{background:#111b2e;border-color:#1e293b;color:#e2e8f0}
-body.dark-mode .task-summary button.active{background:#112e34;border-color:#2dd4bf}
-body.dark-mode #providerAccessBox{background:#162238 !important;border-color:#2b3d59 !important}
-body.dark-mode #profileEditName[readonly],body.dark-mode #profileNotes[readonly]{background:#0b1322;color:#94a3b8}
 
 /* Responsive layout hardening for phones and browsers using desktop-site mode */
 @media (max-width: 1100px) {
@@ -109,7 +67,6 @@ body.dark-mode #profileEditName[readonly],body.dark-mode #profileNotes[readonly]
   }
   #app > aside .brand { flex:1 0 100%; margin:0 0 4px !important; }
   #app > aside .userbox { flex:1 0 100%; margin:0 0 5px !important; }
-  #app > aside .quick-settings-wrap { flex:1 0 100%; width:100%; margin:4px 0 !important; }
   #app > aside .nav {
     flex:1 1 125px;
     width:auto !important;
@@ -153,7 +110,7 @@ body.dark-mode #profileEditName[readonly],body.dark-mode #profileNotes[readonly]
 
 .company-actions{display:flex;gap:6px;flex-wrap:wrap}.archive-btn,.restore-btn,.delete-btn{border:0;border-radius:8px;padding:6px 9px;cursor:pointer;font-size:12px}.archive-btn{background:#f59e0b;color:#fff;font-weight:700;border:1px solid #d97706}.restore-btn{background:#ecfdf3;color:#067647}.delete-btn{background:#dc2626;color:#fff;font-weight:700;border:1px solid #b91c1c}.archived-row{opacity:.78;background:#fafafa}.archive-panel{margin-top:16px;border:1px solid #fed7aa;background:#fffaf5;border-radius:14px;padding:14px}#insurer,#provider{margin-bottom:7px}#profileEdit:not(.hidden){background:#2563eb;color:#fff;font-weight:700}#profileEditName[readonly],#profileNotes[readonly]{background:#f8fafc;color:#475569}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
 <section id="loginScreen" class="login"><div class="login-card"><h1>سجل تأمين الشركات</h1><p>تسجيل الدخول إلى النظام</p><div class="field"><label>اسم المستخدم</label><input id="loginUser" type="text" autocomplete="username" placeholder="اكتب اسم المستخدم"></div><div class="field"><label>الرقم السري</label><input id="password" type="password" autocomplete="current-password" placeholder="اكتب الرقم السري"></div><button id="loginBtn" class="primary" style="width:100%">دخول</button></div></section>
-<div id="app" class="hidden"><aside><div class="brand">▦ سجل تأمين الشركات</div><div class="userbox"><b id="currentUserName"></b><div id="currentRole" class="small"></div></div><div class="quick-settings-wrap"><button type="button" id="quickSettingsToggleBtn" class="quick-settings-trigger" aria-expanded="false"><span>⚙ الإعدادات</span><span>▾</span></button><div id="quickSettingsMenu" class="quick-settings-menu hidden"><button type="button" id="changeMyPasswordBtn" class="quick-settings-item"><span>🔑 تغيير الرقم السري</span></button><button type="button" id="themeToggleBtn" class="quick-settings-item"><span id="themeToggleLabel">🌙 الوضع الليلي</span><span id="themeBadge" class="theme-pill-badge">نهاري</span></button><button type="button" id="logoutBtn" class="quick-settings-item danger"><span>🚪 تسجيل الخروج</span></button></div></div><button class="nav active" data-view="home">الرئيسية</button><button class="nav add-nav" data-view="add">إضافة أو تجديد</button><button class="nav" data-view="period">البحث بالفترة</button><button class="nav" data-view="records">كل السجلات</button><button class="nav import-nav" data-view="excelImport">استيراد Excel</button><button class="nav admin-nav" data-view="users">المستخدمون والصلاحيات</button><button class="nav admin-nav" data-view="settings">إعدادات النظام</button><button class="nav admin-nav" data-view="masters">شركات التأمين ومقدمو الخدمة</button></aside><main><div class="top"><div><h2 id="title">الرئيسية</h2><div class="small">نسخة متصلة بقاعدة بيانات Supabase</div></div></div><div id="toast"></div>
+<div id="app" class="hidden"><aside><div class="brand">▦ سجل تأمين الشركات</div><div class="userbox"><div class="userbox-info"><b id="currentUserName"></b><div id="currentRole" class="small"></div></div><button type="button" id="accountMenuBtn" class="account-menu-btn" title="إعدادات الحساب والمظهر" aria-expanded="false">⚙</button><div id="accountDropdown" class="account-dropdown" role="menu"><button type="button" id="toggleThemeBtn" class="account-menu-item" role="menuitem"><span id="themeMenuLabel">الوضع الليلي</span><span id="themeMenuIcon">🌙</span></button><button type="button" id="changeMyPasswordBtn" class="account-menu-item" role="menuitem"><span>تغيير الرقم السري</span><span>🔑</span></button><div class="account-menu-divider"></div><button type="button" id="logoutBtn" class="account-menu-item danger" role="menuitem"><span>تسجيل الخروج</span><span>↪</span></button></div></div><button class="nav active" data-view="home">الرئيسية</button><button class="nav add-nav" data-view="add">إضافة أو تجديد</button><button class="nav" data-view="period">البحث بالفترة</button><button class="nav" data-view="records">كل السجلات</button><button class="nav import-nav" data-view="excelImport">استيراد Excel</button><button class="nav admin-nav" data-view="users">المستخدمون والصلاحيات</button><button class="nav admin-nav" data-view="settings">إعدادات النظام</button><button class="nav admin-nav" data-view="masters">شركات التأمين ومقدمو الخدمة</button></aside><main><div class="top"><div><h2 id="title">الرئيسية</h2><div class="small">نسخة متصلة بقاعدة بيانات Supabase</div></div></div><div id="toast"></div>
 <section id="home" class="view active"><div class="cards"><div id="companyCard" class="card dashboard-card" role="button" tabindex="0">إجمالي الشركات المسجلة<b id="companyCount">0</b><span class="click-hint">اضغط لعرض الشركات</span></div><div id="monthCard" class="card dashboard-card" role="button" tabindex="0">التسجيلات خلال شهر<b id="monthCount">0</b><span class="click-hint">اضغط لعرضها</span></div><div id="insurerCard" class="card dashboard-card" role="button" tabindex="0">شركات التأمين المسجلة<b id="insurerCount">0</b><span class="click-hint">اضغط للاختيار والعرض</span></div><div id="providerCard" class="card dashboard-card" role="button" tabindex="0">مقدمو الخدمة المسجلون<b id="providerCount">0</b><span class="click-hint">اضغط للاختيار والعرض</span></div><div id="expiringCard" class="card dashboard-card alert-card" role="button" tabindex="0">تأمين ينتهي خلال <span id="alertDaysLabel">90</span> يوم<b id="expiringCount">0</b><span class="click-hint">اضغط لعرض الشركات القريبة من الانتهاء</span></div><div id="expiredCard" class="card dashboard-card" role="button" tabindex="0">تأمينات منتهية<b id="expiredCount">0</b><span class="click-hint">اضغط لعرضها</span></div></div><div id="customDashboardTiles" class="cards"></div><div id="dashboardDetail" class="panel dashboard-detail hidden"></div><div class="panel" style="margin-top:16px"><div class="panel-title-row"><h3>أحدث التسجيلات</h3><div class="row"><label class="small">عدد أحدث التسجيلات <select id="latestLimit"><option value="5">5</option><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></label><button id="exportLatest" class="secondary">تصدير أحدث التسجيلات Excel</button></div></div><div id="latest"></div></div></section>
 <section id="add" class="view"><div class="panel"><h3>إضافة شركة أو تجديد</h3><div class="field"><label>اسم الشركة</label><input id="company" list="companyList" placeholder="اكتب أو اختر شركة"><datalist id="companyList"></datalist></div><div class="grid2"><div class="field"><label>شركة التأمين</label><input id="insurer" list="insurerList" placeholder="اكتب أو اختر شركة التأمين" autocomplete="off"><datalist id="insurerList"></datalist><div id="insurerSearchHint" class="small"></div><div id="newInsurerBox" class="warn hidden"><label>اسم شركة التأمين الجديدة</label><div class="row"><input id="newInsurer"><button id="addInsurerQuick" class="primary">إضافة</button></div></div></div><div class="field"><label>مقدم الخدمة</label><input id="provider" list="providerList" placeholder="اكتب أو اختر مقدم الخدمة" autocomplete="off"><datalist id="providerList"></datalist><div id="providerSearchHint" class="small"></div><div id="newProviderBox" class="warn hidden"><label>اسم مقدم الخدمة الجديد</label><div class="row"><input id="newProvider"><button id="addProviderQuick" class="primary">إضافة</button></div></div></div></div><div class="field"><label>تاريخ انتهاء التأمين</label><input id="expiry" type="text" inputmode="numeric" placeholder="مثال: 30/06/27" maxlength="10"><div class="small">اكتب السنة برقمين فقط، مثال 30/06/27.</div></div><div class="field"><label>ملاحظات</label><textarea id="notes"></textarea></div><button id="saveBtn" class="primary">حفظ السجل</button></div></section>
 <section id="companyProfile" class="view"><div class="profile-hero"><div class="panel-title-row"><div><div class="small">ملف الشركة</div><h2 id="profileCompanyName" style="margin:6px 0"></h2><span class="pill">السجل التأميني للشركة</span></div><div class="profile-actions"><button id="profileRenew" class="primary">+ إضافة تجديد</button><button id="profileEdit" class="secondary">تعديل البيانات</button><button id="profileArchive" class="archive-btn">أرشفة الشركة</button><button id="profileDelete" class="delete-btn">حذف الشركة وكل سجلاتها</button><button id="profileBack" class="secondary">العودة للسجلات</button></div></div></div><div class="profile-cards"><div class="panel"><h3>أحدث تأمين مسجل</h3><div id="profileLatest"></div></div><div class="panel"><h3>التأمين السابق</h3><div id="profilePrevious"></div></div></div><div class="panel" style="margin-top:16px"><div class="panel-title-row"><h3>السجل التأميني الكامل</h3><button id="printCompany" class="secondary">طباعة سجل الشركة</button></div><div id="profileHistory"></div><div class="note" style="margin-top:12px">كل تجديد يُضاف كسجل جديد، مع الاحتفاظ بالتأمينات السابقة دون حذفها. السجل الذي لا يحتوي على تاريخ انتهاء يظهر في الملف التاريخي ولا يدخل في البحث بالفترة.</div></div><div class="panel" style="margin-top:16px"><h3>بيانات وملاحظات الشركة</h3><div class="grid2"><div class="field"><label>اسم الشركة</label><input id="profileEditName" readonly></div><div class="field"><label>ملاحظات الشركة</label><textarea id="profileNotes" readonly></textarea></div></div><div class="row"><button id="saveCompanyProfile" class="primary hidden">حفظ التعديلات</button><button id="cancelCompanyEdit" class="secondary hidden">إلغاء التعديل</button></div></div></section>
@@ -162,47 +119,6 @@ body.dark-mode #profileEditName[readonly],body.dark-mode #profileNotes[readonly]
 <section id="excelImport" class="view"><div class="panel"><h3>استيراد ملف Excel السابق</h3><p class="small">يدعم الأعمدة: Company Name، Expiry Date، Insurance Company، Insurance Company last year، 2025، بيانات.</p><label class="upload" style="display:block;border:2px dashed #85c8ca;background:#eefafa;border-radius:18px;padding:30px;text-align:center;cursor:pointer;color:#087f83;font-weight:bold">اختر ملف Excel<input id="excelFile" type="file" accept=".xlsx,.xls,.csv" style="display:none"></label><div id="excelSummary" style="margin-top:15px"></div><div id="excelErrorControls" class="hidden" style="margin-top:15px"><button id="toggleExcelErrors" class="secondary">إظهار البيانات التي لن تُضاف</button><span id="excelErrorHint" class="small" style="margin-right:10px"></span></div><div id="excelErrorPreview" class="hidden warn" style="margin-top:12px"></div><div id="excelPreview"></div><div id="excelActions" class="hidden" style="margin-top:15px"><button id="confirmExcelImport" class="primary">اعتماد الاختيارات وحفظها</button></div><div class="note" style="margin-top:15px">يقارن البرنامج اسم الشركة بعد توحيد المسافات والحروف. الشركات الجديدة والتجديدات تظهر للإضافة، والتعديلات تعرض القديم والجديد ولا تُحفظ إلا بموافقتك. المكرر يُتجاهل، ولا يتم حذف أي سجل قديم تلقائيًا. العمودان Insurance Company last year و2025 يُحفظان كبيانات تاريخية.</div></div></section><section id="users" class="view"><div class="panel"><div class="top"><div><h3>المستخدمون والصلاحيات</h3><div class="small">اختر المستخدم وعدّل صلاحياته تفصيليًا</div></div><button id="addTrialUser" class="primary">+ إضافة مستخدم</button></div><div class="grid2"><div><label>المستخدم</label><select id="permissionUser"></select></div><div><label>حالة الحساب</label><select id="accountStatus"><option value="active">نشط</option><option value="disabled">موقوف</option></select></div></div><div id="permissionEditor" style="margin-top:18px"></div><button id="savePermissions" class="primary">حفظ الصلاحيات</button><p class="note" style="margin-top:15px">الحسابات والصلاحيات محفوظة في Supabase Auth وجدول profiles. كلمات المرور لا تظهر لأي مستخدم أو مدير.</p></div></section>
 <section id="settings" class="view"><div class="panel"><h3>إعدادات النظام القابلة للتعديل</h3><div class="grid2"><div class="field"><label>اسم النظام</label><input id="systemName" value="سجل تأمين الشركات"></div><div class="field"><label>مدة تنبيه قرب الانتهاء بالأيام</label><input id="alertDays" type="number" min="1" max="365" value="90"></div></div><h4>عناصر الصفحة الرئيسية</h4><div class="grid2"><label class="permission"><input id="showCompanies" type="checkbox" checked> إظهار إجمالي الشركات</label><label class="permission"><input id="showMonthly" type="checkbox" checked> إظهار تسجيلات آخر شهر</label><label class="permission"><input id="showInsurers" type="checkbox" checked> إظهار شركات التأمين</label><label class="permission"><input id="showProviders" type="checkbox" checked> إظهار مقدمي الخدمة</label><label class="permission"><input id="showExpiring" type="checkbox" checked> إظهار الشركات قرب انتهاء التأمين</label><label class="permission"><input id="showExpired" type="checkbox" checked> إظهار التأمينات المنتهية</label><label class="permission"><input id="showLatest" type="checkbox" checked> إظهار أحدث السجلات</label></div><h4>إضافة خانات مخصصة للصفحة الرئيسية</h4><div class="grid2"><div class="field"><label>اسم الخانة</label><input id="newTileTitle" placeholder="مثال: شركات تحتاج متابعة"></div><div class="field"><label>البيانات التي تعرضها الخانة</label><select id="newTileType"><option value="expiring">تأمين ينتهي خلال مدة التنبيه</option><option value="expired">تأمينات منتهية</option><option value="companies">إجمالي الشركات</option><option value="insurers">عدد شركات التأمين</option><option value="providers">عدد مقدمي الخدمة</option><option value="missingExpiry">سجلات بدون تاريخ انتهاء</option><option value="currentYear">تسجيلات السنة الحالية</option></select></div></div><button id="addDashboardTile" class="secondary" type="button">+ إضافة خانة للصفحة الرئيسية</button><div id="dashboardTileSettings" style="margin-top:12px"></div><h4>خيارات التسجيل</h4><div class="grid2"><label class="permission"><input id="allowNewInsurer" type="checkbox" checked> السماح بإضافة شركة تأمين جديدة</label><label class="permission"><input id="allowNewProvider" type="checkbox" checked> السماح بإضافة مقدم خدمة جديد</label><label class="permission"><input id="keepHistory" type="checkbox" checked> الاحتفاظ بكل السجلات القديمة</label><label class="permission"><input id="duplicateWarning" type="checkbox" checked> تنبيه عند اسم شركة موجود</label></div><h4>التصدير</h4><div class="grid2"><label class="permission"><input id="enableExcel" type="checkbox" checked> تفعيل Excel</label><label class="permission"><input id="enablePdf" type="checkbox" checked> تفعيل PDF</label></div><button id="saveSettings" class="primary" style="margin-top:18px">حفظ الإعدادات</button></div><div class="panel" style="margin-top:16px"><h3>النسخ الاحتياطي واستعادة البيانات</h3><p class="small">نزّل نسخة من جميع الشركات والسجلات والإعدادات، أو استعد نسخة محفوظة على جهاز آخر.</p><div class="row"><button id="downloadBackupBtn" class="secondary">تنزيل نسخة احتياطية</button><label class="secondary" style="cursor:pointer;display:inline-flex;align-items:center">استعادة نسخة احتياطية<input id="restoreBackupFile" type="file" accept=".json,application/json" hidden></label></div><hr style="border:0;border-top:1px solid #dbe5ea;margin:16px 0"><div class="row"><label class="permission"><input id="autoBackupEnabled" type="checkbox" checked> تحديث نسخة احتياطية تلقائية كل 15 دقيقة</label><button id="restoreAutoBackupBtn" class="secondary">استعادة آخر نسخة تلقائية</button></div><p id="autoBackupStatus" class="small">لم يتم إنشاء نسخة تلقائية بعد.</p><p class="small">تُحفظ النسخة التلقائية داخل هذا المتصفح. لن يتم تنزيل ملف كل 15 دقيقة لأن المتصفح يمنع التنزيلات التلقائية المتكررة.</p></div></section><section id="masters" class="view"><div class="grid2"><div class="panel"><h3>شركات التأمين</h3><div id="insurerMaster"></div></div><div class="panel"><h3>مقدمو الخدمة</h3><div id="providerMaster"></div></div></div></section>
 </main></div><script>
-const THEME_STORAGE_KEY='tameenControlTheme';
-function applyTheme(theme){
-  const isDark=theme==='dark';
-  document.body.classList.toggle('dark-mode',isDark);
-  try{localStorage.setItem(THEME_STORAGE_KEY,isDark?'dark':'light')}catch(_e){}
-  const lbl=document.getElementById('themeToggleLabel');
-  const badge=document.getElementById('themeBadge');
-  if(lbl)lbl.textContent=isDark?'☀️ الوضع النهاري':'🌙 الوضع الليلي';
-  if(badge)badge.textContent=isDark?'ليلي':'نهاري';
-}
-(function initThemeEarly(){
-  let saved='light';
-  try{saved=localStorage.getItem(THEME_STORAGE_KEY)==='dark'?'dark':'light'}catch(_e){}
-  applyTheme(saved);
-})();
-(function bindQuickSettingsMenu(){
-  const toggleBtn=document.getElementById('quickSettingsToggleBtn');
-  const menu=document.getElementById('quickSettingsMenu');
-  const themeBtn=document.getElementById('themeToggleBtn');
-  if(toggleBtn&&menu){
-    toggleBtn.addEventListener('click',e=>{
-      e.stopPropagation();
-      const willOpen=menu.classList.contains('hidden');
-      menu.classList.toggle('hidden',!willOpen);
-      toggleBtn.setAttribute('aria-expanded',String(willOpen));
-    });
-    document.addEventListener('click',e=>{
-      if(!e.target.closest('.quick-settings-wrap')){
-        menu.classList.add('hidden');
-        toggleBtn.setAttribute('aria-expanded','false');
-      }
-    });
-  }
-  if(themeBtn){
-    themeBtn.addEventListener('click',()=>{
-      const next=document.body.classList.contains('dark-mode')?'light':'dark';
-      applyTheme(next);
-    });
-  }
-})();
-
 const defaults={insurers:['ORIENT','Allianz','TOKIO','AXA','GIG','METLIFE','مصر للتأمين'],providers:['NEXTCARE','GLOBEMED','MEDRIGHT'],records:[{id:1,company:'ENPPI',insurer:'ORIENT',provider:'NEXTCARE',expiry:'2027-01-20',notes:'',createdAt:new Date(Date.now()-2*86400000).toISOString().slice(0,10)},{id:2,company:'EPTA',insurer:'Allianz',provider:'NEXTCARE',expiry:'2026-12-18',notes:'متابعة التجديد',createdAt:new Date(Date.now()-10*86400000).toISOString().slice(0,10)},{id:3,company:'Felopateer Palace',insurer:'TOKIO',provider:'GLOBEMED',expiry:'2026-11-30',notes:'',createdAt:new Date(Date.now()-40*86400000).toISOString().slice(0,10)}]};
 const permissionDefs=[['view','عرض الشركات'],['add','إضافة شركة'],['renew','إضافة تجديد'],['edit','تعديل السجلات'],['archive','أرشفة السجلات'],['history','عرض التاريخ الكامل'],['notes','عرض الملاحظات'],['period','البحث بالفترة'],['exportExcel','تصدير Excel'],['exportPdf','تصدير PDF'],['importExcel','استيراد Excel'],['manageMasters','إدارة شركات التأمين ومقدمي الخدمة'],['manageUsers','إدارة المستخدمين'],['viewAudit','عرض سجل النشاط']];const accounts={};localStorage.removeItem('insuranceTrialAccounts');let state=JSON.parse(localStorage.getItem('insuranceTrial')||'null')||JSON.parse(JSON.stringify(defaults)),session=null;state.companyProfiles=state.companyProfiles||{};state.archivedRecords=Array.isArray(state.archivedRecords)?state.archivedRecords:[];let activeCompany='';
 (function repairLegacyDateClassifications(){
@@ -246,7 +162,7 @@ async function restoreCompany(encoded){if(!session||!accounts[session]||!account
 function deleteCompanyPermanently(encoded,fromArchive){if(!session||!(session==='admin'||(accounts[session]&&['admin','super_admin'].includes(accounts[session].role)))){msg('الحذف النهائي متاح لمدير النظام فقط');return}let name=decodeURIComponent(encoded),source=fromArchive?(state.archivedRecords||[]):state.records,count=source.filter(r=>companyMatch(r.company,name)).length;if(!count)return;if(!confirm(`تحذير: سيتم حذف شركة «${name}» نهائيًا وكل سجلاتها وعددها ${count}. تم تجهيز نسخة تلقائية قبل الحذف. هل تريد المتابعة؟`))return;createAutoBackup();if(fromArchive)state.archivedRecords=(state.archivedRecords||[]).filter(r=>!companyMatch(r.company,name));else state.records=state.records.filter(r=>!companyMatch(r.company,name));if(state.companyProfiles)delete state.companyProfiles[companyKey(name)];persist();render();renderArchivedCompanies();msg(`تم الحذف النهائي لشركة ${name}. يمكن الرجوع للنسخة التلقائية السابقة عند الحاجة`)}
 function archivedCompanyRows(){let seen=new Set();return (state.archivedRecords||[]).filter(r=>{let k=companyKey(r.company);if(seen.has(k))return false;seen.add(k);return true})}
 function renderArchivedCompanies(){let box=$('archivedCompaniesResults');if(box)box.innerHTML=table(archivedCompanyRows(),{archived:true})}
-function openView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('title').textContent={home:'الرئيسية',add:'إضافة أو تجديد',period:'البحث بالفترة',records:'كل السجلات',excelImport:'استيراد Excel',companyProfile:'سجل الشركة',users:'المستخدمون والصلاحيات',settings:'إعدادات النظام',masters:'شركات التأمين ومقدمو الخدمة',notifications:'إشعاراتي',audit:'سجل نشاط المستخدمين',taskCenter:'مركز متابعة الشركات'}[v]||'سجل تأمين الشركات';render()}document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{if(b.dataset.view==='add'){$('saveBtn').textContent='حفظ السجل';$('company').dataset.existing=''}openView(b.dataset.view)});
+function openView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('title').textContent={home:'الرئيسية',add:'إضافة أو تجديد',period:'البحث بالفترة',records:'كل السجلات',excelImport:'استيراد Excel',companyProfile:'سجل الشركة',users:'المستخدمون والصلاحيات',settings:'إعدادات النظام',masters:'شركات التأمين ومقدمو الخدمة'}[v];render()}document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{if(b.dataset.view==='add'){$('saveBtn').textContent='حفظ السجل';$('company').dataset.existing=''}openView(b.dataset.view)});
 function smartText(v){return String(v||'').trim().toLocaleLowerCase()}
 function fillQuickLists(){$('insurerList').innerHTML=state.insurers.filter(Boolean).sort().map(x=>`<option value="${esc(x)}"></option>`).join('');$('providerList').innerHTML=state.providers.filter(Boolean).sort().map(x=>`<option value="${esc(x)}"></option>`).join('')}
 function normalizeShortDate(value){let v=String(value||'').trim();if(!v)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;let m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})$/);if(!m)return '';let d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=2000;let dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return '';return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
@@ -335,7 +251,7 @@ function allPreviousInsuranceText(row){
  let previous=row.previousInsurance||row.last||'';
  if(previous){let year=currentYear-1,key=year+'|'+previous;if(!seen.has(key)){seen.add(key);history.push({year,value:previous})}}
  let y2025=row.insurance2025||row.y2025||'';
- if(y2025&&y2025<currentYear){let key='2025|'+y2025;if(!seen.has(key)){seen.add(key);history.push({year:2025,value:y2025})}}
+ if(y2025&&2025<currentYear){let key='2025|'+y2025;if(!seen.has(key)){seen.add(key);history.push({year:2025,value:y2025})}}
  history.sort((a,b)=>b.year-a.year);
  return history.map(x=>x.year+': '+x.value).join('\n');
 }
@@ -360,7 +276,7 @@ function expiryBuckets(){
   let missingFromAll=allUnique.filter(c=>!latestKeys.has(normCompany(c.company)));
   return {
     soon:valid.filter(r=>{let d=new Date(r.expiry+'T00:00:00');return d>=today&&d<=limit}).sort((a,b)=>a.expiry.localeCompare(b.expiry)),
-    expired:valid.filter(r=>{let d=new Date(r.expiry+'T00:00:00');return d<today}).sort((a,b)=>b.expiry.localeCompare(a.expiry)),
+    expired:valid.filter(r=>new Date(r.expiry+'T00:00:00')<today).sort((a,b)=>b.expiry.localeCompare(a.expiry)),
     missing:missingFromAll
   };
 }
@@ -369,7 +285,7 @@ function dashboardTypeLabel(type){return ({expiring:'تأمين ينتهي خل�
 function renderDashboardTiles(){let b=expiryBuckets();$('alertDaysLabel').textContent=Number(settings.alertDays)||90;$('expiringCount').textContent=b.soon.length;$('expiredCount').textContent=b.expired.length;$('customDashboardTiles').innerHTML=(settings.dashboardTiles||[]).map((t,i)=>({t,i})).filter(x=>x.t.visible!==false).map(({t,i})=>`<div class="card dashboard-card custom-dashboard-card" role="button" tabindex="0" data-custom-tile="${i}">${esc(t.title||dashboardTypeLabel(t.type))}<b>${dashboardMetric(t.type)}</b><span class="click-hint">${esc(dashboardTypeLabel(t.type))} — اضغط للتفاصيل</span></div>`).join('');document.querySelectorAll('[data-custom-tile]').forEach(el=>{let go=()=>openCustomTile(Number(el.dataset.customTile));el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()}})}
 function openCustomTile(index){let t=(settings.dashboardTiles||[])[index];if(!t)return;openDashboardRows(t.title||dashboardTypeLabel(t.type),rowsForDashboardType(t.type))}
 function rowsForDashboardType(type){let b=expiryBuckets();if(type==='expiring')return b.soon;if(type==='expired')return b.expired;if(type==='missingExpiry')return b.missing;if(type==='companies')return uniqueCompanies();if(type==='currentYear'){let y=String(new Date().getFullYear());return state.records.filter(r=>(r.createdAt||'').startsWith(y))}return state.records}
-function openDashboardRows(title,rows){let box=$('dashboardDetail');box.classList.remove('hidden');box.innerHTML=`<div class="panel-title-row"><h3>${esc(title)}</h3><button class="secondary" onclick="$('dashboardDetail').classList.add('hidden')">إغلاق</button></div><div>${table(rows)}</div>`;box.scrollIntoView({behavior:'smooth',block:'start'})}
+function openDashboardRows(title,rows){let box=$('dashboardDetail');box.classList.remove('hidden');box.innerHTML=`<div class="panel-title-row"><h3>${esc(title)}</h3><button class="secondary" onclick="$ ('dashboardDetail').classList.add('hidden')">إغلاق</button></div><div>${table(rows)}</div>`;box.scrollIntoView({behavior:'smooth',block:'start'})}
 function renderDashboardTileSettings(){let el=$('dashboardTileSettings');if(!el)return;let types=[['expiring','تأمين ينتهي خلال مدة التنبيه'],['expired','تأمينات منتهية'],['companies','إجمالي الشركات'],['insurers','عدد شركات التأمين'],['providers','عدد مقدمي الخدمة'],['missingExpiry','سجلات بدون تاريخ انتهاء'],['currentYear','تسجيلات السنة الحالية']];el.innerHTML=(settings.dashboardTiles||[]).length?`<div class="small">الخانات المضافة — يمكنك تعديل الاسم ونوع البيانات أو حذف الخانة:</div>`+(settings.dashboardTiles||[]).map((t,i)=>`<div class="panel" style="margin-top:8px;padding:12px"><div class="grid2"><div class="field"><label>اسم الخانة</label><input data-tile-title="${i}" value="${esc(t.title)}"></div><div class="field"><label>نوع البيانات</label><select data-tile-type="${i}">${types.map(([v,l])=>`<option value="${v}" ${t.type===v?'selected':''}>${l}</option>`).join('')}</select></div></div><label class="permission"><input type="checkbox" data-tile-visible="${i}" ${t.visible===false?"":"checked"}> إظهار الخانة في الصفحة الرئيسية</label><div class="row"><button class="secondary" type="button" data-save-tile="${i}">حفظ التعديل</button><button class="secondary" type="button" data-remove-tile="${i}">حذف الخانة</button></div></div>`).join(''):'<div class="small">لم تضف خانات مخصصة بعد.</div>';el.querySelectorAll('[data-save-tile]').forEach(btn=>btn.onclick=()=>{let i=Number(btn.dataset.saveTile),title=el.querySelector(`[data-tile-title="${i}"]`).value.trim(),type=el.querySelector(`[data-tile-type="${i}"]`).value;if(!title){msg('اسم الخانة مطلوب');return}settings.dashboardTiles[i]={...settings.dashboardTiles[i],title,type,visible:el.querySelector(`[data-tile-visible="${i}"]`).checked};persist();renderDashboardTileSettings();renderDashboardTiles();msg('تم تعديل الخانة')});el.querySelectorAll('[data-remove-tile]').forEach(btn=>btn.onclick=()=>{settings.dashboardTiles.splice(Number(btn.dataset.removeTile),1);persist();renderDashboardTileSettings();renderDashboardTiles();msg('تم حذف الخانة من الصفحة الرئيسية')})}
 $('addDashboardTile').onclick=()=>{let title=$('newTileTitle').value.trim(),type=$('newTileType').value;if(!title){msg('اكتب اسم الخانة أولًا');$('newTileTitle').focus();return}settings.dashboardTiles=settings.dashboardTiles||[];settings.dashboardTiles.push({id:Date.now(),title,type});$('newTileTitle').value='';persist();renderDashboardTileSettings();renderDashboardTiles();msg('تمت إضافة الخانة للصفحة الرئيسية')};
 function bindDashboard(){[['companyCard','companies'],['monthCard','month'],['insurerCard','insurers'],['providerCard','providers']].forEach(([id,type])=>{let el=$(id);el.onclick=()=>dashboardOpen(type);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')dashboardOpen(type)}});$('expiringCard').onclick=()=>openDashboardRows('الشركات التي ينتهي تأمينها خلال '+(Number(settings.alertDays)||90)+' يوم',expiryBuckets().soon);$('expiredCard').onclick=()=>openDashboardRows('الشركات ذات التأمين المنتهي',expiryBuckets().expired);$('expiringCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('expiringCard').click()};$('expiredCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('expiredCard').click()};$('latestLimit').onchange=render;$('exportLatest').onclick=()=>{let n=Number($('latestLimit').value||10),rows=newCompanyRegistrations().slice(0,n);if(!rows.length){msg('لا توجد شركات جديدة للتصدير');return}exportRows(rows,'latest_new_companies.xlsx')}}
@@ -457,7 +373,7 @@ $('excelFile').onchange=e=>{let file=e.target.files[0];if(!file)return;if(!accou
 function splitInsuranceHistory(value){let raw=String(value||'').trim();if(!raw)return {insurer:'',provider:''};let known=[...new Set([...(state.providers||[]),'NEXTCARE','GLOBEMED','MEDRIGHT','MEDNET','SEHAONE','OMEGA CARE','EGYCARE','INAYA','AXA','METLIFE','DMS'])].sort((a,b)=>b.length-a.length);let upper=raw.toUpperCase();for(let provider of known){let pu=String(provider).trim().toUpperCase();if(!pu)continue;let pos=upper.lastIndexOf(pu);if(pos>=0&&pos+pu.length===upper.length){let insurer=raw.slice(0,pos).replace(/[\s\-–—]+$/,'').trim();return {insurer:insurer||provider,provider:String(provider).trim()}}}let parts=raw.split(/\s*[-–—]\s*/).filter(Boolean);if(parts.length>1)return {insurer:parts.slice(0,-1).join(' - ').trim(),provider:parts.at(-1).trim()};return {insurer:raw,provider:''}}
 function addImportedHistory(company,value,year,currentExpiry){if(!value||!year)return false;let parsed=splitInsuranceHistory(value),monthDay=/^\d{4}-(\d{2})-(\d{2})$/.exec(String(currentExpiry||'')),expiry=`${year}-${monthDay?monthDay[1]:'12'}-${monthDay?monthDay[2]:'31'}`;let exists=(state.records||[]).some(r=>companyMatch(r.company,company)&&Number(String(r.expiry||'').slice(0,4))===Number(year));if(exists)return false;state.records.push({id:Date.now()+Math.random(),company,insurer:parsed.insurer,provider:parsed.provider,expiry,previousInsurance:'',insurance2025:'',notes:`سجل سنة ${year} مضاف من استيراد Excel`,createdAt:'',registrationType:'history',importedAt:new Date().toISOString(),createdBy:session||'import'});return true}
 $('confirmExcelImport').onclick=()=>{let selected=pendingExcelRows.filter(x=>x.selected).map(x=>x.idx);let approved=selected.map(i=>pendingExcelRows.find(x=>x.idx===i)).filter(Boolean);let historyRows=pendingExcelRows.filter(x=>x.valid&&(x.previousInsurance||x.insurance2025));if(!approved.length&&!historyRows.length){msg('لا توجد بيانات صالحة للحفظ');return}let added=0,updated=0,historyAdded=0;approved.forEach(x=>{if(x.status==='new'||x.status==='renewal'){let rec={id:Date.now()+Math.random(),company:x.company,insurer:x.insurer,provider:x.provider,expiry:x.expiry,previousInsurance:x.previousInsurance||'',insurance2025:x.insurance2025||'',notes:'',createdAt:new Date().toISOString().slice(0,10),registrationType:x.status==='new'?'new':'renewal'};state.records.unshift(rec);added++}else if(x.status==='update'&&x.existing){x.existing.insurer=x.insurer;x.existing.provider=x.provider;x.existing.previousInsurance=x.previousInsurance||'';x.existing.insurance2025=x.insurance2025||'';x.existing.updatedAt=new Date().toISOString();x.existing.updatedBy=session||'import';updated++}if(x.insurer&&!state.insurers.some(i=>normVal(i)===normVal(x.insurer)))state.insurers.push(x.insurer);if(x.provider&&!state.providers.some(p=>normVal(p)===normVal(x.provider)))state.providers.push(x.provider)});historyRows.forEach(x=>{let currentYear=Number(String(x.expiry||'').slice(0,4));if(x.previousInsurance&&currentYear&&addImportedHistory(x.company,x.previousInsurance,currentYear-1,x.expiry))historyAdded++;if(x.insurance2025&&addImportedHistory(x.company,x.insurance2025,2025,x.expiry))historyAdded++});pendingExcelRows=[];excelReviewMode='all';$('excelFile').value='';$('excelActions').classList.add('hidden');$('excelSummary').innerHTML='';$('excelPreview').innerHTML='';persist();fillSelects();render();msg(`تم حفظ ${added} سجل جديد / تجديد، وتحديث ${updated} سجل حالي، وإضافة ${historyAdded} سجل للسنوات السابقة دون الحاجة لاعتماد التعديلات الحالية`);openView('records')};
-$('loginBtn').onclick=()=>{let username=$('loginUser').value.trim().toLowerCase(),password=$('password').value;let found=Object.entries(accounts).find(([id,a])=>(a.username||id).toLowerCase()===username);if(!found||String(found[1].password||'1234')!==password){alert('اسم المستخدم أو الرقم السري غير صحيح');return}session=found[0];if(accounts[session].status==='disabled'){alert('هذا الحساب موقوف');return}$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');applyPermissions();let a=accounts[session];if(a.accessScope==='selected_providers'){let names=(a.allowedProviders||[]).join('، ')||'لا يوجد';let role=$('currentRole');role.textContent+=' | النطاق: '+names;let pc=$('providerCard');if(pc)pc.classList.add('hidden')}bindDashboard();render()};$('changeMyPasswordBtn').onclick=()=>{let a=session&&accounts[session];if(!a){alert('سجل الدخول أولاً');return}let oldPass=prompt('اكتب الرقم السري الحالي');if(oldPass===null)return;if(String(a.password||'1234')!==oldPass){alert('الرقم السري الحالي غير صحيح');return}let newPass=prompt('اكتب الرقم السري الجديد (6 خانات على الأقل)');if(newPass===null)return;newPass=String(newPass).trim();if(newPass.length<6){alert('الرقم السري الجديد يجب أن يكون 6 خانات على الأقل');return}if(newPass===oldPass){alert('اكتب رقمًا سريًا جديدًا مختلفًا عن الحالي');return}let confirmPass=prompt('اكتب الرقم السري الجديد مرة أخرى');if(confirmPass===null)return;if(newPass!==confirmPass){alert('الرقمان السريان غير متطابقين');return}a.password=newPass;localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts));alert('تم تغيير الرقم السري وحفظه على Supabase. استخدم الرقم الجديد في الدخول القادم')};$('logoutBtn').onclick=()=>location.reload();
+$('loginBtn').onclick=()=>{let username=$('loginUser').value.trim().toLowerCase(),password=$('password').value;let found=Object.entries(accounts).find(([id,a])=>(a.username||id).toLowerCase()===username);if(!found||String(found[1].password||'1234')!==password){alert('اسم المستخدم أو الرقم السري غير صحيح');return}session=found[0];if(accounts[session].status==='disabled'){alert('هذا الحساب موقوف');return}$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');applyPermissions();let a=accounts[session];if(a.accessScope==='selected_providers'){let names=(a.allowedProviders||[]).join('، ')||'لا يوجد';let role=$('currentRole');role.textContent+=' | النطاق: '+names;let pc=$('providerCard');if(pc)pc.classList.add('hidden')}bindDashboard();render()};$('logoutBtn').onclick=()=>location.reload();
 const AUTO_BACKUP_KEY='insuranceRegistryAutoBackup';const AUTO_BACKUP_PREF='insuranceRegistryAutoBackupEnabled';
 function makeBackupPayload(){return {app:'insurance-registry',formatVersion:2,exportedAt:new Date().toISOString(),state,settings,accounts}}
 function updateAutoBackupStatus(){let el=$('autoBackupStatus');if(!el)return;let raw=localStorage.getItem(AUTO_BACKUP_KEY);if(!raw){el.textContent='لم يتم إنشاء نسخة تلقائية بعد.';return}try{let b=JSON.parse(raw),d=new Date(b.exportedAt);el.textContent='آخر نسخة تلقائية: '+d.toLocaleString('ar-EG')+' - عدد السجلات: '+((b.state&&b.state.records)||[]).length}catch(e){el.textContent='تعذر قراءة النسخة التلقائية الحالية.'}}
@@ -466,7 +382,7 @@ function startAutoBackup(){let enabled=localStorage.getItem(AUTO_BACKUP_PREF)!==
 function downloadBackup(){let payload=makeBackupPayload();let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'}),a=document.createElement('a'),stamp=new Date().toISOString().slice(0,10);a.href=URL.createObjectURL(blob);a.download='insurance_registry_backup_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);msg('تم تنزيل النسخة الاحتياطية بنجاح')}
 $('downloadBackupBtn').onclick=downloadBackup;
 $('autoBackupEnabled').onchange=e=>{localStorage.setItem(AUTO_BACKUP_PREF,String(e.target.checked));if(e.target.checked){createAutoBackup();msg('تم تشغيل النسخ الاحتياطي التلقائي كل 15 دقيقة')}else msg('تم إيقاف النسخ الاحتياطي التلقائي')};
-$('restoreAutoBackupBtn').onclick=()=>{try{let data=JSON.parse(localStorage.getItem(AUTO_BACKUP_KEY)||'null');if(!data||!data.state||!Array.isArray(data.state.records))throw new Error('missing');if(!confirm('سيتم استبدال البيانات الحالية بآخر نسخة تلقائية. هل تريد المتابعة؟'))return;state=data.state;settings=data.settings||settings;state.companyProfiles=state.companyProfiles||{};state.archivedRecords=Array.isArray(data.state.archivedRecords)?data.state.archivedRecords:[];if(data.accounts&&typeof data.accounts==='object'){Object.keys(accounts).forEach(k=>delete accounts[k]);Object.assign(accounts,data.accounts);localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts))}persist();fillSelects();applySettingsToUI();renderPermissionUsers();render();msg('تمت استعادة آخر نسخة تلقائية بنجاح')}catch(e){msg('لا توجد نسخة تلقائية صالحة للاستعادة')}};
+$('restoreAutoBackupBtn').onclick=()=>{try{let data=JSON.parse(localStorage.getItem(AUTO_BACKUP_KEY)||'null');if(!data||!data.state||!Array.isArray(data.state.records))throw new Error('missing');if(!confirm('سيتم استبدال البيانات الحالية بآخر نسخة تلقائية. هل تريد المتابعة؟'))return;state=data.state;settings=data.settings||settings;state.companyProfiles=state.companyProfiles||{};state.archivedRecords=Array.isArray(state.archivedRecords)?state.archivedRecords:[];if(data.accounts&&typeof data.accounts==='object'){Object.keys(accounts).forEach(k=>delete accounts[k]);Object.assign(accounts,data.accounts);localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts))}persist();fillSelects();applySettingsToUI();renderPermissionUsers();render();msg('تمت استعادة آخر نسخة تلقائية بنجاح')}catch(e){msg('لا توجد نسخة تلقائية صالحة للاستعادة')}};
 $('restoreBackupFile').onchange=async e=>{let file=e.target.files&&e.target.files[0];if(!file)return;try{let data=JSON.parse(await file.text()),supportedApps=['insurance-registry','insuranceTrial'];if(!data||!supportedApps.includes(data.app)||!data.state||!Array.isArray(data.state.records))throw new Error('invalid');if(!confirm('سيتم استبدال البيانات الحالية ببيانات النسخة الاحتياطية. هل تريد المتابعة؟')){e.target.value='';return}let restoredState=data.state;restoredState.insurers=Array.isArray(restoredState.insurers)?restoredState.insurers:[];restoredState.providers=Array.isArray(restoredState.providers)?restoredState.providers:[];restoredState.companyProfiles=restoredState.companyProfiles||{};restoredState.archivedRecords=Array.isArray(restoredState.archivedRecords)?restoredState.archivedRecords:[];restoredState.records=restoredState.records.map((r,i)=>({id:r.id||Date.now()+i,company:String(r.company||'').trim(),insurer:String(r.insurer||'').trim(),provider:String(r.provider||'').trim(),expiry:r.expiry||'',last:r.last||'',y2025:r.y2025||'',notes:r.notes||'',createdAt:r.createdAt||new Date().toISOString().slice(0,10),createdBy:r.createdBy||'restored'}));state=restoredState;settings=data.settings||settings;if(data.accounts&&typeof data.accounts==='object'){Object.keys(accounts).forEach(k=>delete accounts[k]);Object.assign(accounts,data.accounts);localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts))}persist();fillSelects();applySettingsToUI();renderPermissionUsers();render();let source=data.app==='insuranceTrial'?'القديمة':'الجديدة';msg(`تمت استعادة النسخة الاحتياطية ${source} بنجاح: ${state.records.length} سجل`)}catch(err){console.error(err);msg('تعذر الاستعادة: الملف ليس نسخة احتياطية مدعومة أو أن بيانات السجلات غير صالحة')}e.target.value=''};
 $('insurer').onchange=()=>$('newInsurerBox').classList.toggle('hidden',$('insurer').value!=='__other__');$('provider').onchange=()=>$('newProviderBox').classList.toggle('hidden',$('provider').value!=='__other__');function renameMaster(type,oldName){if(!session||!(['admin','super_admin'].includes(accounts[session].role)||accounts[session].manageMasters)){msg('ليس لديك صلاحية تعديل القوائم');return}let label=type==='insurer'?'شركة التأمين':'مقدم الخدمة',list=type==='insurer'?state.insurers:state.providers;let entered=prompt('اكتب الاسم الجديد لـ '+label,oldName);if(entered===null)return;let newName=entered.trim();if(!newName){msg('الاسم لا يمكن أن يكون فارغًا');return}if(newName===oldName){return}let existing=list.find(x=>String(x).toLocaleLowerCase()===newName.toLocaleLowerCase()&&x!==oldName);if(existing&&!confirm('الاسم موجود بالفعل. سيتم دمج السجلات تحت الاسم الموجود: '+existing+'، هل تريد المتابعة؟'))return;let finalName=existing||newName;list=list.filter(x=>x!==oldName);if(!list.some(x=>String(x).toLocaleLowerCase()===finalName.toLocaleLowerCase()))list.push(finalName);if(type==='insurer')state.insurers=list;else state.providers=list;state.records.forEach(r=>{if(type==='insurer'&&r.insurer===oldName)r.insurer=finalName;if(type==='provider'&&r.provider===oldName)r.provider=finalName});if(type==='insurer'&&$('insurer').value===oldName)$('insurer').value=finalName;if(type==='provider'&&$('provider').value===oldName)$('provider').value=finalName;persist();render();msg('تم تعديل '+label+' وتحديث كل السجلات المرتبطة بها')}function deleteMaster(type,name){if(!session||!(['admin','super_admin'].includes(accounts[session].role)||accounts[session].manageMasters)){msg('ليس لديك صلاحية حذف عناصر القوائم');return}let label=type==='insurer'?'شركة التأمين':'مقدم الخدمة',list=type==='insurer'?state.insurers:state.providers;if(!list.includes(name))return;let used=state.records.filter(r=>(type==='insurer'?r.insurer:r.provider)===name).length;let warning=used?`\n\nهذا الاسم مرتبط بـ ${used} سجل. سيتم حذفه من قائمة الاختيارات فقط، مع الاحتفاظ باسمه داخل السجلات القديمة دون تغيير.`:'\n\nهل تريد حذف هذا الاسم من القائمة؟';if(!confirm('هل أنت متأكد من حذف '+label+' «'+name+'»؟'+warning))return;if(type==='insurer')state.insurers=state.insurers.filter(x=>x!==name);else state.providers=state.providers.filter(x=>x!==name);if(type==='insurer'&&$('insurer').value===name)$('insurer').value='';if(type==='provider'&&$('provider').value===name)$('provider').value='';persist();render();msg('تم حذف '+label+' من القائمة مع الاحتفاظ بالسجلات القديمة')}document.addEventListener('click',e=>{let b=e.target.closest('.master-edit');if(b){renameMaster(b.dataset.masterType,b.dataset.masterName);return}let d=e.target.closest('.master-delete');if(d)deleteMaster(d.dataset.masterType,d.dataset.masterName)});
 function addMaster(type){let input=type==='insurer'?$('newInsurer'):$('newProvider'),v=input.value.trim(),list=type==='insurer'?state.insurers:state.providers;if(!v)return;if(!list.some(x=>x.toLowerCase()===v.toLowerCase()))list.push(v);fillSelects();$(type).value=v;$(type==='insurer'?'newInsurerBox':'newProviderBox').classList.add('hidden');input.value='';render();msg('تمت إضافة الاسم للقائمة')} $('addInsurerQuick').onclick=()=>addMaster('insurer');$('addProviderQuick').onclick=()=>addMaster('provider');
@@ -477,6 +393,7 @@ function clearCompanyDependentFields(){
 }
 $('company').addEventListener('input',()=>{
  let name=$('company').value.trim();
+ // بمجرد مسح اسم الشركة أو بدء كتابة اسم مختلف، امسح بيانات الشركة السابقة لمنع الحفظ بالخطأ
  if(!name||!companyRows(name).length)clearCompanyDependentFields();
 });
 $('company').addEventListener('change',()=>{let name=$('company').value.trim(),rows=companyRows(name);if(!rows.length){$('company').dataset.existing='';$('saveBtn').textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('expiry').value='';$('notes').value='';return}let latest=rows.find(r=>r.expiry)||rows[0];$('company').dataset.existing='1';$('insurer').value=latest.insurer||'';$('provider').value=latest.provider||'';$('notes').value=latest.notes||'';$('expiry').value=latest.expiry||'';$('saveBtn').textContent='حفظ التجديد الجديد';msg('تم تحميل بيانات الشركة المسجلة. يمكنك تعديلها قبل حفظ التجديد.')});$('saveBtn').onclick = async () => {
@@ -577,6 +494,7 @@ $('periodBtn').onclick=()=>{
   const dateType=$('periodDateType').value||'expiry';
   const source=visibleRecords();
 
+  // 1. البحث بتاريخ انتهاء التأمين: يعتمد على السجل الحالي فقط لكل شركة (وليس السجلات التاريخية القديمة)
   if(dateType==='expiry'){
     const latest=latestRecordPerCompany(source);
     const rows=latest.filter(r=>{
@@ -589,6 +507,7 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
+  // 2. البحث بتاريخ التسجيل (كل الإضافات والتجديدات الفعلية المسجلة في الفترة)
   if(dateType==='createdAt'){
     const rows=source.filter(r=>{
       if(r.registrationType==='history')return false;
@@ -602,6 +521,7 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
+  // 3. الإضافات الجديدة فقط: شركة أُضيفت لأول مرة فقط (وليست شركة قديمة تم تجديد أو تحديث تاريخها التأميني)
   const getNewAdditionIds = () => {
     const groups=new Map();
     for(const r of source){
@@ -634,6 +554,7 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
+  // 4. السجلات المحدثة فقط = (كل السجلات في تاريخ التسجيل) مطروحًا منها (كل السجلات الخاصة بالشركات التي أضيفت لأول مرة في نفس الفترة)
   if(dateType==='updatedAt'){
     const newAdditionIds = getNewAdditionIds();
     const newAdditionCompanies = new Set();
@@ -672,10 +593,12 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
     }
 
     try {
+        // 1. تجهيز الشيت بالترتيب المطلوب
         let data = [
             ["الشركة", "شركة التأمين ومقدم الخدمة", "تاريخ الانتهاء", "كل التأمينات السابقة", "تاريخ التسجيل", "ملاحظات"]
         ];
 
+        // تجميع السجلات لكل شركة مسبقًا لتسريع التصدير لـ 4000+ شركة بدون تهنيج
         let recordsByCompany = {};
         (state.records || []).forEach(r => {
             let k = normCompany(r.company);
@@ -733,6 +656,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
         }
 
         if (id === 'recordsResults') {
+            // في قسم "كل السجلات": تصدير كل الشركات بالكامل (مع احترام البحث الحالي إن وجد)
             let vr = visibleRecords();
             let q = ($('search')?.value || '').trim().toLowerCase();
             let allLatest = latestRecordPerCompany(vr).filter(r =>
@@ -750,6 +674,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
                 data.push(buildRowFromRecord(r));
             });
         } else {
+            // باقي الأقسام (مثل البحث بالفترة): تصدير الصفوف الظاهرة في الجدول
             let table = area.querySelector('table');
             let headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
 
@@ -808,15 +733,16 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
             });
         }
 
+        // إنشاء الشيت وتنسيق عرض الأعمدة
         let ws = XLSX.utils.aoa_to_sheet(data);
         
         ws['!cols'] = [
-            { wch: 35 },
-            { wch: 35 },
-            { wch: 15 },
-            { wch: 45 },
-            { wch: 15 },
-            { wch: 30 }
+            { wch: 35 }, // عرض عمود الشركة
+            { wch: 35 }, // عرض عمود التأمين والخدمة
+            { wch: 15 }, // عرض عمود تاريخ الانتهاء
+            { wch: 45 }, // عرض عمود التأمينات السابقة
+            { wch: 15 }, // عرض عمود تاريخ التسجيل
+            { wch: 30 }  // عرض عمود الملاحظات
         ];
 
         let wb = XLSX.utils.book_new();
@@ -868,7 +794,7 @@ function renderSelectedCompaniesChips(){
  box.style.display='flex';
  box.style.flexDirection='column';
  box.style.alignItems='stretch';
- box.innerHTML='<div class="small" style="font-weight:700;color:#0f5b5b;margin-bottom:6px">الشركات المحددة حاليًا وبياناتها:</div><div style="overflow:auto;border:1px solid #cbd5e1;border-radius:12px"><table style="margin:0;width:100%"><thead><tr><th>الشركة</th><th>شركة التأمين</th><th>مقدم الخدمة</th><th>تاريخ الانتهاء</th><th>تاريخ التسجيل</th><th>ملاحظات</th><th>إزالة</th></tr></thead><tbody>'+items.map(name=>{
+ box.innerHTML='<div class="small" style="font-weight:700;color:#0f5b5b;margin-bottom:6px">الشركات المحددة حاليًا وبياناتها:</div><div style="overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:12px"><table style="margin:0;width:100%"><thead><tr><th>الشركة</th><th>شركة التأمين</th><th>مقدم الخدمة</th><th>تاريخ الانتهاء</th><th>تاريخ التسجيل</th><th>ملاحظات</th><th>إزالة</th></tr></thead><tbody>'+items.map(name=>{
   let rec=findSelectedCompanyRecord(name)||{company:name,insurer:'',provider:'',expiry:'',createdAt:'',notes:''};
   let enc=encodeURIComponent(name);
   return `<tr><td><button type="button" class="company-link" data-company="${esc(rec.company||name)}">${esc(rec.company||name)}</button></td><td><span class="pill">${esc(rec.insurer||'—')}</span></td><td><span class="pill">${esc(rec.provider||'—')}</span></td><td>${esc(rec.expiry||'—')}</td><td>${esc(rec.createdAt||'—')}</td><td>${esc(rec.notes||'—')}</td><td><button type="button" class="remove-selected-chip" data-company="${enc}" title="إزالة من التحديد" style="border:0;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:4px 9px;cursor:pointer;font-weight:700">× إزالة</button></td></tr>`;
@@ -893,6 +819,7 @@ function enhanceCompanyMergeTable(){
  updateMergeSelectedCount();
 }
 
+// دالة الدمج الاحترافية (تشتغل على الجداول الجديدة)
 async function mergeSelectedCompanies() {
     if (!canMergeCompanies()) { msg('ليس لديك صلاحية دمج الشركات'); return }
     let names = [...selectedCompaniesForMerge];
@@ -908,11 +835,13 @@ async function mergeSelectedCompanies() {
     if(btn) { btn.innerText = 'جاري الدمج...'; btn.disabled = true; }
 
     try {
+        // جلب الـ IDs للشركات المحددة
         const { data: comps, error: findErr } = await sb.from('tc_companies').select('id').in('company_name', names);
         if (findErr || !comps || comps.length === 0) throw new Error('لم يتم العثور على الشركات');
 
         const idsToMerge = comps.map(c => c.id);
 
+        // نداء دالة الدمج في سوبابيز
         const { error } = await sb.rpc('merge_companies_secure', {
             company_ids: idsToMerge,
             target_name: target
@@ -922,6 +851,7 @@ async function mergeSelectedCompanies() {
         msg('تم دمج الشركات بنجاح في قاعدة البيانات');
         selectedCompaniesForMerge.clear();
         
+        // تحديث الشاشة
         await loadCloud();
         render();
 
@@ -932,6 +862,7 @@ async function mergeSelectedCompanies() {
     }
 }
 
+// دالة الأرشفة الاحترافية
 async function archiveSelectedCompanies() {
     if (!canMergeCompanies() || !accounts[session].archive) { msg('ليس لديك صلاحية أرشفة الشركات'); return }
     let names = [...selectedCompaniesForMerge];
@@ -952,6 +883,7 @@ async function archiveSelectedCompanies() {
     }
 }
 
+// دالة الحذف النهائي الاحترافية
 async function deleteSelectedCompanies() {
     let a = session && accounts[session];
     if (!(session === 'admin' || (a && a.role === 'admin'))) { msg('الحذف النهائي متاح لمدير النظام فقط'); return }
@@ -961,6 +893,7 @@ async function deleteSelectedCompanies() {
     if (!confirm('تحذير: سيتم حذف ' + names.length + ' شركة وكل سجلاتها نهائيًا. هل تريد التأكيد؟')) { msg('تم إلغاء الحذف النهائي'); return }
 
     try {
+        // الحذف من جدول الشركات (بسبب ON DELETE CASCADE هيحذف السجلات المرتبطة)
         const { error } = await sb.from('tc_companies').delete().in('company_name', names);
         if (error) throw error;
         
@@ -972,7 +905,6 @@ async function deleteSelectedCompanies() {
         alert('حدث خطأ أثناء الحذف: ' + err.message);
     }
 }
-
 // زر رجوع عام يحفظ ترتيب الصفحات المفتوحة داخل البرنامج
 (function(){
  let pageHistory=[],navigatingBack=false;
@@ -1375,7 +1307,7 @@ async function loadCloud(options={}) {
   })();
   return window.__tcLoadPromise;
 }
-
+// تحديث تلقائي عند تغيير البيانات من أي مستخدم بدون Refresh يدوي.
 let tcRealtimeTimer=null;
 function scheduleRealtimeReload(){
   clearTimeout(tcRealtimeTimer);
@@ -1404,15 +1336,18 @@ loginBtn.onclick = async () => {
         const u = String(document.getElementById('loginUser')?.value || '').trim(), pw = String(document.getElementById('password')?.value || '');
         if (!u || !pw) throw Error('اكتب اسم المستخدم والرقم السري');
 
+        // 1. التحقق من المستخدم والباسورد (سريع جداً)
         const { data, error } = await sb.auth.signInWithPassword({ email: emailFor(u), password: pw });
         if (error) throw error;
 
+        // 2. جلب البروفايل والصلاحيات (سريع جداً)
         const p = await profileFor(data.user.id);
         if (p.status === 'disabled') {
             await sb.auth.signOut();
             throw Error('هذا الحساب موقوف');
         }
 
+        // 3. الدخول للبرنامج فوراً (حتى لو البيانات لسه بتتحمل)
         session = data.user.id;
         accounts[data.user.id] = accountFromProfile(p);
         document.getElementById('loginScreen').classList.add('hidden');
@@ -1428,8 +1363,9 @@ loginBtn.onclick = async () => {
         }
         
         bindDashboard();
-        render();
+        render(); // عرض البيانات القديمة لو موجودة فوراً
 
+        // 4. تحميل أحدث بيانات من السيرفر وتحديث الشاشة فوراً
         loginBtn.innerText = 'جاري تحميل البيانات...';
         const cached = await tcIdbGet('normalized_snapshot');
         if(cached && Array.isArray(cached.companies) && Array.isArray(cached.records)){
@@ -1441,6 +1377,7 @@ loginBtn.onclick = async () => {
         }
 
     } catch (e) {
+        // لو حصل خطأ، نرجع شاشة الدخول
         document.getElementById('loginScreen').classList.remove('hidden');
         document.getElementById('app').classList.add('hidden');
         alert(e.message === 'Invalid login credentials' ? 'اسم المستخدم أو الرقم السري غير صحيح' : e.message);
@@ -1450,7 +1387,6 @@ loginBtn.onclick = async () => {
     }
 };
 logoutBtn.onclick=async()=>{await sb.auth.signOut();location.reload()};
-changeMyPasswordBtn.classList.remove('nav');
 changeMyPasswordBtn.onclick=async()=>{let p=prompt('اكتب الرقم السري الجديد (8 خانات على الأقل)');if(p===null)return;if(p.length<8){alert('الرقم السري يجب أن يكون 8 خانات على الأقل');return}let c=prompt('اكتب الرقم السري الجديد مرة أخرى');if(c!==p){alert('الرقمان غير متطابقين');return}const {error}=await sb.auth.updateUser({password:p});if(error)alert(error.message);else alert('تم تغيير الرقم السري. الرقم الجديد لا يظهر للمدير')};
 async function invoke(name,body){const {data,error}=await sb.functions.invoke(name,{body});if(error){let detail='';try{detail=await error.context.json()}catch(e){}throw Error((detail&&detail.error)||error.message||'تعذر تنفيذ Edge Function')}if(data&&data.error)throw Error(data.error);return data}
 addTrialUser.onclick=async()=>{try{let username=(prompt('اسم المستخدم للدخول')||'').trim().toLowerCase();if(!username)return;let password=prompt('رقم سري مؤقت (8 خانات على الأقل)')||'';if(password.length<8)throw Error('الرقم السري المؤقت يجب أن يكون 8 خانات على الأقل');let display_name=prompt('الاسم الظاهر')||username;const created=await invoke('admin-users',{action:'create',username,password,display_name});
@@ -1459,6 +1395,7 @@ accounts[created.user_id]={name:display_name,username,role:'viewer',status:'acti
 renderPermissionUsers();permissionUser.value=created.user_id;renderPermissionEditor();
 alert('تم إنشاء المستخدم. حدّد مقدمي الخدمة والصلاحيات ثم اضغط حفظ الصلاحيات');
 setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
+  // Users page reads Supabase profiles only. Passwords never reach the browser.
   async function refreshAuthUsers(){
     if(!session||!accounts[session]?.manageUsers)return;
     const {data,error}=await sb.from('profiles').select('*').order('created_at');
@@ -1474,6 +1411,7 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
     select.value=accounts[current]?current:(accounts[session]?session:(Object.keys(accounts)[0]||''));
     renderPermissionEditor();
   };
+  // Refresh users automatically whenever the Users page is opened.
   document.querySelectorAll('.nav[data-view="users"]').forEach(btn=>{
     const previousHandler=btn.onclick;
     btn.onclick=async function(event){
@@ -1529,11 +1467,13 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
 window.addEventListener('load', () => {
     const oldDaysInput = document.getElementById('alertDays');
     if (oldDaysInput && !document.getElementById('alertDaysMin')) {
+        // 1. هنخفي الخانة القديمة بتاعة (90 يوم) عشان منتلخبطش
         const oldDiv = oldDaysInput.closest('.field');
         if (oldDiv) oldDiv.style.display = 'none';
 
+        // 2. هنضيف الخانات الجديدة (من وإلى والإيميل)
         const newFields = document.createElement('div');
-        newFields.className = 'grid2';
+        newFields.className = 'grid2'; // عشان يظهروا جنب بعض
         newFields.innerHTML = `
             <div class="field"><label>تنبيه للشركات اللي هتنتهي خلال (من) أيام</label><input id="alertDaysMin" type="number" min="1" max="365" value="30"></div>
             <div class="field"><label>إلى (أيام)</label><input id="alertDaysMax" type="number" min="1" max="365" value="60"></div>
@@ -1545,6 +1485,7 @@ window.addEventListener('load', () => {
         emailDiv.innerHTML = '<label>إيميل استقبال التنبيهات (Gmail)</label><input id="alertEmail" type="email" placeholder="example@gmail.com">';
         newFields.after(emailDiv);
 
+        // 3. تعديل زرار الحفظ عشان يقرأ الرقمين الجداد
         const saveBtn = document.getElementById('saveSettings');
         if (saveBtn) {
             const newSaveBtn = saveBtn.cloneNode(true);
@@ -1572,6 +1513,7 @@ window.addEventListener('load', () => {
             });
         }
 
+        // 4. تحميل البيانات المحفوظة لما نفتح الإعدادات
         const navSettings = document.querySelector('.nav[data-view="settings"]');
         if (navSettings) {
             navSettings.addEventListener('click', () => {
@@ -1641,7 +1583,7 @@ function renderAudit(){
 }
 function installUI(){if(el('notifications'))return;
   const aside=document.querySelector('#app > aside');const logout=el('logoutBtn');const bell=document.createElement('button');bell.id='notificationBell';bell.type='button';bell.className='secondary notification-bell';bell.innerHTML='🔔 <span class="bell-label">الإشعارات</span> <span id="notificationBadge" class="notification-badge hidden">0</span>';document.getElementById('app').appendChild(bell);bell.onclick=()=>{openView('notifications');renderNotifications()};
-  const auditBtn=document.createElement('button');auditBtn.className='nav admin-nav';auditBtn.dataset.view='audit';auditBtn.textContent='سجل النشاط';aside.insertBefore(auditBtn,logout);auditBtn.onclick=async()=>{openView('audit');const old=auditBtn.textContent;auditBtn.disabled=true;auditBtn.textContent='جاري التحميل...';try{const client=window.authClient||window.sb;const {data,error}=await client.from('tc_audit_logs').select('id,user_id,username_snapshot,action,entity_type,entity_name,new_values,metadata,created_at').order('created_at',{ascending:false}).limit(1000);if(error)throw error;state.auditLog=(data||[]).map(x=>({id:x.id,userId:x.user_id,username:x.username_snapshot,displayName:x.metadata?.display_name||x.username_snapshot||'النظام',action:x.action,entityType:x.entity_type,entityName:x.entity_name,details:x.new_values||x.metadata||{},at:x.created_at,created_at:x.created_at}));renderAudit()}catch(e){console.error(e);renderAudit();alert('تعذر تحديث سجل النشاط: '+e.message)}finally{auditBtn.disabled=false;auditBtn.textContent=old}};
+  const auditBtn=document.createElement('button');auditBtn.className='nav admin-nav';auditBtn.dataset.view='audit';auditBtn.textContent='سجل النشاط';if(logout)aside.insertBefore(auditBtn,logout);else aside.appendChild(auditBtn);auditBtn.onclick=async()=>{openView('audit');const old=auditBtn.textContent;auditBtn.disabled=true;auditBtn.textContent='جاري التحميل...';try{const client=window.authClient||window.sb;const {data,error}=await client.from('tc_audit_logs').select('id,user_id,username_snapshot,action,entity_type,entity_name,new_values,metadata,created_at').order('created_at',{ascending:false}).limit(1000);if(error)throw error;state.auditLog=(data||[]).map(x=>({id:x.id,userId:x.user_id,username:x.username_snapshot,displayName:x.metadata?.display_name||x.username_snapshot||'النظام',action:x.action,entityType:x.entity_type,entityName:x.entity_name,details:x.new_values||x.metadata||{},at:x.created_at,created_at:x.created_at}));renderAudit()}catch(e){console.error(e);renderAudit();alert('تعذر تحديث سجل النشاط: '+e.message)}finally{auditBtn.disabled=false;auditBtn.textContent=old}};
   const main=document.querySelector('#app > main');main.insertAdjacentHTML('beforeend',`<section id="notifications" class="view"><div class="panel"><div class="panel-title-row"><h3>إشعاراتي</h3><button id="markAllNotifications" class="secondary">تعليم الكل كمقروء</button> <button id="deleteReadNotifications" class="secondary" style="color:#b91c1c;border-color:#fecaca">حذف المقروءة</button></div><div id="notificationResults"></div></div></section><section id="audit" class="view"><div class="panel"><div class="panel-title-row"><div><h3>سجل نشاط المستخدمين</h3><div class="small">يعرض آخر 1000 حركة مسجلة داخل البرنامج</div></div><input id="auditSearch" placeholder="بحث بالمستخدم أو الإجراء أو الشركة" style="max-width:340px"></div><div id="auditResults"></div></div></section>`);
   el('markAllNotifications').onclick=()=>{dueNotifications().forEach(n=>n.readAt=nowIso());persist();renderNotifications();updateBell()};el('deleteReadNotifications').onclick=()=>{const ids=new Set(dueNotifications().filter(n=>n.readAt).map(n=>n.id));if(!ids.size){alert('لا توجد إشعارات مقروءة للحذف');return}if(!confirm('حذف كل الإشعارات المقروءة؟'))return;state.notifications=state.notifications.filter(n=>!ids.has(n.id));persist();renderNotifications();updateBell()};el('auditSearch').oninput=renderAudit;
   const profilePanel=el('profileNotes')?.closest('.panel');if(profilePanel)profilePanel.insertAdjacentHTML('beforeend',`<div id="companyReminderBox" class="reminder-box"><h4>🔔 تنبيه شخصي لهذه الشركة</h4><label class="permission"><input id="companyReminderEnabled" type="checkbox"> تفعيل التنبيه لي أنا فقط</label><div class="grid2"><div class="field"><label>التاريخ والوقت</label><input id="companyReminderAt" type="datetime-local"></div><div class="field"><label>نص الإشعار</label><textarea id="companyReminderText" placeholder="يُستخدم نص ملاحظات الشركة تلقائيًا ويمكن تعديله"></textarea></div></div><button id="saveCompanyReminder" class="primary" type="button">حفظ التنبيه</button><div id="companyReminderStatus" class="reminder-status"></div></div>`);el('saveCompanyReminder').onclick=saveReminder;
@@ -1751,7 +1693,7 @@ function current(){ensure();return state.companyTracking.find(x=>x.userId===Stri
 function loadBox(){if(!q('companyTrackingBox')||!activeCompany)return;const x=current();q('companyFollowStatus').value=x?.status||'لم يبدأ';q('companyFollowNote').value=x?.note||'';q('companyFollowUpdated').textContent=x?.updatedAt?`آخر تحديث: ${new Date(x.updatedAt).toLocaleString('ar-EG')}`:'لم يتم تحديد حالة متابعة لهذه الشركة.'}
 function save(){if(!activeCompany)return;ensure();const a=me(),status=q('companyFollowStatus').value,note=q('companyFollowNote').value.trim();let x=current();const old=x?.status||'لم يبدأ';if(!x){x={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),company:activeCompany,userId:a.userId,username:a.username,displayName:a.displayName,createdAt:new Date().toISOString()};state.companyTracking.push(x)}Object.assign(x,{status,note,updatedAt:new Date().toISOString(),username:a.username,displayName:a.displayName});persist();if(typeof addAudit==='function')addAudit('تغيير حالة متابعة شركة','company',activeCompany,{from:old,to:status,note});loadBox();renderTaskCenter();msg('تم حفظ حالة المتابعة الشخصية')}
 function renderTaskCenter(){const root=q('taskCenterResults');if(!root)return;const rows=myRows(),shown=selectedStatus==='الكل'?rows:rows.filter(x=>x.status===selectedStatus);const counts=Object.fromEntries(statuses.map(s=>[s,rows.filter(x=>x.status===s).length]));q('taskSummary').innerHTML=[['الكل',rows.length],...statuses.map(s=>[s,counts[s]])].map(([s,n])=>`<button data-task-filter="${clean(s)}" class="${selectedStatus===s?'active':''}"><span>${clean(s)}</span><b>${n}</b></button>`).join('');q('taskSummary').querySelectorAll('[data-task-filter]').forEach(b=>b.onclick=()=>{selectedStatus=b.dataset.taskFilter;renderTaskCenter()});root.innerHTML=shown.length?`<div class="task-grid">${shown.map(x=>`<div class="task-card"><span class="task-chip">${clean(x.status)}</span><h4>${clean(x.company)}</h4><div>${clean(x.note||'لا توجد ملاحظة متابعة')}</div><div class="small" style="margin:8px 0">${x.updatedAt?'آخر تحديث: '+new Date(x.updatedAt).toLocaleString('ar-EG'):'لم يتم تحديثها بعد'}</div><button class="secondary" data-task-company="${encodeURIComponent(x.company)}">فتح الشركة</button></div>`).join('')}</div>`:'<p>لا توجد شركات في هذه الحالة.</p>';root.querySelectorAll('[data-task-company]').forEach(b=>b.onclick=()=>openCompanyProfile(decodeURIComponent(b.dataset.taskCompany)))}
-function install(){if(q('taskCenter'))return;ensure();const aside=document.querySelector('#app > aside'),logout=q('logoutBtn'),nav=document.createElement('button');nav.className='nav';nav.dataset.view='taskCenter';nav.textContent='مركز متابعة الشركات';aside.insertBefore(nav,logout);nav.onclick=()=>{openView('taskCenter');renderTaskCenter()};const main=document.querySelector('#app > main');main.insertAdjacentHTML('beforeend',`<section id="taskCenter" class="view"><div class="panel"><div class="panel-title-row"><div><h3>مركز متابعة الشركات</h3><div class="small">كل مستخدم يرى حالات المتابعة التي حددها بنفسه</div></div><button id="refreshTaskCenter" class="secondary">تحديث</button></div><div id="taskSummary" class="task-summary"></div><div id="taskCenterResults"></div></div></section>`);q('refreshTaskCenter').onclick=render;const profile=q('companyReminderBox')||q('profileNotes')?.closest('.panel');if(profile)profile.insertAdjacentHTML('beforeend',`<div id="companyTrackingBox" class="tracking-box"><h4>حالة متابعتي مع الشركة</h4><div class="grid2"><div class="field"><label>الحالة الحالية</label><select id="companyFollowStatus">${statuses.map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div><div class="field"><label>ملاحظة المتابعة</label><textarea id="companyFollowNote" placeholder="مثال: تم التواصل وننتظر صورة البطاقة الضريبية"></textarea></div></div><button id="saveCompanyFollow" class="primary" type="button">حفظ حالة المتابعة</button><div id="companyFollowUpdated" class="small" style="margin-top:7px"></div></div>`);q('saveCompanyFollow').onclick=save;const previous=openCompanyProfile;openCompanyProfile=function(name){const r=previous(name);setTimeout(loadBox,0);return r};document.querySelectorAll('.nav').forEach(b=>{if(!b.onclick&&b.dataset.view)b.onclick=()=>openView(b.dataset.view)})}
+function install(){if(q('taskCenter'))return;ensure();const aside=document.querySelector('#app > aside'),logout=q('logoutBtn'),nav=document.createElement('button');nav.className='nav';nav.dataset.view='taskCenter';nav.textContent='مركز متابعة الشركات';if(logout)aside.insertBefore(nav,logout);else aside.appendChild(nav);nav.onclick=()=>{openView('taskCenter');renderTaskCenter()};const main=document.querySelector('#app > main');main.insertAdjacentHTML('beforeend',`<section id="taskCenter" class="view"><div class="panel"><div class="panel-title-row"><div><h3>مركز متابعة الشركات</h3><div class="small">كل مستخدم يرى حالات المتابعة التي حددها بنفسه</div></div><button id="refreshTaskCenter" class="secondary">تحديث</button></div><div id="taskSummary" class="task-summary"></div><div id="taskCenterResults"></div></div></section>`);q('refreshTaskCenter').onclick=render;const profile=q('companyReminderBox')||q('profileNotes')?.closest('.panel');if(profile)profile.insertAdjacentHTML('beforeend',`<div id="companyTrackingBox" class="tracking-box"><h4>حالة متابعتي مع الشركة</h4><div class="grid2"><div class="field"><label>الحالة الحالية</label><select id="companyFollowStatus">${statuses.map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div><div class="field"><label>ملاحظة المتابعة</label><textarea id="companyFollowNote" placeholder="مثال: تم التواصل وننتظر صورة البطاقة الضريبية"></textarea></div></div><button id="saveCompanyFollow" class="primary" type="button">حفظ حالة المتابعة</button><div id="companyFollowUpdated" class="small" style="margin-top:7px"></div></div>`);q('saveCompanyFollow').onclick=save;const previous=openCompanyProfile;openCompanyProfile=function(name){const r=previous(name);setTimeout(loadBox,0);return r};document.querySelectorAll('.nav').forEach(b=>{if(!b.onclick&&b.dataset.view)b.onclick=()=>openView(b.dataset.view)})}
 window.addEventListener('load',()=>setTimeout(install,500));
 })();
 </script>
@@ -1803,9 +1745,11 @@ async function refreshNormalized(){
 }
 window.tcRefreshNormalized=refreshNormalized;
 async function recordDatabaseAudit(action,entityType,entityName,details={}){if(typeof addAudit==='function')await addAudit(action,entityType,entityName,details)}
+function removeCompanyFromLocal(companyId){state.records=(state.records||[]).filter(r=>r.companyId!==companyId);state.archivedRecords=(state.archivedRecords||[]).filter(r=>r.companyId!==companyId);state.companies=(state.companies||[]).filter(c=>c.id!==companyId)}
 
 async function refreshWith(message){await refreshNormalized();if(message)msg(message)}
 
+// Archive / restore always update tc_companies, then reload from Supabase.
 archiveCompany=async function(encoded){
  if(!accounts?.[session]?.archive){msg('ليس لديك صلاحية الأرشفة');return}
  const name=decodeURIComponent(encoded),c=await findCompany(name);if(!c){msg('الشركة غير موجودة في Supabase');return}
@@ -1837,6 +1781,7 @@ deleteInsuranceYear=async function(encodedId){
  const company=r.company;await refreshWith('تم حذف سجل السنة وتحديث أحدث سجل للشركة');if(companyRows(company).length)openCompanyProfile(company);else openView('records');
 };
 
+// Company profile update. normalized_name is generated by PostgreSQL and is never written by the browser.
 $id('saveCompanyProfile').onclick=async function(){
  if(!companyEditMode||!canEdit()){msg('ليس لديك صلاحية التعديل');return}
  const old=activeCompany,newName=String($id('profileEditName')?.value||'').trim(),notes=String($id('profileNotes')?.value||'').trim();if(!newName){msg('اكتب اسم الشركة');return}
@@ -1846,6 +1791,7 @@ $id('saveCompanyProfile').onclick=async function(){
  activeCompany=newName;companyEditMode=false;await refreshNormalized();openCompanyProfile(newName);setCompanyEditMode(false);msg('تم تحديث اسم وملاحظات الشركة');
 };
 
+// Merge is atomic in PostgreSQL.
 mergeSelectedCompanies=async function(){
  if(!canMergeCompanies()){msg('ليس لديك صلاحية دمج الشركات');return}
  const names=[...selectedCompaniesForMerge];if(names.length<2){msg('اختر شركتين على الأقل');return}
@@ -1869,6 +1815,7 @@ deleteSelectedCompanies=async function(){
  selectedCompaniesForMerge.clear();await refreshWith('تم الحذف النهائي للشركات المحددة');
 };
 
+// Master rename/delete now persist in normalized tables.
 renameMaster=async function(type,oldName){
  if(!accounts?.[session]?.manageMasters&&!isAdmin()){msg('ليس لديك صلاحية إدارة القوائم');return}
  const table=type==='insurer'?'tc_insurers':'tc_service_providers',entered=prompt('اكتب الاسم الجديد',oldName);if(entered===null)return;const newName=entered.trim();if(!newName||norm(newName)===norm(oldName))return;
@@ -1883,6 +1830,56 @@ deleteMaster=async function(type,name){
  const table=type==='insurer'?'tc_insurers':'tc_service_providers';if(!confirm(`حذف «${name}» من القائمة؟ ستظل السجلات القديمة محفوظة بدون ربط.`))return;
  const {error}=await db.from(table).delete().eq('normalized_name',norm(name));if(error){alert(error.message);return}await refreshWith('تم حذف الاسم من القائمة');
 };
+
+// Refresh after login/background loading has completed.
+// Initial load is handled cleanly by loadCloud() upon auth session initialization.
 })();
 </script>
-<style>.records-pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px;position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;z-index:5}.records-pager button:disabled{opacity:.45}</style><script>(function(){let t;const x=document.getElementById('search');if(x)x.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{recordsPage=1;renderRecordsPage()},250)};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(window.__lastVisibleSync||0)>60000){window.__lastVisibleSync=Date.now();loadCloud({silent:true}).catch(()=>{})}})})();</script></body></html>
+<style>.records-pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px;position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;z-index:5}.records-pager button:disabled{opacity:.45}</style><script>(function(){let t;const x=document.getElementById('search');if(x)x.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{recordsPage=1;renderRecordsPage()},250)};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(window.__lastVisibleSync||0)>60000){window.__lastVisibleSync=Date.now();loadCloud({silent:true}).catch(()=>{})}})})();</script><script>
+(function(){
+  const THEME_KEY='tc_ui_theme_mode';
+  const menuBtn=document.getElementById('accountMenuBtn');
+  const dropdown=document.getElementById('accountDropdown');
+  const themeBtn=document.getElementById('toggleThemeBtn');
+  const themeLabel=document.getElementById('themeMenuLabel');
+  const themeIcon=document.getElementById('themeMenuIcon');
+
+  function applyTheme(mode){
+    const isDark=mode==='dark';
+    document.body.classList.toggle('dark-mode',isDark);
+    if(themeLabel)themeLabel.textContent=isDark?'الوضع النهاري':'الوضع الليلي';
+    if(themeIcon)themeIcon.textContent=isDark?'☀️':'🌙';
+    try{localStorage.setItem(THEME_KEY,isDark?'dark':'light')}catch(_e){}
+  }
+
+  applyTheme(localStorage.getItem(THEME_KEY)==='dark'?'dark':'light');
+
+  if(themeBtn){
+    themeBtn.addEventListener('click',e=>{
+      e.stopPropagation();
+      const next=document.body.classList.contains('dark-mode')?'light':'dark';
+      applyTheme(next);
+    });
+  }
+
+  if(menuBtn&&dropdown){
+    menuBtn.addEventListener('click',e=>{
+      e.stopPropagation();
+      const open=dropdown.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded',String(open));
+    });
+    document.addEventListener('click',e=>{
+      if(!dropdown.contains(e.target)&&e.target!==menuBtn){
+        dropdown.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded','false');
+      }
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){
+        dropdown.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded','false');
+      }
+    });
+  }
+})();
+</script></body></html>
