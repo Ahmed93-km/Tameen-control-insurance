@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
+<!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}#currentRole{display:none!important}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
 // كود تصحيح الذاكرة المحلية (Local Storage) قبل تحميل التطبيق
 (function() {
     const originalGetItem = localStorage.getItem;
@@ -24,7 +24,7 @@
     };
 })();
 </script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سجل تأمين الشركات</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial;background:#f4f7fa;color:#14233c}button,input,select,textarea{font:inherit}.hidden{display:none!important}.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0c7f83,#143153)}.login-card{width:min(430px,92vw);background:#fff;padding:30px;border-radius:24px;box-shadow:0 20px 60px #0018}.login-card h1{margin:0 0 8px}.field{margin:15px 0}label{display:block;font-weight:bold;font-size:14px;margin-bottom:7px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6e2;border-radius:12px;background:#fff}textarea{min-height:80px}.primary{border:0;border-radius:12px;padding:12px 18px;background:#078b8e;color:#fff;font-weight:bold;cursor:pointer}.secondary{border:1px solid #bdc9d5;border-radius:12px;padding:11px 16px;background:#fff;cursor:pointer}.note{background:#eef6ff;border:1px solid #cfe2f5;padding:12px;border-radius:12px;color:#245f8f;font-size:13px;line-height:1.7}aside{position:fixed;right:0;top:0;bottom:0;width:260px;background:#fff;border-left:1px solid #dfe6ed;padding:20px}.brand{font-size:19px;font-weight:bold;color:#087f83;margin-bottom:24px}.userbox{background:#f1f6f7;padding:12px;border-radius:14px;margin-bottom:18px;position:relative}.userbox-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.userbox-info{min-width:0;flex:1}.user-settings-wrap{position:relative;flex-shrink:0}.user-settings-btn{width:36px;height:36px;border-radius:10px;border:1px solid #cbd6e2;background:#fff;color:#14233c;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;line-height:1;transition:.15s}.user-settings-btn:hover{border-color:#078b8e;background:#e6f7f7;color:#078b8e}.user-settings-menu{position:absolute;top:42px;left:0;min-width:215px;background:#fff;border:1px solid #cbd6e2;border-radius:14px;box-shadow:0 12px 28px rgba(15,23,42,.18);padding:6px;z-index:10050;display:none;flex-direction:column;gap:3px}.user-settings-menu.open{display:flex}.user-menu-item{width:100%;border:0;background:transparent;border-radius:10px;padding:10px 12px;text-align:right;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:#14233c}.user-menu-item:hover{background:#f1f6f7}.user-menu-item.danger{color:#b91c1c}.user-menu-item.danger:hover{background:#fef2f2}.user-menu-divider{height:1px;background:#e5e7eb;margin:3px 4px}.theme-switch-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#e2e8f0;color:#334155;font-weight:700}.theme-switch-pill.on{background:#0f766e;color:#fff}.nav{width:100%;border:0;background:transparent;padding:12px;border-radius:12px;text-align:right;margin:3px 0;cursor:pointer}.nav.active{background:#078b8e;color:#fff}.logout{position:absolute;bottom:20px;left:20px;right:20px}main{margin-right:260px;padding:28px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.panel,.card{background:#fff;border:1px solid #dfe6ed;border-radius:20px;padding:20px;box-shadow:0 4px 16px #14233c0a}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card b{display:block;font-size:30px;color:#078b8e;margin-top:8px}.view{display:none}.view.active{display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{display:flex;gap:10px;align-items:end}.row>*{flex:1}.toast{background:#eaf8ef;color:#176b3a;padding:12px;border-radius:12px;margin-bottom:15px}.warn{background:#fff8e7;border:1px solid #efd99e;padding:12px;border-radius:12px}.pill{background:#e8f7f7;color:#087f83;padding:5px 9px;border-radius:14px;display:inline-block}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:10px;border-bottom:1px solid #edf1f4;text-align:right;font-size:14px}th{background:#f4f7fa}.small{font-size:12px;color:#6a7888}.permission{display:flex;gap:8px;align-items:center}.permission input{width:auto}.exportbar{display:flex;gap:8px;margin:12px 0}.exportbar button{border:1px solid #178a52;background:#ecfdf3;color:#067647;border-radius:10px;padding:8px 12px;cursor:pointer}@media(max-width:900px){aside{position:relative;width:100%}.logout{position:static;margin-top:15px}main{margin:0}.cards,.grid2{grid-template-columns:1fr 1fr}}@media(max-width:600px){.cards,.grid2{grid-template-columns:1fr}.row{display:block}.row>*{margin-bottom:9px}}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial;background:#f4f7fa;color:#14233c}button,input,select,textarea{font:inherit}.hidden{display:none!important}.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0c7f83,#143153)}.login-card{width:min(430px,92vw);background:#fff;padding:30px;border-radius:24px;box-shadow:0 20px 60px #0018}.login-card h1{margin:0 0 8px}.field{margin:15px 0}label{display:block;font-weight:bold;font-size:14px;margin-bottom:7px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6e2;border-radius:12px;background:#fff}textarea{min-height:80px}.primary{border:0;border-radius:12px;padding:12px 18px;background:#078b8e;color:#fff;font-weight:bold;cursor:pointer}.secondary{border:1px solid #bdc9d5;border-radius:12px;padding:11px 16px;background:#fff;cursor:pointer}.note{background:#eef6ff;border:1px solid #cfe2f5;padding:12px;border-radius:12px;color:#245f8f;font-size:13px;line-height:1.7}aside{position:fixed;right:0;top:0;bottom:0;width:260px;background:#fff;border-left:1px solid #dfe6ed;padding:20px}.brand{font-size:19px;font-weight:bold;color:#087f83;margin-bottom:24px}.userbox{background:#f1f6f7;padding:12px;border-radius:14px;margin-bottom:18px}.nav{width:100%;border:0;background:transparent;padding:12px;border-radius:12px;text-align:right;margin:3px 0;cursor:pointer}.nav.active{background:#078b8e;color:#fff}.logout{position:absolute;bottom:20px;left:20px;right:20px}main{margin-right:260px;padding:28px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.panel,.card{background:#fff;border:1px solid #dfe6ed;border-radius:20px;padding:20px;box-shadow:0 4px 16px #14233c0a}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card b{display:block;font-size:30px;color:#078b8e;margin-top:8px}.view{display:none}.view.active{display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{display:flex;gap:10px;align-items:end}.row>*{flex:1}.toast{background:#eaf8ef;color:#176b3a;padding:12px;border-radius:12px;margin-bottom:15px}.warn{background:#fff8e7;border:1px solid #efd99e;padding:12px;border-radius:12px}.pill{background:#e8f7f7;color:#087f83;padding:5px 9px;border-radius:14px;display:inline-block}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:10px;border-bottom:1px solid #edf1f4;text-align:right;font-size:14px}th{background:#f4f7fa}.small{font-size:12px;color:#6a7888}.permission{display:flex;gap:8px;align-items:center}.permission input{width:auto}.exportbar{display:flex;gap:8px;margin:12px 0}.exportbar button{border:1px solid #178a52;background:#ecfdf3;color:#067647;border-radius:10px;padding:8px 12px;cursor:pointer}@media(max-width:900px){aside{position:relative;width:100%}.logout{position:static;margin-top:15px}main{margin:0}.cards,.grid2{grid-template-columns:1fr 1fr}}@media(max-width:600px){.cards,.grid2{grid-template-columns:1fr}.row{display:block}.row>*{margin-bottom:9px}}
 .summary-click{cursor:pointer;border:1px solid #d8e3ea;transition:.15s;user-select:none}.summary-click:hover{transform:translateY(-2px);box-shadow:0 7px 18px #0f172a1a;border-color:#0b8f91}.summary-click:focus{outline:3px solid #99e0e1}.summary-click b{pointer-events:none}.summary-click span{font-size:11px;color:#087f83;display:block;margin-top:5px}.dashboard-card{cursor:pointer;transition:.15s}.dashboard-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0f172a1a;border-color:#0b8f91}.dashboard-detail{margin-top:16px}.dashboard-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}.dashboard-toolbar label{min-width:180px}.dashboard-toolbar select{margin-top:5px}.click-hint{display:block;font-size:11px;color:#078588;margin-top:5px}.panel-title-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.company-link{border:0;background:transparent;color:#087f83;font-weight:bold;text-decoration:underline;cursor:pointer;padding:0}.profile-hero{background:linear-gradient(135deg,#eefafa,#f8fbff);border:1px solid #cfe5e5;border-radius:18px;padding:20px;margin-bottom:16px}.profile-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}.history-table tr.current-record{background:#f0fbf9}.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}@media(max-width:600px){.profile-cards{grid-template-columns:1fr}}.master-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #edf1f4}.master-edit{padding:7px 10px;font-size:12px;white-space:nowrap;color:#087f83;border-color:#b9dada}.master-edit:active{background:#e8f7f7}.master-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}.master-delete{padding:7px 10px;font-size:12px;white-space:nowrap;color:#b42318;border-color:#f0c5c5}.master-delete:active{background:#fff0f0}.alert-card{border-color:#e7c27a;background:linear-gradient(135deg,#fffaf0,#fff)}.alert-card b{color:#a45b00}.custom-dashboard-card{border-style:dashed}.dashboard-card:focus{outline:2px solid #0b8588;outline-offset:2px}
 .period-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 10px}.period-count-card{background:#eef8f8;border:1px solid #cde7e6;border-radius:14px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}.period-count-card span{font-size:14px;color:#31556a}.period-count-card b{font-size:25px;color:#078b8e;font-weight:800;font-variant-numeric:tabular-nums}@media(max-width:600px){.period-counts{grid-template-columns:1fr}.period-count-card{padding:11px 13px}}
 
@@ -88,57 +88,9 @@
   #app .profile-cards { grid-template-columns:1fr !important; }
 }
 
-.company-actions{display:flex;gap:6px;flex-wrap:wrap}.archive-btn,.restore-btn,.delete-btn{border:0;border-radius:8px;padding:6px 9px;cursor:pointer;font-size:12px}.archive-btn{background:#f59e0b;color:#fff;font-weight:700;border:1px solid #d97706}.restore-btn{background:#ecfdf3;color:#067647}.delete-btn{background:#dc2626;color:#fff;font-weight:700;border:1px solid #b91c1c}.archived-row{opacity:.78;background:#fafafa}.archive-panel{margin-top:16px;border:1px solid #fed7aa;background:#fffaf5;border-radius:14px;padding:14px}#insurer,#provider{margin-bottom:7px}#profileEdit:not(.hidden){background:#2563eb;color:#fff;font-weight:700}#profileEditName[readonly],#profileNotes[readonly]{background:#f8fafc;color:#475569}
-
-/* Dark Mode Styles */
-body.dark-mode{background:#0b1220;color:#e2e8f0}
-body.dark-mode .login{background:linear-gradient(135deg,#063b3e,#0b172a)}
-body.dark-mode .login-card,body.dark-mode aside,body.dark-mode .panel,body.dark-mode .card{background:#111b2e;border-color:#23334d;color:#e2e8f0;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-body.dark-mode .brand,body.dark-mode .card b,body.dark-mode .company-link,body.dark-mode .click-hint,body.dark-mode .period-count-card b{color:#2dd4bf}
-body.dark-mode .userbox{background:#17243b}
-body.dark-mode .user-settings-btn{background:#1e2f4b;border-color:#334155;color:#e2e8f0}
-body.dark-mode .user-settings-btn:hover{background:#0f766e;border-color:#14b8a6;color:#fff}
-body.dark-mode .user-settings-menu{background:#152238;border-color:#2b3e5c;box-shadow:0 14px 32px rgba(0,0,0,.55)}
-body.dark-mode .user-menu-item{color:#e2e8f0}
-body.dark-mode .user-menu-item:hover{background:#213452}
-body.dark-mode .user-menu-item.danger{color:#fca5a5}
-body.dark-mode .user-menu-item.danger:hover{background:#451a1a}
-body.dark-mode .user-menu-divider{background:#2b3e5c}
-body.dark-mode input,body.dark-mode select,body.dark-mode textarea{background:#0d1626;border-color:#2c3e5a;color:#f1f5f9}
-body.dark-mode .secondary{background:#18263f;border-color:#2e415f;color:#e2e8f0}
-body.dark-mode .secondary:hover{background:#213454}
-body.dark-mode .nav{color:#cbd5e1}
-body.dark-mode .nav:hover{background:#18263f}
-body.dark-mode .nav.active{background:#0d9488;color:#fff}
-body.dark-mode th{background:#18263f;color:#e2e8f0}
-body.dark-mode th,body.dark-mode td,body.dark-mode .master-item{border-color:#22324c}
-body.dark-mode .small,body.dark-mode .notification-meta,body.dark-mode .reminder-status{color:#94a3b8}
-body.dark-mode .note{background:#12263d;border-color:#224368;color:#93c5fd}
-body.dark-mode .warn{background:#2c220e;border-color:#6e5319;color:#fde68a}
-body.dark-mode .pill{background:#123338;color:#5eead4}
-body.dark-mode .toast{background:#0f3322;color:#6ee7b7}
-body.dark-mode .profile-hero{background:linear-gradient(135deg,#122936,#131f35);border-color:#254354}
-body.dark-mode .history-table tr.current-record{background:#102b2d}
-body.dark-mode .alert-card{background:linear-gradient(135deg,#2b210f,#152036);border-color:#785519}
-body.dark-mode .alert-card b{color:#fbbf24}
-body.dark-mode .period-count-card{background:#122936;border-color:#244454}
-body.dark-mode .period-count-card span{color:#cbd5e1}
-body.dark-mode .archive-panel{background:#261a10;border-color:#6b3f17}
-body.dark-mode .archived-row{background:#151f32}
-body.dark-mode #profileEditName[readonly],body.dark-mode #profileNotes[readonly]{background:#0b1322;color:#94a3b8}
-body.dark-mode .notification-bell{background:#111b2e;border-color:#2a3d5a;color:#e2e8f0}
-body.dark-mode .notification-item{background:#152238;border-color:#283a56}
-body.dark-mode .notification-item.unread{background:#102b2f;border-right-color:#2dd4bf}
-body.dark-mode .reminder-box,body.dark-mode .tracking-box{background:#122238;border-color:#264063}
-body.dark-mode .task-summary button,body.dark-mode .task-card{background:#152238;border-color:#283a56;color:#e2e8f0}
-body.dark-mode .task-summary button.active{background:#102e32;border-color:#2dd4bf}
-body.dark-mode .task-chip{background:#123338;color:#5eead4}
-body.dark-mode .records-pager{background:#111b2e;border-top-color:#23334d}
-body.dark-mode #cloudStatus,body.dark-mode .tc-loader-card{background:#111b2e;border-color:#2a3d5a;color:#e2e8f0}
-body.dark-mode #globalPreviousPageBtn{background:#0f766e}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
+.company-actions{display:flex;gap:6px;flex-wrap:wrap}.archive-btn,.restore-btn,.delete-btn{border:0;border-radius:8px;padding:6px 9px;cursor:pointer;font-size:12px}.archive-btn{background:#f59e0b;color:#fff;font-weight:700;border:1px solid #d97706}.restore-btn{background:#ecfdf3;color:#067647}.delete-btn{background:#dc2626;color:#fff;font-weight:700;border:1px solid #b91c1c}.archived-row{opacity:.78;background:#fafafa}.archive-panel{margin-top:16px;border:1px solid #fed7aa;background:#fffaf5;border-radius:14px;padding:14px}#insurer,#provider{margin-bottom:7px}#profileEdit:not(.hidden){background:#2563eb;color:#fff;font-weight:700}#profileEditName[readonly],#profileNotes[readonly]{background:#f8fafc;color:#475569}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
 <section id="loginScreen" class="login"><div class="login-card"><h1>سجل تأمين الشركات</h1><p>تسجيل الدخول إلى النظام</p><div class="field"><label>اسم المستخدم</label><input id="loginUser" type="text" autocomplete="username" placeholder="اكتب اسم المستخدم"></div><div class="field"><label>الرقم السري</label><input id="password" type="password" autocomplete="current-password" placeholder="اكتب الرقم السري"></div><button id="loginBtn" class="primary" style="width:100%">دخول</button></div></section>
-<div id="app" class="hidden"><aside><div class="brand">▦ سجل تأمين الشركات</div><div class="userbox"><div class="userbox-row"><div class="userbox-info"><b id="currentUserName"></b><div id="currentRole" class="small"></div></div><div class="user-settings-wrap"><button type="button" id="userSettingsToggle" class="user-settings-btn" title="إعدادات الحساب والواجهة" aria-label="إعدادات الحساب والواجهة" aria-expanded="false">⚙</button><div id="userSettingsMenu" class="user-settings-menu" role="menu"><button type="button" id="changeMyPasswordBtn" class="user-menu-item" role="menuitem"><span>🔑 تغيير الرقم السري</span></button><button type="button" id="toggleDarkModeBtn" class="user-menu-item" role="menuitem"><span>🌙 الوضع الليلي</span><span id="darkModeBadge" class="theme-switch-pill">إيقاف</span></button><div class="user-menu-divider"></div><button type="button" id="logoutBtn" class="user-menu-item danger" role="menuitem"><span>🚪 تسجيل الخروج</span></button></div></div></div></div><button class="nav active" data-view="home">الرئيسية</button><button class="nav add-nav" data-view="add">إضافة أو تجديد</button><button class="nav" data-view="period">البحث بالفترة</button><button class="nav" data-view="records">كل السجلات</button><button class="nav import-nav" data-view="excelImport">استيراد Excel</button><button class="nav admin-nav" data-view="users">المستخدمون والصلاحيات</button><button class="nav admin-nav" data-view="settings">إعدادات النظام</button><button class="nav admin-nav" data-view="masters">شركات التأمين ومقدمو الخدمة</button></aside><main><div class="top"><div><h2 id="title">الرئيسية</h2><div class="small">نسخة متصلة بقاعدة بيانات Supabase</div></div></div><div id="toast"></div>
+<div id="app" class="hidden"><aside><div class="brand">▦ سجل تأمين الشركات</div><div class="userbox"><b id="currentUserName"></b><div id="currentRole" class="small"></div></div><button type="button" id="changeMyPasswordBtn" class="nav">تغيير الرقم السري</button><button class="nav active" data-view="home">الرئيسية</button><button class="nav add-nav" data-view="add">إضافة أو تجديد</button><button class="nav" data-view="period">البحث بالفترة</button><button class="nav" data-view="records">كل السجلات</button><button class="nav import-nav" data-view="excelImport">استيراد Excel</button><button class="nav admin-nav" data-view="users">المستخدمون والصلاحيات</button><button class="nav admin-nav" data-view="settings">إعدادات النظام</button><button class="nav admin-nav" data-view="masters">شركات التأمين ومقدمو الخدمة</button><button id="logoutBtn" class="secondary logout">تسجيل الخروج</button></aside><main><div class="top"><div><h2 id="title">الرئيسية</h2><div class="small">نسخة متصلة بقاعدة بيانات Supabase</div></div></div><div id="toast"></div>
 <section id="home" class="view active"><div class="cards"><div id="companyCard" class="card dashboard-card" role="button" tabindex="0">إجمالي الشركات المسجلة<b id="companyCount">0</b><span class="click-hint">اضغط لعرض الشركات</span></div><div id="monthCard" class="card dashboard-card" role="button" tabindex="0">التسجيلات خلال شهر<b id="monthCount">0</b><span class="click-hint">اضغط لعرضها</span></div><div id="insurerCard" class="card dashboard-card" role="button" tabindex="0">شركات التأمين المسجلة<b id="insurerCount">0</b><span class="click-hint">اضغط للاختيار والعرض</span></div><div id="providerCard" class="card dashboard-card" role="button" tabindex="0">مقدمو الخدمة المسجلون<b id="providerCount">0</b><span class="click-hint">اضغط للاختيار والعرض</span></div><div id="expiringCard" class="card dashboard-card alert-card" role="button" tabindex="0">تأمين ينتهي خلال <span id="alertDaysLabel">90</span> يوم<b id="expiringCount">0</b><span class="click-hint">اضغط لعرض الشركات القريبة من الانتهاء</span></div><div id="expiredCard" class="card dashboard-card" role="button" tabindex="0">تأمينات منتهية<b id="expiredCount">0</b><span class="click-hint">اضغط لعرضها</span></div></div><div id="customDashboardTiles" class="cards"></div><div id="dashboardDetail" class="panel dashboard-detail hidden"></div><div class="panel" style="margin-top:16px"><div class="panel-title-row"><h3>أحدث التسجيلات</h3><div class="row"><label class="small">عدد أحدث التسجيلات <select id="latestLimit"><option value="5">5</option><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></label><button id="exportLatest" class="secondary">تصدير أحدث التسجيلات Excel</button></div></div><div id="latest"></div></div></section>
 <section id="add" class="view"><div class="panel"><h3>إضافة شركة أو تجديد</h3><div class="field"><label>اسم الشركة</label><input id="company" list="companyList" placeholder="اكتب أو اختر شركة"><datalist id="companyList"></datalist></div><div class="grid2"><div class="field"><label>شركة التأمين</label><input id="insurer" list="insurerList" placeholder="اكتب أو اختر شركة التأمين" autocomplete="off"><datalist id="insurerList"></datalist><div id="insurerSearchHint" class="small"></div><div id="newInsurerBox" class="warn hidden"><label>اسم شركة التأمين الجديدة</label><div class="row"><input id="newInsurer"><button id="addInsurerQuick" class="primary">إضافة</button></div></div></div><div class="field"><label>مقدم الخدمة</label><input id="provider" list="providerList" placeholder="اكتب أو اختر مقدم الخدمة" autocomplete="off"><datalist id="providerList"></datalist><div id="providerSearchHint" class="small"></div><div id="newProviderBox" class="warn hidden"><label>اسم مقدم الخدمة الجديد</label><div class="row"><input id="newProvider"><button id="addProviderQuick" class="primary">إضافة</button></div></div></div></div><div class="field"><label>تاريخ انتهاء التأمين</label><input id="expiry" type="text" inputmode="numeric" placeholder="مثال: 30/06/27" maxlength="10"><div class="small">اكتب السنة برقمين فقط، مثال 30/06/27.</div></div><div class="field"><label>ملاحظات</label><textarea id="notes"></textarea></div><button id="saveBtn" class="primary">حفظ السجل</button></div></section>
 <section id="companyProfile" class="view"><div class="profile-hero"><div class="panel-title-row"><div><div class="small">ملف الشركة</div><h2 id="profileCompanyName" style="margin:6px 0"></h2><span class="pill">السجل التأميني للشركة</span></div><div class="profile-actions"><button id="profileRenew" class="primary">+ إضافة تجديد</button><button id="profileEdit" class="secondary">تعديل البيانات</button><button id="profileArchive" class="archive-btn">أرشفة الشركة</button><button id="profileDelete" class="delete-btn">حذف الشركة وكل سجلاتها</button><button id="profileBack" class="secondary">العودة للسجلات</button></div></div></div><div class="profile-cards"><div class="panel"><h3>أحدث تأمين مسجل</h3><div id="profileLatest"></div></div><div class="panel"><h3>التأمين السابق</h3><div id="profilePrevious"></div></div></div><div class="panel" style="margin-top:16px"><div class="panel-title-row"><h3>السجل التأميني الكامل</h3><button id="printCompany" class="secondary">طباعة سجل الشركة</button></div><div id="profileHistory"></div><div class="note" style="margin-top:12px">كل تجديد يُضاف كسجل جديد، مع الاحتفاظ بالتأمينات السابقة دون حذفها. السجل الذي لا يحتوي على تاريخ انتهاء يظهر في الملف التاريخي ولا يدخل في البحث بالفترة.</div></div><div class="panel" style="margin-top:16px"><h3>بيانات وملاحظات الشركة</h3><div class="grid2"><div class="field"><label>اسم الشركة</label><input id="profileEditName" readonly></div><div class="field"><label>ملاحظات الشركة</label><textarea id="profileNotes" readonly></textarea></div></div><div class="row"><button id="saveCompanyProfile" class="primary hidden">حفظ التعديلات</button><button id="cancelCompanyEdit" class="secondary hidden">إلغاء التعديل</button></div></div></section>
@@ -190,12 +142,12 @@ async function restoreCompany(encoded){if(!session||!accounts[session]||!account
 function deleteCompanyPermanently(encoded,fromArchive){if(!session||!(session==='admin'||(accounts[session]&&['admin','super_admin'].includes(accounts[session].role)))){msg('الحذف النهائي متاح لمدير النظام فقط');return}let name=decodeURIComponent(encoded),source=fromArchive?(state.archivedRecords||[]):state.records,count=source.filter(r=>companyMatch(r.company,name)).length;if(!count)return;if(!confirm(`تحذير: سيتم حذف شركة «${name}» نهائيًا وكل سجلاتها وعددها ${count}. تم تجهيز نسخة تلقائية قبل الحذف. هل تريد المتابعة؟`))return;createAutoBackup();if(fromArchive)state.archivedRecords=(state.archivedRecords||[]).filter(r=>!companyMatch(r.company,name));else state.records=state.records.filter(r=>!companyMatch(r.company,name));if(state.companyProfiles)delete state.companyProfiles[companyKey(name)];persist();render();renderArchivedCompanies();msg(`تم الحذف النهائي لشركة ${name}. يمكن الرجوع للنسخة التلقائية السابقة عند الحاجة`)}
 function archivedCompanyRows(){let seen=new Set();return (state.archivedRecords||[]).filter(r=>{let k=companyKey(r.company);if(seen.has(k))return false;seen.add(k);return true})}
 function renderArchivedCompanies(){let box=$('archivedCompaniesResults');if(box)box.innerHTML=table(archivedCompanyRows(),{archived:true})}
-function openView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('title').textContent={home:'الرئيسية',add:'إضافة أو تجديد',period:'البحث بالفترة',records:'كل السجلات',excelImport:'استيراد Excel',companyProfile:'سجل الشركة',users:'المستخدمون والصلاحيات',settings:'إعدادات النظام',masters:'شركات التأمين ومقدمو الخدمة',notifications:'إشعاراتي',audit:'سجل نشاط المستخدمين',taskCenter:'مركز متابعة الشركات'}[v]||'سجل تأمين الشركات';render()}document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{if(b.dataset.view==='add'){$('saveBtn').textContent='حفظ السجل';$('company').dataset.existing=''}openView(b.dataset.view)});
+function openView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('title').textContent={home:'الرئيسية',add:'إضافة أو تجديد',period:'البحث بالفترة',records:'كل السجلات',excelImport:'استيراد Excel',companyProfile:'سجل الشركة',users:'المستخدمون والصلاحيات',settings:'إعدادات النظام',masters:'شركات التأمين ومقدمو الخدمة'}[v];render()}document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{if(b.dataset.view==='add'){$('saveBtn').textContent='حفظ السجل';$('company').dataset.existing=''}openView(b.dataset.view)});
 function smartText(v){return String(v||'').trim().toLocaleLowerCase()}
 function fillQuickLists(){$('insurerList').innerHTML=state.insurers.filter(Boolean).sort().map(x=>`<option value="${esc(x)}"></option>`).join('');$('providerList').innerHTML=state.providers.filter(Boolean).sort().map(x=>`<option value="${esc(x)}"></option>`).join('')}
 function normalizeShortDate(value){let v=String(value||'').trim();if(!v)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;let m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})$/);if(!m)return '';let d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=2000;let dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return '';return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
 function fillSelects(){$('companyList').innerHTML=[...new Set(visibleRecords().map(r=>r.company))].map(x=>`<option value="${esc(x)}"></option>`).join('');fillQuickLists()}
-function applyPermissions(){let a=accounts[session];document.querySelectorAll('.admin-nav,.admin-only').forEach(x=>x.classList.toggle('hidden',!['admin','super_admin'].includes(a.role)&&!a.manageUsers));document.querySelectorAll('.add-nav').forEach(x=>x.classList.toggle('hidden',!a.add));document.querySelectorAll('.export-only').forEach(x=>x.classList.toggle('hidden',!a.export));document.querySelectorAll('.import-nav').forEach(x=>x.classList.toggle('hidden',!a.importExcel));$('currentUserName').textContent=a.name;$('currentRole').textContent=a.role==='super_admin'?'سوبر أدمن':a.role==='admin'?'مدير النظام':a.role==='data_entry'?'إدخال بيانات':'مشاهدة فقط'}
+function applyPermissions(){let a=accounts[session];document.querySelectorAll('.admin-nav,.admin-only').forEach(x=>x.classList.toggle('hidden',!['admin','super_admin'].includes(a.role)&&!a.manageUsers));document.querySelectorAll('.add-nav').forEach(x=>x.classList.toggle('hidden',!a.add));document.querySelectorAll('.export-only').forEach(x=>x.classList.toggle('hidden',!a.export));document.querySelectorAll('.import-nav').forEach(x=>x.classList.toggle('hidden',!a.importExcel));$('currentUserName').textContent=a.name;$('currentRole').textContent=''}
 function visibleRecords(){let a=session&&accounts[session];if(!a||a.role==='super_admin'||a.role==='admin'||a.accessScope!=='selected_providers')return state.records;let allowed=(a.allowedProviders||[]).map(x=>String(x).trim().toLocaleLowerCase());return state.records.filter(r=>allowed.includes(String(r.provider||'').trim().toLocaleLowerCase()))}
 function visibleProviders(){let a=session&&accounts[session];return a&&a.accessScope==='selected_providers'&&!['admin','super_admin'].includes(a.role)?(a.allowedProviders||[]):state.providers}
 function visibleCompaniesList(){
@@ -279,7 +231,7 @@ function allPreviousInsuranceText(row){
  let previous=row.previousInsurance||row.last||'';
  if(previous){let year=currentYear-1,key=year+'|'+previous;if(!seen.has(key)){seen.add(key);history.push({year,value:previous})}}
  let y2025=row.insurance2025||row.y2025||'';
- if(y2025&&y2025<currentYear){let key='2025|'+y2025;if(!seen.has(key)){seen.add(key);history.push({year:2025,value:y2025})}}
+ if(y2025&&2025<currentYear){let key='2025|'+y2025;if(!seen.has(key)){seen.add(key);history.push({year:2025,value:y2025})}}
  history.sort((a,b)=>b.year-a.year);
  return history.map(x=>x.year+': '+x.value).join('\n');
 }
@@ -304,7 +256,7 @@ function expiryBuckets(){
   let missingFromAll=allUnique.filter(c=>!latestKeys.has(normCompany(c.company)));
   return {
     soon:valid.filter(r=>{let d=new Date(r.expiry+'T00:00:00');return d>=today&&d<=limit}).sort((a,b)=>a.expiry.localeCompare(b.expiry)),
-    expired:valid.filter(r=>{let d=new Date(r.expiry+'T00:00:00');return d<today}).sort((a,b)=>b.expiry.localeCompare(a.expiry)),
+    expired:valid.filter(r=>new Date(r.expiry+'T00:00:00')<today).sort((a,b)=>b.expiry.localeCompare(a.expiry)),
     missing:missingFromAll
   };
 }
@@ -313,12 +265,11 @@ function dashboardTypeLabel(type){return ({expiring:'تأمين ينتهي خل�
 function renderDashboardTiles(){let b=expiryBuckets();$('alertDaysLabel').textContent=Number(settings.alertDays)||90;$('expiringCount').textContent=b.soon.length;$('expiredCount').textContent=b.expired.length;$('customDashboardTiles').innerHTML=(settings.dashboardTiles||[]).map((t,i)=>({t,i})).filter(x=>x.t.visible!==false).map(({t,i})=>`<div class="card dashboard-card custom-dashboard-card" role="button" tabindex="0" data-custom-tile="${i}">${esc(t.title||dashboardTypeLabel(t.type))}<b>${dashboardMetric(t.type)}</b><span class="click-hint">${esc(dashboardTypeLabel(t.type))} — اضغط للتفاصيل</span></div>`).join('');document.querySelectorAll('[data-custom-tile]').forEach(el=>{let go=()=>openCustomTile(Number(el.dataset.customTile));el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()}})}
 function openCustomTile(index){let t=(settings.dashboardTiles||[])[index];if(!t)return;openDashboardRows(t.title||dashboardTypeLabel(t.type),rowsForDashboardType(t.type))}
 function rowsForDashboardType(type){let b=expiryBuckets();if(type==='expiring')return b.soon;if(type==='expired')return b.expired;if(type==='missingExpiry')return b.missing;if(type==='companies')return uniqueCompanies();if(type==='currentYear'){let y=String(new Date().getFullYear());return state.records.filter(r=>(r.createdAt||'').startsWith(y))}return state.records}
-function openDashboardRows(title,rows){let box=$('dashboardDetail');box.classList.remove('hidden');box.innerHTML=`<div class="panel-title-row"><h3>${esc(title)}</h3><button class="secondary" onclick="$('dashboardDetail').classList.add('hidden')">إغلاق</button></div><div>${table(rows)}</div>`;box.scrollIntoView({behavior:'smooth',block:'start'})}
+function openDashboardRows(title,rows){let box=$('dashboardDetail');box.classList.remove('hidden');box.innerHTML=`<div class="panel-title-row"><h3>${esc(title)}</h3><button class="secondary" onclick="$ ('dashboardDetail').classList.add('hidden')">إغلاق</button></div><div>${table(rows)}</div>`;box.scrollIntoView({behavior:'smooth',block:'start'})}
 function renderDashboardTileSettings(){let el=$('dashboardTileSettings');if(!el)return;let types=[['expiring','تأمين ينتهي خلال مدة التنبيه'],['expired','تأمينات منتهية'],['companies','إجمالي الشركات'],['insurers','عدد شركات التأمين'],['providers','عدد مقدمي الخدمة'],['missingExpiry','سجلات بدون تاريخ انتهاء'],['currentYear','تسجيلات السنة الحالية']];el.innerHTML=(settings.dashboardTiles||[]).length?`<div class="small">الخانات المضافة — يمكنك تعديل الاسم ونوع البيانات أو حذف الخانة:</div>`+(settings.dashboardTiles||[]).map((t,i)=>`<div class="panel" style="margin-top:8px;padding:12px"><div class="grid2"><div class="field"><label>اسم الخانة</label><input data-tile-title="${i}" value="${esc(t.title)}"></div><div class="field"><label>نوع البيانات</label><select data-tile-type="${i}">${types.map(([v,l])=>`<option value="${v}" ${t.type===v?'selected':''}>${l}</option>`).join('')}</select></div></div><label class="permission"><input type="checkbox" data-tile-visible="${i}" ${t.visible===false?"":"checked"}> إظهار الخانة في الصفحة الرئيسية</label><div class="row"><button class="secondary" type="button" data-save-tile="${i}">حفظ التعديل</button><button class="secondary" type="button" data-remove-tile="${i}">حذف الخانة</button></div></div>`).join(''):'<div class="small">لم تضف خانات مخصصة بعد.</div>';el.querySelectorAll('[data-save-tile]').forEach(btn=>btn.onclick=()=>{let i=Number(btn.dataset.saveTile),title=el.querySelector(`[data-tile-title="${i}"]`).value.trim(),type=el.querySelector(`[data-tile-type="${i}"]`).value;if(!title){msg('اسم الخانة مطلوب');return}settings.dashboardTiles[i]={...settings.dashboardTiles[i],title,type,visible:el.querySelector(`[data-tile-visible="${i}"]`).checked};persist();renderDashboardTileSettings();renderDashboardTiles();msg('تم تعديل الخانة')});el.querySelectorAll('[data-remove-tile]').forEach(btn=>btn.onclick=()=>{settings.dashboardTiles.splice(Number(btn.dataset.removeTile),1);persist();renderDashboardTileSettings();renderDashboardTiles();msg('تم حذف الخانة من الصفحة الرئيسية')})}
 $('addDashboardTile').onclick=()=>{let title=$('newTileTitle').value.trim(),type=$('newTileType').value;if(!title){msg('اكتب اسم الخانة أولًا');$('newTileTitle').focus();return}settings.dashboardTiles=settings.dashboardTiles||[];settings.dashboardTiles.push({id:Date.now(),title,type});$('newTileTitle').value='';persist();renderDashboardTileSettings();renderDashboardTiles();msg('تمت إضافة الخانة للصفحة الرئيسية')};
 function bindDashboard(){[['companyCard','companies'],['monthCard','month'],['insurerCard','insurers'],['providerCard','providers']].forEach(([id,type])=>{let el=$(id);el.onclick=()=>dashboardOpen(type);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')dashboardOpen(type)}});$('expiringCard').onclick=()=>openDashboardRows('الشركات التي ينتهي تأمينها خلال '+(Number(settings.alertDays)||90)+' يوم',expiryBuckets().soon);$('expiredCard').onclick=()=>openDashboardRows('الشركات ذات التأمين المنتهي',expiryBuckets().expired);$('expiringCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('expiringCard').click()};$('expiredCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('expiredCard').click()};$('latestLimit').onchange=render;$('exportLatest').onclick=()=>{let n=Number($('latestLimit').value||10),rows=newCompanyRegistrations().slice(0,n);if(!rows.length){msg('لا توجد شركات جديدة للتصدير');return}exportRows(rows,'latest_new_companies.xlsx')}}
-function newCompanyRegistrations(){let groups={};(state.records||[]).forEach(r=>{let k=normCompany(r.company);if(!k)return;(groups[k]||(groups[k]=[])).push(r)});let rows=[];Object.values(groups).forEach(list=>{let explicit=list.filter(r=>r.registrationType==='new').sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0));if(explicit.length){rows.push(explicit[0]);return}let first=[...list].sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0)||Number(a.id||0)-Number(a.id||0))[0];if(first)rows.push(first)});return rows.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0))}
-function latestRecordPerCompany(rows) {
+function newCompanyRegistrations(){let groups={};(state.records||[]).forEach(r=>{let k=normCompany(r.company);if(!k)return;(groups[k]||(groups[k]=[])).push(r)});let rows=[];Object.values(groups).forEach(list=>{let explicit=list.filter(r=>r.registrationType==='new').sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0));if(explicit.length){rows.push(explicit[0]);return}let first=[...list].sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0)||Number(a.id||0)-Number(b.id||0))[0];if(first)rows.push(first)});return rows.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)||Number(b.id||0)-Number(a.id||0))}  function latestRecordPerCompany(rows) {
   let grouped = {};
   (rows || []).forEach(r => {
     let k = normCompany(r.company);
@@ -373,12 +324,6 @@ function render(){
   if(activeView === 'users'){
     renderPermissionUsers();
   }
-  if(activeView === 'audit' && typeof window.tcRenderAudit==='function'){
-    window.tcRenderAudit();
-  }
-  if(activeView === 'taskCenter' && typeof window.tcRenderTaskCenter==='function'){
-    window.tcRenderTaskCenter();
-  }
   applySettingsToUI();
 }
 function renderPermissionUsers(){if(!$('permissionUser'))return;let current=$('permissionUser').value;$('permissionUser').innerHTML=Object.entries(accounts).map(([id,a])=>`<option value="${id}">${esc(a.name)}</option>`).join('');$('permissionUser').value=current&&accounts[current]?current:'admin';renderPermissionEditor()}
@@ -408,7 +353,7 @@ $('excelFile').onchange=e=>{let file=e.target.files[0];if(!file)return;if(!accou
 function splitInsuranceHistory(value){let raw=String(value||'').trim();if(!raw)return {insurer:'',provider:''};let known=[...new Set([...(state.providers||[]),'NEXTCARE','GLOBEMED','MEDRIGHT','MEDNET','SEHAONE','OMEGA CARE','EGYCARE','INAYA','AXA','METLIFE','DMS'])].sort((a,b)=>b.length-a.length);let upper=raw.toUpperCase();for(let provider of known){let pu=String(provider).trim().toUpperCase();if(!pu)continue;let pos=upper.lastIndexOf(pu);if(pos>=0&&pos+pu.length===upper.length){let insurer=raw.slice(0,pos).replace(/[\s\-–—]+$/,'').trim();return {insurer:insurer||provider,provider:String(provider).trim()}}}let parts=raw.split(/\s*[-–—]\s*/).filter(Boolean);if(parts.length>1)return {insurer:parts.slice(0,-1).join(' - ').trim(),provider:parts.at(-1).trim()};return {insurer:raw,provider:''}}
 function addImportedHistory(company,value,year,currentExpiry){if(!value||!year)return false;let parsed=splitInsuranceHistory(value),monthDay=/^\d{4}-(\d{2})-(\d{2})$/.exec(String(currentExpiry||'')),expiry=`${year}-${monthDay?monthDay[1]:'12'}-${monthDay?monthDay[2]:'31'}`;let exists=(state.records||[]).some(r=>companyMatch(r.company,company)&&Number(String(r.expiry||'').slice(0,4))===Number(year));if(exists)return false;state.records.push({id:Date.now()+Math.random(),company,insurer:parsed.insurer,provider:parsed.provider,expiry,previousInsurance:'',insurance2025:'',notes:`سجل سنة ${year} مضاف من استيراد Excel`,createdAt:'',registrationType:'history',importedAt:new Date().toISOString(),createdBy:session||'import'});return true}
 $('confirmExcelImport').onclick=()=>{let selected=pendingExcelRows.filter(x=>x.selected).map(x=>x.idx);let approved=selected.map(i=>pendingExcelRows.find(x=>x.idx===i)).filter(Boolean);let historyRows=pendingExcelRows.filter(x=>x.valid&&(x.previousInsurance||x.insurance2025));if(!approved.length&&!historyRows.length){msg('لا توجد بيانات صالحة للحفظ');return}let added=0,updated=0,historyAdded=0;approved.forEach(x=>{if(x.status==='new'||x.status==='renewal'){let rec={id:Date.now()+Math.random(),company:x.company,insurer:x.insurer,provider:x.provider,expiry:x.expiry,previousInsurance:x.previousInsurance||'',insurance2025:x.insurance2025||'',notes:'',createdAt:new Date().toISOString().slice(0,10),registrationType:x.status==='new'?'new':'renewal'};state.records.unshift(rec);added++}else if(x.status==='update'&&x.existing){x.existing.insurer=x.insurer;x.existing.provider=x.provider;x.existing.previousInsurance=x.previousInsurance||'';x.existing.insurance2025=x.insurance2025||'';x.existing.updatedAt=new Date().toISOString();x.existing.updatedBy=session||'import';updated++}if(x.insurer&&!state.insurers.some(i=>normVal(i)===normVal(x.insurer)))state.insurers.push(x.insurer);if(x.provider&&!state.providers.some(p=>normVal(p)===normVal(x.provider)))state.providers.push(x.provider)});historyRows.forEach(x=>{let currentYear=Number(String(x.expiry||'').slice(0,4));if(x.previousInsurance&&currentYear&&addImportedHistory(x.company,x.previousInsurance,currentYear-1,x.expiry))historyAdded++;if(x.insurance2025&&addImportedHistory(x.company,x.insurance2025,2025,x.expiry))historyAdded++});pendingExcelRows=[];excelReviewMode='all';$('excelFile').value='';$('excelActions').classList.add('hidden');$('excelSummary').innerHTML='';$('excelPreview').innerHTML='';persist();fillSelects();render();msg(`تم حفظ ${added} سجل جديد / تجديد، وتحديث ${updated} سجل حالي، وإضافة ${historyAdded} سجل للسنوات السابقة دون الحاجة لاعتماد التعديلات الحالية`);openView('records')};
-$('loginBtn').onclick=()=>{let username=$('loginUser').value.trim().toLowerCase(),password=$('password').value;let found=Object.entries(accounts).find(([id,a])=>(a.username||id).toLowerCase()===username);if(!found||String(found[1].password||'1234')!==password){alert('اسم المستخدم أو الرقم السري غير صحيح');return}session=found[0];if(accounts[session].status==='disabled'){alert('هذا الحساب موقوف');return}$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');applyPermissions();let a=accounts[session];if(a.accessScope==='selected_providers'){let names=(a.allowedProviders||[]).join('، ')||'لا يوجد';let role=$('currentRole');role.textContent+=' | النطاق: '+names;let pc=$('providerCard');if(pc)pc.classList.add('hidden')}bindDashboard();render()};$('changeMyPasswordBtn').onclick=()=>{let a=session&&accounts[session];if(!a){alert('سجل الدخول أولاً');return}let oldPass=prompt('اكتب الرقم السري الحالي');if(oldPass===null)return;if(String(a.password||'1234')!==oldPass){alert('الرقم السري الحالي غير صحيح');return}let newPass=prompt('اكتب الرقم السري الجديد (6 خانات على الأقل)');if(newPass===null)return;newPass=String(newPass).trim();if(newPass.length<6){alert('الرقم السري الجديد يجب أن يكون 6 خانات على الأقل');return}if(newPass===oldPass){alert('اكتب رقمًا سريًا جديدًا مختلفًا عن الحالي');return}let confirmPass=prompt('اكتب الرقم السري الجديد مرة أخرى');if(confirmPass===null)return;if(newPass!==confirmPass){alert('الرقمان السريان غير متطابقين');return}a.password=newPass;localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts));alert('تم تغيير الرقم السري وحفظه على Supabase. استخدم الرقم الجديد في الدخول القادم')};$('logoutBtn').onclick=()=>location.reload();
+$('loginBtn').onclick=()=>{let username=$('loginUser').value.trim().toLowerCase(),password=$('password').value;let found=Object.entries(accounts).find(([id,a])=>(a.username||id).toLowerCase()===username);if(!found||String(found[1].password||'1234')!==password){alert('اسم المستخدم أو الرقم السري غير صحيح');return}session=found[0];if(accounts[session].status==='disabled'){alert('هذا الحساب موقوف');return}$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');applyPermissions();let a=accounts[session];if(a.accessScope==='selected_providers'){let names=(a.allowedProviders||[]).join('، ')||'لا يوجد';let role=$('currentRole');role.textContent+='النطاق: '+names;let pc=$('providerCard');if(pc)pc.classList.add('hidden')}bindDashboard();render()};$('changeMyPasswordBtn').onclick=()=>{let a=session&&accounts[session];if(!a){alert('سجل الدخول أولاً');return}let oldPass=prompt('اكتب الرقم السري الحالي');if(oldPass===null)return;if(String(a.password||'1234')!==oldPass){alert('الرقم السري الحالي غير صحيح');return}let newPass=prompt('اكتب الرقم السري الجديد (6 خانات على الأقل)');if(newPass===null)return;newPass=String(newPass).trim();if(newPass.length<6){alert('الرقم السري الجديد يجب أن يكون 6 خانات على الأقل');return}if(newPass===oldPass){alert('اكتب رقمًا سريًا جديدًا مختلفًا عن الحالي');return}let confirmPass=prompt('اكتب الرقم السري الجديد مرة أخرى');if(confirmPass===null)return;if(newPass!==confirmPass){alert('الرقمان السريان غير متطابقين');return}a.password=newPass;localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts));alert('تم تغيير الرقم السري وحفظه على Supabase. استخدم الرقم الجديد في الدخول القادم')};$('logoutBtn').onclick=()=>location.reload();
 const AUTO_BACKUP_KEY='insuranceRegistryAutoBackup';const AUTO_BACKUP_PREF='insuranceRegistryAutoBackupEnabled';
 function makeBackupPayload(){return {app:'insurance-registry',formatVersion:2,exportedAt:new Date().toISOString(),state,settings,accounts}}
 function updateAutoBackupStatus(){let el=$('autoBackupStatus');if(!el)return;let raw=localStorage.getItem(AUTO_BACKUP_KEY);if(!raw){el.textContent='لم يتم إنشاء نسخة تلقائية بعد.';return}try{let b=JSON.parse(raw),d=new Date(b.exportedAt);el.textContent='آخر نسخة تلقائية: '+d.toLocaleString('ar-EG')+' - عدد السجلات: '+((b.state&&b.state.records)||[]).length}catch(e){el.textContent='تعذر قراءة النسخة التلقائية الحالية.'}}
@@ -428,6 +373,7 @@ function clearCompanyDependentFields(){
 }
 $('company').addEventListener('input',()=>{
  let name=$('company').value.trim();
+ // بمجرد مسح اسم الشركة أو بدء كتابة اسم مختلف، امسح بيانات الشركة السابقة لمنع الحفظ بالخطأ
  if(!name||!companyRows(name).length)clearCompanyDependentFields();
 });
 $('company').addEventListener('change',()=>{let name=$('company').value.trim(),rows=companyRows(name);if(!rows.length){$('company').dataset.existing='';$('saveBtn').textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('expiry').value='';$('notes').value='';return}let latest=rows.find(r=>r.expiry)||rows[0];$('company').dataset.existing='1';$('insurer').value=latest.insurer||'';$('provider').value=latest.provider||'';$('notes').value=latest.notes||'';$('expiry').value=latest.expiry||'';$('saveBtn').textContent='حفظ التجديد الجديد';msg('تم تحميل بيانات الشركة المسجلة. يمكنك تعديلها قبل حفظ التجديد.')});$('saveBtn').onclick = async () => {
@@ -528,6 +474,7 @@ $('periodBtn').onclick=()=>{
   const dateType=$('periodDateType').value||'expiry';
   const source=visibleRecords();
 
+  // 1. البحث بتاريخ انتهاء التأمين: يعتمد على السجل الحالي فقط لكل شركة (وليس السجلات التاريخية القديمة)
   if(dateType==='expiry'){
     const latest=latestRecordPerCompany(source);
     const rows=latest.filter(r=>{
@@ -540,6 +487,7 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
+  // 2. البحث بتاريخ التسجيل (كل الإضافات والتجديدات الفعلية المسجلة في الفترة)
   if(dateType==='createdAt'){
     const rows=source.filter(r=>{
       if(r.registrationType==='history')return false;
@@ -553,6 +501,7 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
+  // 3. الإضافات الجديدة فقط: شركة أُضيفت لأول مرة فقط (وليست شركة قديمة تم تجديد أو تحديث تاريخها التأميني)
   const getNewAdditionIds = () => {
     const groups=new Map();
     for(const r of source){
@@ -585,6 +534,7 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
+  // 4. السجلات المحدثة فقط = (كل السجلات في تاريخ التسجيل) مطروحًا منها (كل السجلات الخاصة بالشركات التي أضيفت لأول مرة في نفس الفترة)
   if(dateType==='updatedAt'){
     const newAdditionIds = getNewAdditionIds();
     const newAdditionCompanies = new Set();
@@ -623,10 +573,12 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
     }
 
     try {
+        // 1. تجهيز الشيت بالترتيب المطلوب
         let data = [
             ["الشركة", "شركة التأمين ومقدم الخدمة", "تاريخ الانتهاء", "كل التأمينات السابقة", "تاريخ التسجيل", "ملاحظات"]
         ];
 
+        // تجميع السجلات لكل شركة مسبقًا لتسريع التصدير لـ 4000+ شركة بدون تهنيج
         let recordsByCompany = {};
         (state.records || []).forEach(r => {
             let k = normCompany(r.company);
@@ -684,6 +636,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
         }
 
         if (id === 'recordsResults') {
+            // في قسم "كل السجلات": تصدير كل الشركات بالكامل (مع احترام البحث الحالي إن وجد)
             let vr = visibleRecords();
             let q = ($('search')?.value || '').trim().toLowerCase();
             let allLatest = latestRecordPerCompany(vr).filter(r =>
@@ -701,6 +654,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
                 data.push(buildRowFromRecord(r));
             });
         } else {
+            // باقي الأقسام (مثل البحث بالفترة): تصدير الصفوف الظاهرة في الجدول
             let table = area.querySelector('table');
             let headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
 
@@ -759,15 +713,16 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
             });
         }
 
+        // إنشاء الشيت وتنسيق عرض الأعمدة
         let ws = XLSX.utils.aoa_to_sheet(data);
         
         ws['!cols'] = [
-            { wch: 35 },
-            { wch: 35 },
-            { wch: 15 },
-            { wch: 45 },
-            { wch: 15 },
-            { wch: 30 }
+            { wch: 35 }, // عرض عمود الشركة
+            { wch: 35 }, // عرض عمود التأمين والخدمة
+            { wch: 15 }, // عرض عمود تاريخ الانتهاء
+            { wch: 45 }, // عرض عمود التأمينات السابقة
+            { wch: 15 }, // عرض عمود تاريخ التسجيل
+            { wch: 30 }  // عرض عمود الملاحظات
         ];
 
         let wb = XLSX.utils.book_new();
@@ -783,6 +738,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
     }
 }
 
+// اختصارات وحركة سريعة بين الإضافة والسجلات
 (function(){
  function makeNavButton(id,text,target){let b=document.createElement('button');b.type='button';b.id=id;b.className='secondary quick-view-btn';b.textContent=text;b.onclick=()=>openView(target);return b}
  let addView=$('add'),recordsView=$('records');
@@ -791,6 +747,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
  if(addView){addView.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;let tag=(e.target.tagName||'').toLowerCase();if(tag==='textarea'||e.target.type==='button'||e.target.type==='submit')return;e.preventDefault();let save=$('saveBtn');if(save&&!save.disabled)save.click()})}
 })();
 
+// دمج شركات متعددة تحت اسم موحد مع الاحتفاظ بكل السجلات التاريخية
 const selectedCompaniesForMerge=new Set();
 function canMergeCompanies(){let a=session&&accounts[session];return !!(a&&(a.role==='super_admin'||a.role==='admin'||a.edit))}
 function ensureMergeToolbar(){
@@ -842,6 +799,7 @@ function enhanceCompanyMergeTable(){
  updateMergeSelectedCount();
 }
 
+// دالة الدمج الاحترافية (تشتغل على الجداول الجديدة)
 async function mergeSelectedCompanies() {
     if (!canMergeCompanies()) { msg('ليس لديك صلاحية دمج الشركات'); return }
     let names = [...selectedCompaniesForMerge];
@@ -857,11 +815,13 @@ async function mergeSelectedCompanies() {
     if(btn) { btn.innerText = 'جاري الدمج...'; btn.disabled = true; }
 
     try {
+        // جلب الـ IDs للشركات المحددة
         const { data: comps, error: findErr } = await sb.from('tc_companies').select('id').in('company_name', names);
         if (findErr || !comps || comps.length === 0) throw new Error('لم يتم العثور على الشركات');
 
         const idsToMerge = comps.map(c => c.id);
 
+        // نداء دالة الدمج في سوبابيز
         const { error } = await sb.rpc('merge_companies_secure', {
             company_ids: idsToMerge,
             target_name: target
@@ -871,6 +831,7 @@ async function mergeSelectedCompanies() {
         msg('تم دمج الشركات بنجاح في قاعدة البيانات');
         selectedCompaniesForMerge.clear();
         
+        // تحديث الشاشة
         await loadCloud();
         render();
 
@@ -881,6 +842,7 @@ async function mergeSelectedCompanies() {
     }
 }
 
+// دالة الأرشفة الاحترافية
 async function archiveSelectedCompanies() {
     if (!canMergeCompanies() || !accounts[session].archive) { msg('ليس لديك صلاحية أرشفة الشركات'); return }
     let names = [...selectedCompaniesForMerge];
@@ -901,6 +863,7 @@ async function archiveSelectedCompanies() {
     }
 }
 
+// دالة الحذف النهائي الاحترافية
 async function deleteSelectedCompanies() {
     let a = session && accounts[session];
     if (!(session === 'admin' || (a && a.role === 'admin'))) { msg('الحذف النهائي متاح لمدير النظام فقط'); return }
@@ -910,6 +873,7 @@ async function deleteSelectedCompanies() {
     if (!confirm('تحذير: سيتم حذف ' + names.length + ' شركة وكل سجلاتها نهائيًا. هل تريد التأكيد؟')) { msg('تم إلغاء الحذف النهائي'); return }
 
     try {
+        // الحذف من جدول الشركات (بسبب ON DELETE CASCADE هيحذف السجلات المرتبطة)
         const { error } = await sb.from('tc_companies').delete().in('company_name', names);
         if (error) throw error;
         
@@ -921,7 +885,7 @@ async function deleteSelectedCompanies() {
         alert('حدث خطأ أثناء الحذف: ' + err.message);
     }
 }
-
+// زر رجوع عام يحفظ ترتيب الصفحات المفتوحة داخل البرنامج
 (function(){
  let pageHistory=[],navigatingBack=false;
  const originalOpenView=openView;
@@ -971,7 +935,7 @@ const emailFor=u=>String(u||'').trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')
 function cloudNotice(text,color='#0f918c'){let n=document.getElementById('cloudStatus');if(!n){n=document.createElement('div');n.id='cloudStatus';n.style.cssText='position:fixed;left:12px;bottom:12px;z-index:99999;background:#fff;border:1px solid #cbd5e1;border-right:5px solid '+color+';padding:8px 12px;border-radius:10px;font:13px Arial;color:#15304a;box-shadow:0 3px 14px #0002';document.body.appendChild(n)}n.textContent=text;n.style.borderRightColor=color}
 async function profileFor(uid){const {data,error}=await sb.from('profiles').select('*').eq('id',uid).single();if(error)throw error;return data}
 function accountFromProfile(p){let perms=p.permissions||{};return {name:p.display_name||p.username,username:p.username,role:p.role||'viewer',accessScope:p.access_scope||'all',allowedProviders:p.allowed_providers||[],status:p.status||'active',view:true,history:true,period:true,...perms,export:!!(perms.exportExcel||perms.exportPdf)}}
-async function enter(user){const p=await profileFor(user.id);if(p.status==='disabled'){await sb.auth.signOut();throw Error('هذا الحساب موقوف')};session=user.id;accounts[user.id]=accountFromProfile(p);document.getElementById('loginScreen').classList.add('hidden');document.getElementById('app').classList.remove('hidden');applyPermissions();let a=accounts[session];if(a.accessScope==='selected_providers'){let names=(a.allowedProviders||[]).join('، ')||'لا يوجد';document.getElementById('currentRole').textContent+=' | النطاق: '+names;let pc=document.getElementById('providerCard');if(pc)pc.classList.add('hidden')}bindDashboard();render();cloudNotice('متصل بـ Supabase Auth ✓')}
+async function enter(user){const p=await profileFor(user.id);if(p.status==='disabled'){await sb.auth.signOut();throw Error('هذا الحساب موقوف')};session=user.id;accounts[user.id]=accountFromProfile(p);document.getElementById('loginScreen').classList.add('hidden');document.getElementById('app').classList.remove('hidden');applyPermissions();let a=accounts[session];if(a.accessScope==='selected_providers'){let names=(a.allowedProviders||[]).join('، ')||'لا يوجد';document.getElementById('currentRole').textContent+='النطاق: '+names;let pc=document.getElementById('providerCard');if(pc)pc.classList.add('hidden')}bindDashboard();render();cloudNotice('متصل بـ Supabase Auth ✓')}
 async function fetchAllRows(tableName, columns, orderCol='id'){
   const pageSize = 1000;
   const { data: firstPage, count, error } = await sb
@@ -1170,7 +1134,7 @@ window.tcUpdateRecord = async function(recordId, { insurer, provider, expiry, no
 
 const TC_IDB_NAME = 'tc_fast_cache_v1';
 function tcIdbOpen(){
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     if(!window.indexedDB) return resolve(null);
     const req = indexedDB.open(TC_IDB_NAME, 1);
     req.onupgradeneeded = () => {
@@ -1323,7 +1287,7 @@ async function loadCloud(options={}) {
   })();
   return window.__tcLoadPromise;
 }
-
+// تحديث تلقائي عند تغيير البيانات من أي مستخدم بدون Refresh يدوي.
 let tcRealtimeTimer=null;
 function scheduleRealtimeReload(){
   clearTimeout(tcRealtimeTimer);
@@ -1352,15 +1316,18 @@ loginBtn.onclick = async () => {
         const u = String(document.getElementById('loginUser')?.value || '').trim(), pw = String(document.getElementById('password')?.value || '');
         if (!u || !pw) throw Error('اكتب اسم المستخدم والرقم السري');
 
+        // 1. التحقق من المستخدم والباسورد (سريع جداً)
         const { data, error } = await sb.auth.signInWithPassword({ email: emailFor(u), password: pw });
         if (error) throw error;
 
+        // 2. جلب البروفايل والصلاحيات (سريع جداً)
         const p = await profileFor(data.user.id);
         if (p.status === 'disabled') {
             await sb.auth.signOut();
             throw Error('هذا الحساب موقوف');
         }
 
+        // 3. الدخول للبرنامج فوراً (حتى لو البيانات لسه بتتحمل)
         session = data.user.id;
         accounts[data.user.id] = accountFromProfile(p);
         document.getElementById('loginScreen').classList.add('hidden');
@@ -1370,14 +1337,15 @@ loginBtn.onclick = async () => {
         let a = accounts[session];
         if (a.accessScope === 'selected_providers') {
             let names = (a.allowedProviders || []).join('، ') || 'لا يوجد';
-            document.getElementById('currentRole').textContent += ' | النطاق: ' + names;
+            document.getElementById('currentRole').textContent += 'النطاق: ' + names;
             let pc = document.getElementById('providerCard');
             if (pc) pc.classList.add('hidden');
         }
         
         bindDashboard();
-        render();
+        render(); // عرض البيانات القديمة لو موجودة فوراً
 
+        // 4. تحميل أحدث بيانات من السيرفر وتحديث الشاشة فوراً
         loginBtn.innerText = 'جاري تحميل البيانات...';
         const cached = await tcIdbGet('normalized_snapshot');
         if(cached && Array.isArray(cached.companies) && Array.isArray(cached.records)){
@@ -1389,6 +1357,7 @@ loginBtn.onclick = async () => {
         }
 
     } catch (e) {
+        // لو حصل خطأ، نرجع شاشة الدخول
         document.getElementById('loginScreen').classList.remove('hidden');
         document.getElementById('app').classList.add('hidden');
         alert(e.message === 'Invalid login credentials' ? 'اسم المستخدم أو الرقم السري غير صحيح' : e.message);
@@ -1398,6 +1367,7 @@ loginBtn.onclick = async () => {
     }
 };
 logoutBtn.onclick=async()=>{await sb.auth.signOut();location.reload()};
+changeMyPasswordBtn.classList.remove('nav');changeMyPasswordBtn.classList.add('secondary');changeMyPasswordBtn.style.cssText='width:100%;margin:4px 0 8px';
 changeMyPasswordBtn.onclick=async()=>{let p=prompt('اكتب الرقم السري الجديد (8 خانات على الأقل)');if(p===null)return;if(p.length<8){alert('الرقم السري يجب أن يكون 8 خانات على الأقل');return}let c=prompt('اكتب الرقم السري الجديد مرة أخرى');if(c!==p){alert('الرقمان غير متطابقين');return}const {error}=await sb.auth.updateUser({password:p});if(error)alert(error.message);else alert('تم تغيير الرقم السري. الرقم الجديد لا يظهر للمدير')};
 async function invoke(name,body){const {data,error}=await sb.functions.invoke(name,{body});if(error){let detail='';try{detail=await error.context.json()}catch(e){}throw Error((detail&&detail.error)||error.message||'تعذر تنفيذ Edge Function')}if(data&&data.error)throw Error(data.error);return data}
 addTrialUser.onclick=async()=>{try{let username=(prompt('اسم المستخدم للدخول')||'').trim().toLowerCase();if(!username)return;let password=prompt('رقم سري مؤقت (8 خانات على الأقل)')||'';if(password.length<8)throw Error('الرقم السري المؤقت يجب أن يكون 8 خانات على الأقل');let display_name=prompt('الاسم الظاهر')||username;const created=await invoke('admin-users',{action:'create',username,password,display_name});
@@ -1406,6 +1376,7 @@ accounts[created.user_id]={name:display_name,username,role:'viewer',status:'acti
 renderPermissionUsers();permissionUser.value=created.user_id;renderPermissionEditor();
 alert('تم إنشاء المستخدم. حدّد مقدمي الخدمة والصلاحيات ثم اضغط حفظ الصلاحيات');
 setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
+  // Users page reads Supabase profiles only. Passwords never reach the browser.
   async function refreshAuthUsers(){
     if(!session||!accounts[session]?.manageUsers)return;
     const {data,error}=await sb.from('profiles').select('*').order('created_at');
@@ -1421,6 +1392,7 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
     select.value=accounts[current]?current:(accounts[session]?session:(Object.keys(accounts)[0]||''));
     renderPermissionEditor();
   };
+  // Refresh users automatically whenever the Users page is opened.
   document.querySelectorAll('.nav[data-view="users"]').forEach(btn=>{
     const previousHandler=btn.onclick;
     btn.onclick=async function(event){
@@ -1473,96 +1445,16 @@ setTimeout(()=>refreshAuthUsers(),1200)}catch(e){alert(e.message)}};
 }catch(e){console.error(e);cloudNotice('خطأ في Supabase Auth: '+e.message,'#dc2626')}})();
 })();
 </script><script>
-// التحكم في زرار الإعدادات المدمج بجانب اسم المستخدم والوضع الليلي
-(function(){
-  const THEME_KEY = 'tc_dark_mode_v1';
-  function applyDarkMode(enabled){
-    document.body.classList.toggle('dark-mode', !!enabled);
-    const badge = document.getElementById('darkModeBadge');
-    const btn = document.getElementById('toggleDarkModeBtn');
-    if(badge){
-      badge.textContent = enabled ? 'مفعل' : 'إيقاف';
-      badge.classList.toggle('on', !!enabled);
-    }
-    if(btn){
-      btn.setAttribute('aria-pressed', String(!!enabled));
-    }
-    try{ localStorage.setItem(THEME_KEY, enabled ? '1' : '0'); }catch(_e){}
-  }
-
-  try{
-    if(localStorage.getItem(THEME_KEY) === '1'){
-      document.body.classList.add('dark-mode');
-    }
-  }catch(_e){}
-
-  window.addEventListener('DOMContentLoaded', () => {
-    const toggleBtn = document.getElementById('userSettingsToggle');
-    const menu = document.getElementById('userSettingsMenu');
-    const darkBtn = document.getElementById('toggleDarkModeBtn');
-    const pwBtn = document.getElementById('changeMyPasswordBtn');
-    const logoutItemBtn = document.getElementById('logoutBtn');
-
-    let isDark = false;
-    try{ isDark = localStorage.getItem(THEME_KEY) === '1'; }catch(_e){}
-    applyDarkMode(isDark);
-
-    function closeMenu(){
-      if(!menu) return;
-      menu.classList.remove('open');
-      if(toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
-    }
-
-    if(toggleBtn && menu){
-      toggleBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const willOpen = !menu.classList.contains('open');
-        menu.classList.toggle('open', willOpen);
-        toggleBtn.setAttribute('aria-expanded', String(willOpen));
-      });
-    }
-
-    if(darkBtn){
-      darkBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const next = !document.body.classList.contains('dark-mode');
-        applyDarkMode(next);
-      });
-    }
-
-    if(pwBtn){
-      pwBtn.addEventListener('click', () => {
-        closeMenu();
-      });
-    }
-
-    if(logoutItemBtn){
-      logoutItemBtn.addEventListener('click', () => {
-        closeMenu();
-      });
-    }
-
-    document.addEventListener('click', (e) => {
-      if(!menu || !toggleBtn) return;
-      if(!menu.contains(e.target) && !toggleBtn.contains(e.target)){
-        closeMenu();
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if(e.key === 'Escape') closeMenu();
-    });
-  });
-})();
-</script><script>
 window.addEventListener('load', () => {
     const oldDaysInput = document.getElementById('alertDays');
     if (oldDaysInput && !document.getElementById('alertDaysMin')) {
+        // 1. هنخفي الخانة القديمة بتاعة (90 يوم) عشان منتلخبطش
         const oldDiv = oldDaysInput.closest('.field');
         if (oldDiv) oldDiv.style.display = 'none';
 
+        // 2. هنضيف الخانات الجديدة (من وإلى والإيميل)
         const newFields = document.createElement('div');
-        newFields.className = 'grid2';
+        newFields.className = 'grid2'; // عشان يظهروا جنب بعض
         newFields.innerHTML = `
             <div class="field"><label>تنبيه للشركات اللي هتنتهي خلال (من) أيام</label><input id="alertDaysMin" type="number" min="1" max="365" value="30"></div>
             <div class="field"><label>إلى (أيام)</label><input id="alertDaysMax" type="number" min="1" max="365" value="60"></div>
@@ -1574,6 +1466,7 @@ window.addEventListener('load', () => {
         emailDiv.innerHTML = '<label>إيميل استقبال التنبيهات (Gmail)</label><input id="alertEmail" type="email" placeholder="example@gmail.com">';
         newFields.after(emailDiv);
 
+        // 3. تعديل زرار الحفظ عشان يقرأ الرقمين الجداد
         const saveBtn = document.getElementById('saveSettings');
         if (saveBtn) {
             const newSaveBtn = saveBtn.cloneNode(true);
@@ -1601,6 +1494,7 @@ window.addEventListener('load', () => {
             });
         }
 
+        // 4. تحميل البيانات المحفوظة لما نفتح الإعدادات
         const navSettings = document.querySelector('.nav[data-view="settings"]');
         if (navSettings) {
             navSettings.addEventListener('click', () => {
@@ -1615,702 +1509,176 @@ window.addEventListener('load', () => {
         }
     }
 });
-</script>
-
-<!-- COPILOT_AUDIT_AND_TASK_CENTER_INSTANT_V2 -->
+</script><!-- COPILOT_NOTIFICATIONS_AUDIT_V1 -->
 <style>
-.notification-bell{position:fixed;top:18px;left:22px;z-index:10020;width:auto;min-width:145px;margin:0;text-align:center;box-shadow:0 6px 20px #0002;background:#fff}
-.notification-bell:hover{border-color:#078b8e;background:#f0fdfa}
-@media(max-width:700px){.notification-bell{top:10px;left:10px;min-width:auto;padding:9px 11px}.notification-bell .bell-label{display:none}}
-.notification-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:#dc2626;color:#fff;font-size:12px;font-weight:700}
-.notification-list{display:grid;gap:10px}
-.notification-item{border:1px solid #dbe5ea;border-radius:14px;padding:12px;background:#fff}
-.notification-item.unread{border-right:5px solid #0b8f91;background:#f0fdfa}
-.notification-meta{font-size:12px;color:#64748b;margin-top:6px}
-.audit-table-wrap{overflow:auto}
-.reminder-box{border:1px solid #cfe2f5;background:#f7fbff;border-radius:14px;padding:14px;margin-top:16px}
-.reminder-status{font-size:12px;color:#526579;margin-top:7px}
-.task-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
-.task-summary button{border:1px solid #dbe5ea;background:#fff;border-radius:14px;padding:13px;text-align:right;cursor:pointer}
-.task-summary button.active{border-color:#078b8e;background:#ecfeff}
-.task-summary b{display:block;font-size:24px;color:#078b8e}
-.task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.task-card{border:1px solid #dbe5ea;border-radius:14px;padding:14px;background:#fff}
-.task-card h4{margin:0 0 7px}
-.task-chip{display:inline-block;padding:4px 9px;border-radius:20px;background:#e6f7f7;color:#087f83;font-size:12px}
-.tracking-box{border:1px solid #d9e7ea;background:#fbfeff;border-radius:14px;padding:14px;margin-top:14px}
-body.dark-mode .notification-bell{background:#111b2e;border-color:#2a3d5a;color:#e2e8f0}
-body.dark-mode .notification-item{background:#152238;border-color:#283a56}
-body.dark-mode .notification-item.unread{background:#102b2f;border-right-color:#2dd4bf}
-body.dark-mode .notification-meta,body.dark-mode .reminder-status{color:#94a3b8}
-body.dark-mode .reminder-box,body.dark-mode .tracking-box{background:#122238;border-color:#264063}
-body.dark-mode .task-summary button,body.dark-mode .task-card{background:#152238;border-color:#283a56;color:#e2e8f0}
-body.dark-mode .task-summary button.active{background:#102e32;border-color:#2dd4bf}
-body.dark-mode .task-chip{background:#123338;color:#5eead4}
+.notification-bell{position:fixed;top:18px;left:22px;z-index:10020;width:auto;min-width:145px;margin:0;text-align:center;box-shadow:0 6px 20px #0002;background:#fff}.notification-bell:hover{border-color:#078b8e;background:#f0fdfa}@media(max-width:700px){.notification-bell{top:10px;left:10px;min-width:auto;padding:9px 11px}.notification-bell .bell-label{display:none}}.notification-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:#dc2626;color:#fff;font-size:12px;font-weight:700}.notification-list{display:grid;gap:10px}.notification-item{border:1px solid #dbe5ea;border-radius:14px;padding:12px;background:#fff}.notification-item.unread{border-right:5px solid #0b8f91;background:#f0fdfa}.notification-meta{font-size:12px;color:#64748b;margin-top:6px}.audit-table-wrap{overflow:auto}.reminder-box{border:1px solid #cfe2f5;background:#f7fbff;border-radius:14px;padding:14px;margin-top:16px}.reminder-status{font-size:12px;color:#526579;margin-top:7px}
 </style>
-
 <script>
 (function(){
 'use strict';
-if(window.__tcAuditTaskInstantBooted) return;
-window.__tcAuditTaskInstantBooted = true;
-
-const el = id => document.getElementById(id);
-const safe = v => String(v ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
-const nowIso = () => new Date().toISOString();
-const statuses = ['لم يبدأ','جاري التواصل','انتظار مستندات','انتظار موافقة','تم التجديد','متوقف'];
-
-let selectedStatus = 'الكل';
-let reminderTimer = null;
-let wrappedOnce = false;
-
-function currentAccount(){
-  const sid = typeof session !== 'undefined' ? session : window.session;
-  const accs = typeof accounts !== 'undefined' ? accounts : window.accounts;
-  return (sid && accs && accs[sid]) ? accs[sid] : null;
+const MOD='notifications-audit-v1';
+const el=id=>document.getElementById(id);
+const safe=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowIso=()=>new Date().toISOString();
+const currentAccount=()=>window.accounts?.[window.session]||accounts?.[session]||null;
+function ensureData(){
+  state.notifications=Array.isArray(state.notifications)?state.notifications:[];
+  state.companyReminders=Array.isArray(state.companyReminders)?state.companyReminders:[];
+  state.auditLog=Array.isArray(state.auditLog)?state.auditLog:[];
 }
-
-function activeSessionId(){
-  return typeof session !== 'undefined' ? String(session || '') : String(window.session || '');
+function actor(){const a=currentAccount();return {userId:String(session||''),username:a?.username||'',displayName:a?.name||a?.username||'مستخدم'};}
+async function addAudit(action,entityType,entityName,details={}){
+  if(!session)return;ensureData();const a=actor(),stamp=nowIso();
+  const localRow={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),at:stamp,created_at:stamp,...a,action,entityType,entityName:String(entityName||''),details:details||{}};
+  state.auditLog.unshift(localRow);if(state.auditLog.length>1000)state.auditLog.length=1000;if(typeof persist==='function')persist();
+  try{const client=window.authClient||window.sb;if(client){const {error}=await client.from('tc_audit_logs').insert({user_id:session,username_snapshot:a.username||'',action:String(action||'activity'),entity_type:String(entityType||'system'),entity_name:String(entityName||''),new_values:details||{},metadata:{display_name:a.displayName||'',source:'web'}});if(error)console.error('Audit insert failed',error)}}catch(error){console.error('Audit insert failed',error)}
 }
-
-function ensureStateStores(){
-  if(typeof state === 'undefined' || !state) return false;
-  state.notifications = Array.isArray(state.notifications) ? state.notifications : [];
-  state.companyReminders = Array.isArray(state.companyReminders) ? state.companyReminders : [];
-  state.auditLog = Array.isArray(state.auditLog) ? state.auditLog : [];
-  state.companyTracking = Array.isArray(state.companyTracking) ? state.companyTracking : [];
-  return true;
+function targetMatches(n){return n.userId===String(session)||n.username===currentAccount()?.username;}
+function dueNotifications(){ensureData();const now=Date.now();return state.notifications.filter(n=>targetMatches(n)&&n.enabled!==false&&new Date(n.dueAt).getTime()<=now);}
+function unreadCount(){return dueNotifications().filter(n=>!n.readAt).length;}
+function updateBell(){const b=el('notificationBadge');if(!b)return;const n=unreadCount();b.textContent=n;b.classList.toggle('hidden',!n);}
+function createNotification(reminder){ensureData();if(state.notifications.some(n=>n.reminderId===reminder.id))return;state.notifications.unshift({id:crypto.randomUUID?.()||String(Date.now()+Math.random()),reminderId:reminder.id,userId:reminder.userId,username:reminder.username,company:reminder.company,text:reminder.text,dueAt:reminder.dueAt,createdAt:nowIso(),enabled:true,readAt:null});}
+function processReminders(){ensureData();const now=Date.now();state.companyReminders.filter(r=>r.enabled!==false&&new Date(r.dueAt).getTime()<=now).forEach(createNotification);updateBell();}
+function renderNotifications(){processReminders();const rows=dueNotifications().sort((a,b)=>String(b.dueAt).localeCompare(String(a.dueAt)));const box=el('notificationResults');if(!box)return;box.innerHTML=rows.length?'<div class="notification-list">'+rows.map(n=>`<div class="notification-item ${n.readAt?'':'unread'}"><b>${safe(n.company||'تنبيه')}</b><div>${safe(n.text||'')}</div><div class="notification-meta">${new Date(n.dueAt).toLocaleString('ar-EG')}</div><div style="margin-top:8px"><button class="secondary" data-read-notification="${safe(n.id)}">${n.readAt?'تعليم كغير مقروء':'تعليم كمقروء'}</button>${n.company?` <button class="secondary" data-open-company="${encodeURIComponent(n.company)}">فتح الشركة</button>`:''} <button class="secondary" style="color:#b91c1c;border-color:#fecaca" data-delete-notification="${safe(n.id)}">حذف</button></div></div>`).join('')+'</div>':'<p>لا توجد إشعارات مستحقة حاليًا.</p>';
+  box.querySelectorAll('[data-read-notification]').forEach(btn=>btn.onclick=()=>{const n=state.notifications.find(x=>x.id===btn.dataset.readNotification);if(n){n.readAt=n.readAt?null:nowIso();persist();renderNotifications();updateBell();}});
+  box.querySelectorAll('[data-open-company]').forEach(btn=>btn.onclick=()=>openCompanyProfile(decodeURIComponent(btn.dataset.openCompany)));
+  box.querySelectorAll('[data-delete-notification]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.deleteNotification,n=state.notifications.find(x=>x.id===id);if(!n||!confirm('حذف هذا الإشعار؟'))return;state.notifications=state.notifications.filter(x=>x.id!==id);persist();addAudit('حذف إشعار','notification',n.company||'إشعار',{text:n.text||''});renderNotifications();updateBell();});
 }
-
-function actor(){
-  const a = currentAccount();
-  return {
-    userId: activeSessionId(),
-    username: a?.username || '',
-    displayName: a?.name || a?.username || 'مستخدم'
-  };
+function renderReminderBox(){const box=el('companyReminderBox');if(!box||!activeCompany)return;ensureData();const key=String(activeCompany).trim().toLowerCase();const mine=state.companyReminders.filter(r=>r.userId===String(session)&&String(r.company).trim().toLowerCase()===key).sort((a,b)=>String(b.dueAt).localeCompare(String(a.dueAt)))[0];
+  el('companyReminderEnabled').checked=!!mine?.enabled;el('companyReminderAt').value=mine?.dueAt?String(mine.dueAt).slice(0,16):'';el('companyReminderText').value=mine?.text||el('profileNotes')?.value||'';el('companyReminderStatus').textContent=mine?`آخر ضبط: ${new Date(mine.updatedAt||mine.createdAt).toLocaleString('ar-EG')}`:'لم يتم ضبط تنبيه شخصي لهذه الشركة.';
 }
-
-async function addAudit(action, entityType, entityName, details = {}){
-  if(!activeSessionId() || !ensureStateStores()) return;
-  const a = actor();
-  const stamp = nowIso();
-  const localRow = {
-    id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random()),
-    at: stamp,
-    created_at: stamp,
-    userId: a.userId,
-    username: a.username,
-    displayName: a.displayName,
-    action,
-    entityType,
-    entityName: String(entityName || ''),
-    details: details || {}
-  };
-  state.auditLog.unshift(localRow);
-  if(state.auditLog.length > 1000) state.auditLog.length = 1000;
-  if(typeof persist === 'function') persist();
-
-  try{
-    const client = window.authClient || window.sb;
-    if(client){
-      const { error } = await client.from('tc_audit_logs').insert({
-        user_id: a.userId,
-        username_snapshot: a.username || '',
-        action: String(action || 'activity'),
-        entity_type: String(entityType || 'system'),
-        entity_name: String(entityName || ''),
-        new_values: details || {},
-        metadata: { display_name: a.displayName || '', source: 'web' }
-      });
-      if(error) console.error('Audit insert failed:', error);
-    }
-  }catch(err){
-    console.error('Audit insert failed:', err);
-  }
-}
-window.addAudit = addAudit;
-
-function targetMatches(n){
-  const acc = currentAccount();
-  return n.userId === activeSessionId() || (acc?.username && n.username === acc.username);
-}
-function dueNotifications(){
-  if(!ensureStateStores()) return [];
-  const now = Date.now();
-  return state.notifications.filter(n => targetMatches(n) && n.enabled !== false && new Date(n.dueAt).getTime() <= now);
-}
-function unreadCount(){
-  return dueNotifications().filter(n => !n.readAt).length;
-}
-function updateBell(){
-  const b = el('notificationBadge');
-  if(!b) return;
-  const n = unreadCount();
-  b.textContent = n;
-  b.classList.toggle('hidden', !n);
-}
-function createNotification(reminder){
-  if(!ensureStateStores()) return;
-  if(state.notifications.some(n => n.reminderId === reminder.id)) return;
-  state.notifications.unshift({
-    id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random()),
-    reminderId: reminder.id,
-    userId: reminder.userId,
-    username: reminder.username,
-    company: reminder.company,
-    text: reminder.text,
-    dueAt: reminder.dueAt,
-    createdAt: nowIso(),
-    enabled: true,
-    readAt: null
-  });
-}
-function processReminders(){
-  if(!ensureStateStores()) return;
-  const now = Date.now();
-  state.companyReminders
-    .filter(r => r.enabled !== false && r.dueAt && new Date(r.dueAt).getTime() <= now)
-    .forEach(createNotification);
-  updateBell();
-}
-function renderNotifications(){
-  processReminders();
-  const box = el('notificationResults');
-  if(!box) return;
-  const rows = dueNotifications().sort((a,b) => String(b.dueAt).localeCompare(String(a.dueAt)));
-  box.innerHTML = rows.length
-    ? '<div class="notification-list">' + rows.map(n => `
-        <div class="notification-item ${n.readAt ? '' : 'unread'}">
-          <b>${safe(n.company || 'تنبيه')}</b>
-          <div>${safe(n.text || '')}</div>
-          <div class="notification-meta">${new Date(n.dueAt).toLocaleString('ar-EG')}</div>
-          <div style="margin-top:8px">
-            <button type="button" class="secondary" data-read-notification="${safe(n.id)}">${n.readAt ? 'تعليم كغير مقروء' : 'تعليم كمقروء'}</button>
-            ${n.company ? `<button type="button" class="secondary" data-open-company="${encodeURIComponent(n.company)}">فتح الشركة</button>` : ''}
-            <button type="button" class="secondary" style="color:#b91c1c;border-color:#fecaca" data-delete-notification="${safe(n.id)}">حذف</button>
-          </div>
-        </div>`).join('') + '</div>'
-    : '<p>لا توجد إشعارات مستحقة حاليًا.</p>';
-
-  box.querySelectorAll('[data-read-notification]').forEach(btn => {
-    btn.onclick = () => {
-      const n = state.notifications.find(x => x.id === btn.dataset.readNotification);
-      if(n){
-        n.readAt = n.readAt ? null : nowIso();
-        if(typeof persist === 'function') persist();
-        renderNotifications();
-        updateBell();
-      }
-    };
-  });
-  box.querySelectorAll('[data-open-company]').forEach(btn => {
-    btn.onclick = () => typeof openCompanyProfile === 'function' && openCompanyProfile(decodeURIComponent(btn.dataset.openCompany));
-  });
-  box.querySelectorAll('[data-delete-notification]').forEach(btn => {
-    btn.onclick = () => {
-      const id = btn.dataset.deleteNotification;
-      const n = state.notifications.find(x => x.id === id);
-      if(!n || !confirm('حذف هذا الإشعار؟')) return;
-      state.notifications = state.notifications.filter(x => x.id !== id);
-      if(typeof persist === 'function') persist();
-      addAudit('حذف إشعار', 'notification', n.company || 'إشعار', { text: n.text || '' });
-      renderNotifications();
-      updateBell();
-    };
-  });
-}
-
-function currentCompanyName(){
-  return typeof activeCompany !== 'undefined' ? activeCompany : (window.activeCompany || '');
-}
-
-function renderReminderBox(){
-  const box = el('companyReminderBox');
-  const comp = currentCompanyName();
-  if(!box || !comp || !ensureStateStores()) return;
-  const key = String(comp).trim().toLowerCase();
-  const mine = state.companyReminders
-    .filter(r => r.userId === activeSessionId() && String(r.company).trim().toLowerCase() === key)
-    .sort((a,b) => String(b.dueAt).localeCompare(String(a.dueAt)))[0];
-
-  el('companyReminderEnabled').checked = !!mine?.enabled;
-  el('companyReminderAt').value = mine?.dueAt ? String(mine.dueAt).slice(0,16) : '';
-  el('companyReminderText').value = mine?.text || el('profileNotes')?.value || '';
-  el('companyReminderStatus').textContent = mine
-    ? `آخر ضبط: ${new Date(mine.updatedAt || mine.createdAt).toLocaleString('ar-EG')}`
-    : 'لم يتم ضبط تنبيه شخصي لهذه الشركة.';
-}
-
-function saveReminder(){
-  const comp = currentCompanyName();
-  if(!comp || !ensureStateStores()) return;
-  const enabled = el('companyReminderEnabled').checked;
-  const due = el('companyReminderAt').value;
-  const text = el('companyReminderText').value.trim();
-  if(enabled && !due){ alert('حدد تاريخ ووقت التنبيه'); return; }
-  if(enabled && !text){ alert('اكتب نص التنبيه أو اترك ملاحظة الشركة'); return; }
-
-  const key = String(comp).trim().toLowerCase();
-  const a = actor();
-  let r = state.companyReminders.find(x => x.userId === a.userId && String(x.company).trim().toLowerCase() === key);
-  if(!r){
-    r = {
-      id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random()),
-      company: comp,
-      userId: a.userId,
-      username: a.username,
-      createdAt: nowIso()
-    };
-    state.companyReminders.push(r);
-  }
-  Object.assign(r, {
-    enabled,
-    dueAt: due ? new Date(due).toISOString() : '',
-    text,
-    updatedAt: nowIso()
-  });
-  state.notifications = state.notifications.filter(n => n.reminderId !== r.id);
-  if(typeof persist === 'function') persist();
-  addAudit(enabled ? 'تفعيل تنبيه شركة' : 'إيقاف تنبيه شركة', 'company', comp, { dueAt: r.dueAt, text });
-  processReminders();
-  renderReminderBox();
-  if(typeof msg === 'function') msg('تم حفظ التنبيه الشخصي');
-}
-
+function saveReminder(){if(!activeCompany)return;ensureData();const enabled=el('companyReminderEnabled').checked,due=el('companyReminderAt').value,text=el('companyReminderText').value.trim();if(enabled&&!due){alert('حدد تاريخ ووقت التنبيه');return}if(enabled&&!text){alert('اكتب نص التنبيه أو اترك ملاحظة الشركة');return}const key=String(activeCompany).trim().toLowerCase();let r=state.companyReminders.find(x=>x.userId===String(session)&&String(x.company).trim().toLowerCase()===key);if(!r){const a=actor();r={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),company:activeCompany,userId:a.userId,username:a.username,createdAt:nowIso()};state.companyReminders.push(r)}Object.assign(r,{enabled,dueAt:due?new Date(due).toISOString():'',text,updatedAt:nowIso()});state.notifications=state.notifications.filter(n=>n.reminderId!==r.id);persist();addAudit(enabled?'تفعيل تنبيه شركة':'إيقاف تنبيه شركة','company',activeCompany,{dueAt:r.dueAt,text});processReminders();renderReminderBox();msg('تم حفظ التنبيه الشخصي');}
 function renderAudit(){
-  if(!ensureStateStores()) return;
-  const box = el('auditResults');
-  if(!box) return;
-  const query = (el('auditSearch')?.value || '').trim().toLowerCase();
-  const dateValue = x => x.at || x.created_at || x.createdAt || x.updatedAt || x.dueAt || '';
-  const formatDate = x => {
-    const raw = dateValue(x);
-    if(!raw) return 'غير مسجل';
-    const d = new Date(raw);
-    return Number.isNaN(d.getTime()) ? 'غير مسجل' : d.toLocaleString('ar-EG');
+  ensureData();const box=el('auditResults');if(!box)return;
+  const query=(el('auditSearch')?.value||'').trim().toLowerCase();
+  const dateValue=x=>x.at||x.created_at||x.createdAt||x.updatedAt||x.dueAt||'';
+  const formatDate=x=>{const raw=dateValue(x);if(!raw)return 'غير مسجل';const d=new Date(raw);return Number.isNaN(d.getTime())?'غير مسجل':d.toLocaleString('ar-EG')};
+  const actorName=x=>x.displayName||x.display_name||x.username_snapshot||x.username||'النظام';
+  const actorUser=x=>x.username||x.username_snapshot||'';
+  const actionName=x=>x.action||'إجراء غير محدد';
+  const entityName=x=>x.entityName||x.entity_name||x.company||x.entityType||x.entity_type||'—';
+  const detailsObject=x=>x.details??x.new_values??x.metadata??{};
+  const formatDetails=x=>{const d=detailsObject(x);if(!d)return '—';if(typeof d==='string')return d;const out=[];if(d.from||d.to)out.push(`الحالة: ${d.from||'—'} ← ${d.to||'—'}`);if(d.text)out.push(`النص: ${d.text}`);if(d.note)out.push(`الملاحظة: ${d.note}`);if(d.dueAt)out.push(`الموعد: ${formatDate({at:d.dueAt})}`);if(d.newName)out.push(`الاسم الجديد: ${d.newName}`);if(d.recordCount!=null)out.push(`عدد السجلات: ${d.recordCount}`);if(!out.length)Object.entries(d).forEach(([k,v])=>out.push(`${k}: ${typeof v==='object'?JSON.stringify(v):v}`));return out.join(' | ')||'—'};
+  const rows=state.auditLog.filter(x=>!query||[actorName(x),actorUser(x),actionName(x),entityName(x),formatDetails(x)].join(' ').toLowerCase().includes(query)).slice(0,1000);
+  box.innerHTML=rows.length?`<div class="audit-table-wrap"><table><thead><tr><th>التاريخ</th><th>المستخدم</th><th>الإجراء</th><th>العنصر</th><th>التفاصيل</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${safe(formatDate(x))}</td><td>${safe(actorName(x))}<div class="small">${safe(actorUser(x))}</div></td><td>${safe(actionName(x))}</td><td>${safe(entityName(x))}</td><td>${safe(formatDetails(x))}</td></tr>`).join('')}</tbody></table></div>`:'<p>لا توجد أنشطة مسجلة بعد.</p>';
+}
+function installUI(){if(el('notifications'))return;
+  const aside=document.querySelector('#app > aside');const logout=el('logoutBtn');const bell=document.createElement('button');bell.id='notificationBell';bell.type='button';bell.className='secondary notification-bell';bell.innerHTML='🔔 <span class="bell-label">الإشعارات</span> <span id="notificationBadge" class="notification-badge hidden">0</span>';document.getElementById('app').appendChild(bell);bell.onclick=()=>{openView('notifications');renderNotifications()};
+  const auditBtn=document.createElement('button');auditBtn.className='nav admin-nav';auditBtn.dataset.view='audit';auditBtn.textContent='سجل النشاط';aside.insertBefore(auditBtn,logout);auditBtn.onclick=async()=>{openView('audit');const old=auditBtn.textContent;auditBtn.disabled=true;auditBtn.textContent='جاري التحميل...';try{const client=window.authClient||window.sb;const {data,error}=await client.from('tc_audit_logs').select('id,user_id,username_snapshot,action,entity_type,entity_name,new_values,metadata,created_at').order('created_at',{ascending:false}).limit(1000);if(error)throw error;state.auditLog=(data||[]).map(x=>({id:x.id,userId:x.user_id,username:x.username_snapshot,displayName:x.metadata?.display_name||x.username_snapshot||'النظام',action:x.action,entityType:x.entity_type,entityName:x.entity_name,details:x.new_values||x.metadata||{},at:x.created_at,created_at:x.created_at}));renderAudit()}catch(e){console.error(e);renderAudit();alert('تعذر تحديث سجل النشاط: '+e.message)}finally{auditBtn.disabled=false;auditBtn.textContent=old}};
+  const main=document.querySelector('#app > main');main.insertAdjacentHTML('beforeend',`<section id="notifications" class="view"><div class="panel"><div class="panel-title-row"><h3>إشعاراتي</h3><button id="markAllNotifications" class="secondary">تعليم الكل كمقروء</button> <button id="deleteReadNotifications" class="secondary" style="color:#b91c1c;border-color:#fecaca">حذف المقروءة</button></div><div id="notificationResults"></div></div></section><section id="audit" class="view"><div class="panel"><div class="panel-title-row"><div><h3>سجل نشاط المستخدمين</h3><div class="small">يعرض آخر 1000 حركة مسجلة داخل البرنامج</div></div><input id="auditSearch" placeholder="بحث بالمستخدم أو الإجراء أو الشركة" style="max-width:340px"></div><div id="auditResults"></div></div></section>`);
+  el('markAllNotifications').onclick=()=>{dueNotifications().forEach(n=>n.readAt=nowIso());persist();renderNotifications();updateBell()};el('deleteReadNotifications').onclick=()=>{const ids=new Set(dueNotifications().filter(n=>n.readAt).map(n=>n.id));if(!ids.size){alert('لا توجد إشعارات مقروءة للحذف');return}if(!confirm('حذف كل الإشعارات المقروءة؟'))return;state.notifications=state.notifications.filter(n=>!ids.has(n.id));persist();renderNotifications();updateBell()};el('auditSearch').oninput=renderAudit;
+  const profilePanel=el('profileNotes')?.closest('.panel');if(profilePanel)profilePanel.insertAdjacentHTML('beforeend',`<div id="companyReminderBox" class="reminder-box"><h4>🔔 تنبيه شخصي لهذه الشركة</h4><label class="permission"><input id="companyReminderEnabled" type="checkbox"> تفعيل التنبيه لي أنا فقط</label><div class="grid2"><div class="field"><label>التاريخ والوقت</label><input id="companyReminderAt" type="datetime-local"></div><div class="field"><label>نص الإشعار</label><textarea id="companyReminderText" placeholder="يُستخدم نص ملاحظات الشركة تلقائيًا ويمكن تعديله"></textarea></div></div><button id="saveCompanyReminder" class="primary" type="button">حفظ التنبيه</button><div id="companyReminderStatus" class="reminder-status"></div></div>`);el('saveCompanyReminder').onclick=saveReminder;
+  document.querySelectorAll('.nav').forEach(b=>{if(!b.onclick&&b.dataset.view)b.onclick=()=>openView(b.dataset.view)});
+}
+function wrap(){
+  const oldOpen=openCompanyProfile;
+  openCompanyProfile=function(name){
+    const result=oldOpen(name);
+    setTimeout(renderReminderBox,0);
+    return result;
   };
-  const actorName = x => x.displayName || x.display_name || x.username_snapshot || x.username || 'النظام';
-  const actorUser = x => x.username || x.username_snapshot || '';
-  const actionName = x => x.action || 'إجراء غير محدد';
-  const entityName = x => x.entityName || x.entity_name || x.company || x.entityType || x.entity_type || '—';
-  const detailsObject = x => x.details ?? x.new_values ?? x.metadata ?? {};
-  const formatDetails = x => {
-    const d = detailsObject(x);
-    if(!d) return '—';
-    if(typeof d === 'string') return d;
-    const out = [];
-    if(d.from || d.to) out.push(`الحالة: ${d.from || '—'} ← ${d.to || '—'}`);
-    if(d.text) out.push(`النص: ${d.text}`);
-    if(d.note) out.push(`الملاحظة: ${d.note}`);
-    if(d.dueAt) out.push(`الموعد: ${formatDate({ at: d.dueAt })}`);
-    if(d.newName) out.push(`الاسم الجديد: ${d.newName}`);
-    if(d.recordCount != null) out.push(`عدد السجلات: ${d.recordCount}`);
-    if(!out.length){
-      Object.entries(d).forEach(([k, v]) => {
-        if(k === 'display_name' || k === 'source') return;
-        out.push(`${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`);
-      });
+
+  const oldSave=el('saveBtn').onclick;
+  el('saveBtn').onclick=async function(){
+    const company=el('company').value.trim();
+    const insurer=el('insurer').value.trim();
+    const provider=el('provider').value.trim();
+    const expiry=el('expiry').value.trim();
+    const res=await oldSave.apply(this,arguments);
+    if(company && expiry && !el('saveBtn').disabled){
+      await addAudit('إضافة أو تجديد سجل','company',company,{insurer,provider,expiry,recordCount:(state.records||[]).length});
     }
-    return out.join(' | ') || '—';
+    return res;
   };
 
-  const rows = state.auditLog.filter(x =>
-    !query || [actorName(x), actorUser(x), actionName(x), entityName(x), formatDetails(x)].join(' ').toLowerCase().includes(query)
-  ).slice(0, 1000);
+  const oldProfileSave=el('saveCompanyProfile').onclick;
+  el('saveCompanyProfile').onclick=async function(){
+    const old=activeCompany;
+    const newName=(el('profileEditName')?.value||'').trim();
+    const notes=(el('profileNotes')?.value||'').trim();
+    const res=await oldProfileSave.apply(this,arguments);
+    await addAudit('تعديل بيانات شركة','company',old,{newName:newName||activeCompany,note:notes});
+    return res;
+  };
 
-  box.innerHTML = rows.length
-    ? `<div class="audit-table-wrap"><table><thead><tr><th>التاريخ</th><th>المستخدم</th><th>الإجراء</th><th>العنصر</th><th>التفاصيل</th></tr></thead><tbody>${rows.map(x => `
-        <tr>
-          <td>${safe(formatDate(x))}</td>
-          <td>${safe(actorName(x))}<div class="small">${safe(actorUser(x))}</div></td>
-          <td>${safe(actionName(x))}</td>
-          <td>${safe(entityName(x))}</td>
-          <td>${safe(formatDetails(x))}</td>
-        </tr>`).join('')}</tbody></table></div>`
-    : '<p>لا توجد أنشطة مسجلة بعد.</p>';
-}
-window.tcRenderAudit = renderAudit;
+  const oldArchive=window.archiveCompany;
+  window.archiveCompany=async function(encoded){
+    const name=decodeURIComponent(encoded);
+    const res=await oldArchive(encoded);
+    await addAudit('أرشفة شركة','company',name);
+    return res;
+  };
 
-async function fetchAndRenderAudit(){
-  renderAudit();
-  try{
-    const client = window.authClient || window.sb;
-    if(!client || !ensureStateStores()) return;
-    const { data, error } = await client
-      .from('tc_audit_logs')
-      .select('id,user_id,username_snapshot,action,entity_type,entity_name,new_values,metadata,created_at')
-      .order('created_at', { ascending: false })
-      .limit(1000);
-    if(error) throw error;
-    state.auditLog = (data || []).map(x => ({
-      id: x.id,
-      userId: x.user_id,
-      username: x.username_snapshot,
-      displayName: x.metadata?.display_name || x.username_snapshot || 'النظام',
-      action: x.action,
-      entityType: x.entity_type,
-      entityName: x.entity_name,
-      details: x.new_values || x.metadata || {},
-      at: x.created_at,
-      created_at: x.created_at
-    }));
-    renderAudit();
-  }catch(err){
-    console.error('Audit fetch failed:', err);
-  }
-}
+  const oldRestore=window.restoreCompany;
+  window.restoreCompany=async function(encoded){
+    const name=decodeURIComponent(encoded);
+    const res=await oldRestore(encoded);
+    await addAudit('استعادة شركة','company',name);
+    return res;
+  };
 
-function allCompaniesSorted(){
-  if(typeof state === 'undefined' || !state) return [];
-  const names = new Set();
-  (state.records || []).forEach(r => {
-    const c = String(r.company || '').trim();
-    if(c) names.add(c);
-  });
-  (state.companies || []).forEach(c => {
-    const name = String(c.company || c.company_name || '').trim();
-    if(name) names.add(name);
-  });
-  return [...names].sort((a, b) => a.localeCompare(b, 'ar'));
-}
-
-function myTrackingRows(){
-  if(!ensureStateStores()) return [];
-  const uid = activeSessionId();
-  const map = new Map(
-    state.companyTracking
-      .filter(x => x.userId === uid)
-      .map(x => [String(x.company || '').trim().toLowerCase(), x])
-  );
-  return allCompaniesSorted().map(company =>
-    map.get(company.toLowerCase()) || { company, status: 'لم يبدأ', note: '', updatedAt: '', userId: uid }
-  );
-}
-
-function currentTrackingItem(){
-  const comp = currentCompanyName();
-  if(!comp || !ensureStateStores()) return null;
-  const uid = activeSessionId();
-  return state.companyTracking.find(x => x.userId === uid && String(x.company || '').trim().toLowerCase() === String(comp).trim().toLowerCase()) || null;
-}
-
-function loadTrackingBox(){
-  if(!el('companyTrackingBox') || !currentCompanyName()) return;
-  const x = currentTrackingItem();
-  el('companyFollowStatus').value = x?.status || 'لم يبدأ';
-  el('companyFollowNote').value = x?.note || '';
-  el('companyFollowUpdated').textContent = x?.updatedAt
-    ? `آخر تحديث: ${new Date(x.updatedAt).toLocaleString('ar-EG')}`
-    : 'لم يتم تحديد حالة متابعة لهذه الشركة.';
-}
-
-function saveTrackingItem(){
-  const comp = currentCompanyName();
-  if(!comp || !ensureStateStores()) return;
-  const a = actor();
-  const status = el('companyFollowStatus').value;
-  const note = el('companyFollowNote').value.trim();
-  let x = currentTrackingItem();
-  const oldStatus = x?.status || 'لم يبدأ';
-  if(!x){
-    x = {
-      id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random()),
-      company: comp,
-      userId: a.userId,
-      username: a.username,
-      displayName: a.displayName,
-      createdAt: nowIso()
-    };
-    state.companyTracking.push(x);
-  }
-  Object.assign(x, {
-    status,
-    note,
-    updatedAt: nowIso(),
-    username: a.username,
-    displayName: a.displayName
-  });
-  if(typeof persist === 'function') persist();
-  addAudit('تغيير حالة متابعة شركة', 'company', comp, { from: oldStatus, to: status, note });
-  loadTrackingBox();
-  renderTaskCenter();
-  if(typeof msg === 'function') msg('تم حفظ حالة المتابعة الشخصية');
-}
-
-function renderTaskCenter(){
-  const root = el('taskCenterResults');
-  const sum = el('taskSummary');
-  if(!root || !sum || !ensureStateStores()) return;
-  const rows = myTrackingRows();
-  const shown = selectedStatus === 'الكل' ? rows : rows.filter(x => x.status === selectedStatus);
-  const counts = Object.fromEntries(statuses.map(s => [s, rows.filter(x => x.status === s).length]));
-
-  sum.innerHTML = [['الكل', rows.length], ...statuses.map(s => [s, counts[s]])]
-    .map(([s, n]) => `<button type="button" data-task-filter="${safe(s)}" class="${selectedStatus === s ? 'active' : ''}"><span>${safe(s)}</span><b>${n}</b></button>`)
-    .join('');
-
-  sum.querySelectorAll('[data-task-filter]').forEach(b => {
-    b.onclick = () => {
-      selectedStatus = b.dataset.taskFilter;
-      renderTaskCenter();
-    };
-  });
-
-  root.innerHTML = shown.length
-    ? `<div class="task-grid">${shown.map(x => `
-        <div class="task-card">
-          <span class="task-chip">${safe(x.status)}</span>
-          <h4>${safe(x.company)}</h4>
-          <div>${safe(x.note || 'لا توجد ملاحظة متابعة')}</div>
-          <div class="small" style="margin:8px 0">${x.updatedAt ? 'آخر تحديث: ' + new Date(x.updatedAt).toLocaleString('ar-EG') : 'لم يتم تحديثها بعد'}</div>
-          <button type="button" class="secondary" data-task-company="${encodeURIComponent(x.company)}">فتح الشركة</button>
-        </div>`).join('')}</div>`
-    : '<p>لا توجد شركات في هذه الحالة.</p>';
-
-  root.querySelectorAll('[data-task-company]').forEach(b => {
-    b.onclick = () => typeof openCompanyProfile === 'function' && openCompanyProfile(decodeURIComponent(b.dataset.taskCompany));
-  });
-}
-window.tcRenderTaskCenter = renderTaskCenter;
-
-function mountAuditAndTaskCenterUI(){
-  const aside = document.querySelector('#app > aside');
-  const main = document.querySelector('#app > main');
-  const appRoot = document.getElementById('app');
-  if(!aside || !main) return false;
-
-  if(appRoot && !el('notificationBell')){
-    const bell = document.createElement('button');
-    bell.id = 'notificationBell';
-    bell.type = 'button';
-    bell.className = 'secondary notification-bell';
-    bell.innerHTML = '🔔 <span class="bell-label">الإشعارات</span> <span id="notificationBadge" class="notification-badge hidden">0</span>';
-    bell.onclick = () => {
-      if(typeof openView === 'function') openView('notifications');
-      renderNotifications();
-    };
-    appRoot.appendChild(bell);
-  }
-
-  const directLogout = [...aside.children].find(c => c.id === 'logoutBtn' || c.classList.contains('logout')) || null;
-
-  if(!aside.querySelector('.nav[data-view="audit"]')){
-    const auditBtn = document.createElement('button');
-    auditBtn.type = 'button';
-    auditBtn.className = 'nav admin-nav';
-    auditBtn.dataset.view = 'audit';
-    auditBtn.textContent = 'سجل النشاط';
-    aside.insertBefore(auditBtn, directLogout);
-    auditBtn.onclick = async () => {
-      if(typeof openView === 'function') openView('audit');
-      const oldText = auditBtn.textContent;
-      auditBtn.disabled = true;
-      auditBtn.textContent = 'جاري التحميل...';
-      try{
-        await fetchAndRenderAudit();
-      }finally{
-        auditBtn.disabled = false;
-        auditBtn.textContent = oldText;
-      }
-    };
-  }
-
-  if(!aside.querySelector('.nav[data-view="taskCenter"]')){
-    const taskBtn = document.createElement('button');
-    taskBtn.type = 'button';
-    taskBtn.className = 'nav';
-    taskBtn.dataset.view = 'taskCenter';
-    taskBtn.textContent = 'مركز متابعة الشركات';
-    aside.insertBefore(taskBtn, directLogout);
-    taskBtn.onclick = () => {
-      if(typeof openView === 'function') openView('taskCenter');
-      renderTaskCenter();
-    };
-  }
-
-  if(!el('notifications')){
-    main.insertAdjacentHTML('beforeend', `
-      <section id="notifications" class="view">
-        <div class="panel">
-          <div class="panel-title-row">
-            <h3>إشعاراتي</h3>
-            <div>
-              <button type="button" id="markAllNotifications" class="secondary">تعليم الكل كمقروء</button>
-              <button type="button" id="deleteReadNotifications" class="secondary" style="color:#b91c1c;border-color:#fecaca">حذف المقروءة</button>
-            </div>
-          </div>
-          <div id="notificationResults"></div>
-        </div>
-      </section>`);
-    el('markAllNotifications').onclick = () => {
-      dueNotifications().forEach(n => { n.readAt = nowIso(); });
-      if(typeof persist === 'function') persist();
-      renderNotifications();
-      updateBell();
-    };
-    el('deleteReadNotifications').onclick = () => {
-      const ids = new Set(dueNotifications().filter(n => n.readAt).map(n => n.id));
-      if(!ids.size){ alert('لا توجد إشعارات مقروءة للحذف'); return; }
-      if(!confirm('حذف كل الإشعارات المقروءة؟')) return;
-      state.notifications = state.notifications.filter(n => !ids.has(n.id));
-      if(typeof persist === 'function') persist();
-      renderNotifications();
-      updateBell();
-    };
-  }
-
-  if(!el('audit')){
-    main.insertAdjacentHTML('beforeend', `
-      <section id="audit" class="view">
-        <div class="panel">
-          <div class="panel-title-row">
-            <div>
-              <h3>سجل نشاط المستخدمين</h3>
-              <div class="small">يعرض آخر 1000 حركة مسجلة داخل البرنامج</div>
-            </div>
-            <input id="auditSearch" placeholder="بحث بالمستخدم أو الإجراء أو الشركة" style="max-width:340px">
-          </div>
-          <div id="auditResults"></div>
-        </div>
-      </section>`);
-    el('auditSearch').oninput = renderAudit;
-  }
-
-  if(!el('taskCenter')){
-    main.insertAdjacentHTML('beforeend', `
-      <section id="taskCenter" class="view">
-        <div class="panel">
-          <div class="panel-title-row">
-            <div>
-              <h3>مركز متابعة الشركات</h3>
-              <div class="small">كل مستخدم يرى حالات المتابعة التي حددها بنفسه</div>
-            </div>
-            <button type="button" id="refreshTaskCenter" class="secondary">تحديث</button>
-          </div>
-          <div id="taskSummary" class="task-summary"></div>
-          <div id="taskCenterResults"></div>
-        </div>
-      </section>`);
-    el('refreshTaskCenter').onclick = renderTaskCenter;
-  }
-
-  const profilePanel = el('profileNotes')?.closest('.panel');
-  if(profilePanel && !el('companyReminderBox')){
-    profilePanel.insertAdjacentHTML('beforeend', `
-      <div id="companyReminderBox" class="reminder-box">
-        <h4>🔔 تنبيه شخصي لهذه الشركة</h4>
-        <label class="permission"><input id="companyReminderEnabled" type="checkbox"> تفعيل التنبيه لي أنا فقط</label>
-        <div class="grid2">
-          <div class="field"><label>التاريخ والوقت</label><input id="companyReminderAt" type="datetime-local"></div>
-          <div class="field"><label>نص الإشعار</label><textarea id="companyReminderText" placeholder="يُستخدم نص ملاحظات الشركة تلقائيًا ويمكن تعديله"></textarea></div>
-        </div>
-        <button id="saveCompanyReminder" class="primary" type="button">حفظ التنبيه</button>
-        <div id="companyReminderStatus" class="reminder-status"></div>
-      </div>`);
-    el('saveCompanyReminder').onclick = saveReminder;
-  }
-
-  if(profilePanel && !el('companyTrackingBox')){
-    profilePanel.insertAdjacentHTML('beforeend', `
-      <div id="companyTrackingBox" class="tracking-box">
-        <h4>حالة متابعتي مع الشركة</h4>
-        <div class="grid2">
-          <div class="field"><label>الحالة الحالية</label><select id="companyFollowStatus">${statuses.map(s => `<option value="${safe(s)}">${safe(s)}</option>`).join('')}</select></div>
-          <div class="field"><label>ملاحظة المتابعة</label><textarea id="companyFollowNote" placeholder="مثال: تم التواصل وننتظر صورة البطاقة الضريبية"></textarea></div>
-        </div>
-        <button id="saveCompanyFollow" class="primary" type="button">حفظ حالة المتابعة</button>
-        <div id="companyFollowUpdated" class="small" style="margin-top:7px"></div>
-      </div>`);
-    el('saveCompanyFollow').onclick = saveTrackingItem;
-  }
-
-  return true;
-}
-
-function bindHooksOnce(){
-  if(wrappedOnce) return;
-  wrappedOnce = true;
-
-  if(typeof openCompanyProfile === 'function'){
-    const prevOpen = openCompanyProfile;
-    window.openCompanyProfile = openCompanyProfile = function(name){
-      mountAuditAndTaskCenterUI();
-      const res = prevOpen.apply(this, arguments);
-      renderReminderBox();
-      loadTrackingBox();
+  const oldDeleteCompany=window.deleteCompanyPermanently;
+  if(typeof oldDeleteCompany==='function'){
+    window.deleteCompanyPermanently=async function(encoded,fromArchive){
+      const name=decodeURIComponent(encoded);
+      const res=await oldDeleteCompany(encoded,fromArchive);
+      await addAudit('حذف شركة نهائيًا','company',name,{fromArchive:!!fromArchive});
       return res;
     };
   }
 
-  if(typeof applyPermissions === 'function'){
-    const prevPerms = applyPermissions;
-    window.applyPermissions = applyPermissions = function(){
-      mountAuditAndTaskCenterUI();
-      const res = prevPerms.apply(this, arguments);
-      const a = currentAccount();
-      document.querySelectorAll('.nav[data-view="audit"]').forEach(x => {
-        x.classList.toggle('hidden', !(a?.viewAudit || ['admin','super_admin'].includes(a?.role)));
-      });
+  const oldDeleteYear=window.deleteInsuranceYear;
+  if(typeof oldDeleteYear==='function'){
+    window.deleteInsuranceYear=async function(encodedId){
+      const id=decodeURIComponent(encodedId);
+      const rec=(state.records||[]).find(x=>String(x.id)===id)||(state.archivedRecords||[]).find(x=>String(x.id)===id);
+      const res=await oldDeleteYear(encodedId);
+      await addAudit('حذف سجل سنة','insurance_record',rec?.company||id,{expiry:rec?.expiry||''});
       return res;
     };
   }
 
-  const saveBtn = el('saveBtn');
-  if(saveBtn && typeof saveBtn.onclick === 'function'){
-    const prevSave = saveBtn.onclick;
-    saveBtn.onclick = async function(){
-      const company = el('company')?.value.trim() || '';
-      const insurer = el('insurer')?.value.trim() || '';
-      const provider = el('provider')?.value.trim() || '';
-      const expiry = el('expiry')?.value.trim() || '';
-      const res = await prevSave.apply(this, arguments);
-      if(company && expiry && !saveBtn.disabled){
-        await addAudit('إضافة أو تجديد سجل', 'company', company, {
-          insurer, provider, expiry, recordCount: (state?.records || []).length
-        });
+  const oldMerge=window.mergeSelectedCompanies;
+  if(typeof oldMerge==='function'){
+    window.mergeSelectedCompanies=async function(){
+      const names=[...(selectedCompaniesForMerge||[])];
+      const res=await oldMerge.apply(this,arguments);
+      if(names.length>=2){
+        await addAudit('دمج شركات','company',names.join(' + '),{mergedCount:names.length});
       }
       return res;
     };
   }
-
-  const profileSave = el('saveCompanyProfile');
-  if(profileSave && typeof profileSave.onclick === 'function'){
-    const prevProfileSave = profileSave.onclick;
-    profileSave.onclick = async function(){
-      const oldName = currentCompanyName();
-      const newName = (el('profileEditName')?.value || '').trim();
-      const notes = (el('profileNotes')?.value || '').trim();
-      const res = await prevProfileSave.apply(this, arguments);
-      await addAudit('تعديل بيانات شركة', 'company', oldName, { newName: newName || currentCompanyName(), note: notes });
-      return res;
-    };
-  }
 }
-
-function bootImmediate(){
-  mountAuditAndTaskCenterUI();
-  bindHooksOnce();
-  ensureStateStores();
-  processReminders();
-  renderAudit();
-  renderTaskCenter();
-  if(!reminderTimer){
-    reminderTimer = setInterval(processReminders, 30000);
-    window.addEventListener('focus', processReminders);
-  }
-}
-
-if(document.readyState === 'loading'){
-  document.addEventListener('DOMContentLoaded', bootImmediate, { once: true });
-}else{
-  bootImmediate();
-}
+function init(){ensureData();installUI();wrap();processReminders();setInterval(processReminders,30000);window.addEventListener('focus',processReminders);const oldApply=applyPermissions;applyPermissions=function(){oldApply();const a=currentAccount();document.querySelectorAll('.nav[data-view="audit"]').forEach(x=>x.classList.toggle('hidden',!(a?.viewAudit||['admin','super_admin'].includes(a?.role))))};}
+window.addEventListener('load',()=>setTimeout(init,750));
 })();
 </script>
+
+<!-- COPILOT_TASK_CENTER_V1 -->
+<style>
+.task-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.task-summary button{border:1px solid #dbe5ea;background:#fff;border-radius:14px;padding:13px;text-align:right;cursor:pointer}.task-summary button.active{border-color:#078b8e;background:#ecfeff}.task-summary b{display:block;font-size:24px;color:#078b8e}.task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.task-card{border:1px solid #dbe5ea;border-radius:14px;padding:14px;background:#fff}.task-card h4{margin:0 0 7px}.task-chip{display:inline-block;padding:4px 9px;border-radius:20px;background:#e6f7f7;color:#087f83;font-size:12px}.tracking-box{border:1px solid #d9e7ea;background:#fbfeff;border-radius:14px;padding:14px;margin-top:14px}
+</style>
+<script>
+(function(){
+'use strict';
+const q=id=>document.getElementById(id);
+const clean=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const statuses=['لم يبدأ','جاري التواصل','انتظار مستندات','انتظار موافقة','تم التجديد','متوقف'];
+let selectedStatus='الكل';
+function ensure(){state.companyTracking=Array.isArray(state.companyTracking)?state.companyTracking:[]}
+function me(){const a=accounts?.[session]||{};return {userId:String(session||''),username:a.username||'',displayName:a.name||a.username||'مستخدم'}}
+function companies(){return [...new Set((state.records||[]).map(r=>String(r.company||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'))}
+function myRows(){ensure();const uid=String(session||'');const map=new Map(state.companyTracking.filter(x=>x.userId===uid).map(x=>[String(x.company).trim().toLowerCase(),x]));return companies().map(company=>map.get(company.toLowerCase())||{company,status:'لم يبدأ',note:'',updatedAt:'',userId:uid})}
+function current(){ensure();return state.companyTracking.find(x=>x.userId===String(session)&&String(x.company).trim().toLowerCase()===String(activeCompany||'').trim().toLowerCase())}
+function loadBox(){if(!q('companyTrackingBox')||!activeCompany)return;const x=current();q('companyFollowStatus').value=x?.status||'لم يبدأ';q('companyFollowNote').value=x?.note||'';q('companyFollowUpdated').textContent=x?.updatedAt?`آخر تحديث: ${new Date(x.updatedAt).toLocaleString('ar-EG')}`:'لم يتم تحديد حالة متابعة لهذه الشركة.'}
+function save(){if(!activeCompany)return;ensure();const a=me(),status=q('companyFollowStatus').value,note=q('companyFollowNote').value.trim();let x=current();const old=x?.status||'لم يبدأ';if(!x){x={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),company:activeCompany,userId:a.userId,username:a.username,displayName:a.displayName,createdAt:new Date().toISOString()};state.companyTracking.push(x)}Object.assign(x,{status,note,updatedAt:new Date().toISOString(),username:a.username,displayName:a.displayName});persist();if(typeof addAudit==='function')addAudit('تغيير حالة متابعة شركة','company',activeCompany,{from:old,to:status,note});loadBox();renderTaskCenter();msg('تم حفظ حالة المتابعة الشخصية')}
+function renderTaskCenter(){const root=q('taskCenterResults');if(!root)return;const rows=myRows(),shown=selectedStatus==='الكل'?rows:rows.filter(x=>x.status===selectedStatus);const counts=Object.fromEntries(statuses.map(s=>[s,rows.filter(x=>x.status===s).length]));q('taskSummary').innerHTML=[['الكل',rows.length],...statuses.map(s=>[s,counts[s]])].map(([s,n])=>`<button data-task-filter="${clean(s)}" class="${selectedStatus===s?'active':''}"><span>${clean(s)}</span><b>${n}</b></button>`).join('');q('taskSummary').querySelectorAll('[data-task-filter]').forEach(b=>b.onclick=()=>{selectedStatus=b.dataset.taskFilter;renderTaskCenter()});root.innerHTML=shown.length?`<div class="task-grid">${shown.map(x=>`<div class="task-card"><span class="task-chip">${clean(x.status)}</span><h4>${clean(x.company)}</h4><div>${clean(x.note||'لا توجد ملاحظة متابعة')}</div><div class="small" style="margin:8px 0">${x.updatedAt?'آخر تحديث: '+new Date(x.updatedAt).toLocaleString('ar-EG'):'لم يتم تحديثها بعد'}</div><button class="secondary" data-task-company="${encodeURIComponent(x.company)}">فتح الشركة</button></div>`).join('')}</div>`:'<p>لا توجد شركات في هذه الحالة.</p>';root.querySelectorAll('[data-task-company]').forEach(b=>b.onclick=()=>openCompanyProfile(decodeURIComponent(b.dataset.taskCompany)))}
+function install(){if(q('taskCenter'))return;ensure();const aside=document.querySelector('#app > aside'),logout=q('logoutBtn'),nav=document.createElement('button');nav.className='nav';nav.dataset.view='taskCenter';nav.textContent='مركز متابعة الشركات';aside.insertBefore(nav,logout);nav.onclick=()=>{openView('taskCenter');renderTaskCenter()};const main=document.querySelector('#app > main');main.insertAdjacentHTML('beforeend',`<section id="taskCenter" class="view"><div class="panel"><div class="panel-title-row"><div><h3>مركز متابعة الشركات</h3><div class="small">كل مستخدم يرى حالات المتابعة التي حددها بنفسه</div></div><button id="refreshTaskCenter" class="secondary">تحديث</button></div><div id="taskSummary" class="task-summary"></div><div id="taskCenterResults"></div></div></section>`);q('refreshTaskCenter').onclick=render;const profile=q('companyReminderBox')||q('profileNotes')?.closest('.panel');if(profile)profile.insertAdjacentHTML('beforeend',`<div id="companyTrackingBox" class="tracking-box"><h4>حالة متابعتي مع الشركة</h4><div class="grid2"><div class="field"><label>الحالة الحالية</label><select id="companyFollowStatus">${statuses.map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div><div class="field"><label>ملاحظة المتابعة</label><textarea id="companyFollowNote" placeholder="مثال: تم التواصل وننتظر صورة البطاقة الضريبية"></textarea></div></div><button id="saveCompanyFollow" class="primary" type="button">حفظ حالة المتابعة</button><div id="companyFollowUpdated" class="small" style="margin-top:7px"></div></div>`);q('saveCompanyFollow').onclick=save;const previous=openCompanyProfile;openCompanyProfile=function(name){const r=previous(name);setTimeout(loadBox,0);return r};document.querySelectorAll('.nav').forEach(b=>{if(!b.onclick&&b.dataset.view)b.onclick=()=>openView(b.dataset.view)})}
+window.addEventListener('load',()=>setTimeout(install,500));
+})();
+</script>
+
 
 <!-- TC_NORMALIZED_TABLES_FIX_V1 -->
 <script>
@@ -2358,9 +1726,11 @@ async function refreshNormalized(){
 }
 window.tcRefreshNormalized=refreshNormalized;
 async function recordDatabaseAudit(action,entityType,entityName,details={}){if(typeof addAudit==='function')await addAudit(action,entityType,entityName,details)}
+function removeCompanyFromLocal(companyId){state.records=(state.records||[]).filter(r=>r.companyId!==companyId);state.archivedRecords=(state.archivedRecords||[]).filter(r=>r.companyId!==companyId);state.companies=(state.companies||[]).filter(c=>c.id!==companyId)}
 
 async function refreshWith(message){await refreshNormalized();if(message)msg(message)}
 
+// Archive / restore always update tc_companies, then reload from Supabase.
 archiveCompany=async function(encoded){
  if(!accounts?.[session]?.archive){msg('ليس لديك صلاحية الأرشفة');return}
  const name=decodeURIComponent(encoded),c=await findCompany(name);if(!c){msg('الشركة غير موجودة في Supabase');return}
@@ -2392,6 +1762,7 @@ deleteInsuranceYear=async function(encodedId){
  const company=r.company;await refreshWith('تم حذف سجل السنة وتحديث أحدث سجل للشركة');if(companyRows(company).length)openCompanyProfile(company);else openView('records');
 };
 
+// Company profile update. normalized_name is generated by PostgreSQL and is never written by the browser.
 $id('saveCompanyProfile').onclick=async function(){
  if(!companyEditMode||!canEdit()){msg('ليس لديك صلاحية التعديل');return}
  const old=activeCompany,newName=String($id('profileEditName')?.value||'').trim(),notes=String($id('profileNotes')?.value||'').trim();if(!newName){msg('اكتب اسم الشركة');return}
@@ -2401,6 +1772,7 @@ $id('saveCompanyProfile').onclick=async function(){
  activeCompany=newName;companyEditMode=false;await refreshNormalized();openCompanyProfile(newName);setCompanyEditMode(false);msg('تم تحديث اسم وملاحظات الشركة');
 };
 
+// Merge is atomic in PostgreSQL.
 mergeSelectedCompanies=async function(){
  if(!canMergeCompanies()){msg('ليس لديك صلاحية دمج الشركات');return}
  const names=[...selectedCompaniesForMerge];if(names.length<2){msg('اختر شركتين على الأقل');return}
@@ -2424,6 +1796,7 @@ deleteSelectedCompanies=async function(){
  selectedCompaniesForMerge.clear();await refreshWith('تم الحذف النهائي للشركات المحددة');
 };
 
+// Master rename/delete now persist in normalized tables.
 renameMaster=async function(type,oldName){
  if(!accounts?.[session]?.manageMasters&&!isAdmin()){msg('ليس لديك صلاحية إدارة القوائم');return}
  const table=type==='insurer'?'tc_insurers':'tc_service_providers',entered=prompt('اكتب الاسم الجديد',oldName);if(entered===null)return;const newName=entered.trim();if(!newName||norm(newName)===norm(oldName))return;
@@ -2438,6 +1811,9 @@ deleteMaster=async function(type,name){
  const table=type==='insurer'?'tc_insurers':'tc_service_providers';if(!confirm(`حذف «${name}» من القائمة؟ ستظل السجلات القديمة محفوظة بدون ربط.`))return;
  const {error}=await db.from(table).delete().eq('normalized_name',norm(name));if(error){alert(error.message);return}await refreshWith('تم حذف الاسم من القائمة');
 };
+
+// Refresh after login/background loading has completed.
+// Initial load is handled cleanly by loadCloud() upon auth session initialization.
 })();
 </script>
 <style>.records-pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px;position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;z-index:5}.records-pager button:disabled{opacity:.45}</style><script>(function(){let t;const x=document.getElementById('search');if(x)x.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{recordsPage=1;renderRecordsPage()},250)};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(window.__lastVisibleSync||0)>60000){window.__lastVisibleSync=Date.now();loadCloud({silent:true}).catch(()=>{})}})})();</script></body></html>
