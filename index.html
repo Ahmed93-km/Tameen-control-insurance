@@ -304,7 +304,7 @@ function expiryBuckets(){
   let missingFromAll=allUnique.filter(c=>!latestKeys.has(normCompany(c.company)));
   return {
     soon:valid.filter(r=>{let d=new Date(r.expiry+'T00:00:00');return d>=today&&d<=limit}).sort((a,b)=>a.expiry.localeCompare(b.expiry)),
-    expired:valid.filter(r=>new Date(r.expiry+'T00:00:00')<today).sort((a,b)=>b.expiry.localeCompare(a.expiry)),
+    expired:valid.filter(r=>{let d=new Date(r.expiry+'T00:00:00');return d<today}).sort((a,b)=>b.expiry.localeCompare(a.expiry)),
     missing:missingFromAll
   };
 }
@@ -2096,14 +2096,15 @@ function mountAuditAndTaskCenterUI(){
     appRoot.appendChild(bell);
   }
 
-  const logout = el('logoutBtn');
+  const directLogout = [...aside.children].find(c => c.id === 'logoutBtn' || c.classList.contains('logout')) || null;
+
   if(!aside.querySelector('.nav[data-view="audit"]')){
     const auditBtn = document.createElement('button');
     auditBtn.type = 'button';
     auditBtn.className = 'nav admin-nav';
     auditBtn.dataset.view = 'audit';
     auditBtn.textContent = 'سجل النشاط';
-    aside.insertBefore(auditBtn, logout || null);
+    aside.insertBefore(auditBtn, directLogout);
     auditBtn.onclick = async () => {
       if(typeof openView === 'function') openView('audit');
       const oldText = auditBtn.textContent;
@@ -2124,7 +2125,7 @@ function mountAuditAndTaskCenterUI(){
     taskBtn.className = 'nav';
     taskBtn.dataset.view = 'taskCenter';
     taskBtn.textContent = 'مركز متابعة الشركات';
-    aside.insertBefore(taskBtn, logout || null);
+    aside.insertBefore(taskBtn, directLogout);
     taskBtn.onclick = () => {
       if(typeof openView === 'function') openView('taskCenter');
       renderTaskCenter();
