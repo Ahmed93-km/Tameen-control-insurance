@@ -984,10 +984,11 @@ async function loadNormalizedReadLayer(){
     archivedRecords: archivedRecords,
     companyProfiles: companyProfiles
   };
-  try{localStorage.setItem('insuranceTrial', JSON.stringify({...state, records: activeRecords.slice(0, 300), archivedRecords: archivedRecords.slice(0, 100)}));}catch(lsErr){console.warn('localStorage cache skipped:', lsErr);}
+  // Large records stay in memory and Supabase; do not cache them in localStorage.
 }
 
 async function loadCloud(options={}) {
+  try{ localStorage.removeItem('insuranceTrial'); }catch(_e){}
   if(window.__tcLoadPromise) return window.__tcLoadPromise;
   window.__tcLoadPromise=(async()=>{
     const overlay=document.getElementById('tcDataLoading');
