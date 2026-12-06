@@ -988,68 +988,22 @@ async function loadNormalizedReadLayer(){
 }
 
 async function loadCloud() {
-    try {
-        // دالة مساعدة بتجيب البيانات وتحدد الأعمدة المطلوبة فقط
-        const fetchAll = async (table, selectStr) => {
-            let all = [], from = 0, more = true;
-            while (more) {
-                const { data, error } = await sb.from(table).select(selectStr).order('id').range(from, from + 999);
-                if (error) throw error;
-                all = all.concat(data);
-                from += 1000;
-                if (data.length < 1000) more = false;
-            }
-            return all;
-        };
-
-        // 1. بنجيب الإعدادات
-        const { data: settingsData } = await sb.from('insurance_app_state').select('settings').eq('id', 'main').maybeSingle();
-        if (settingsData && settingsData.settings) {
-            settings = settingsData.settings;
-            localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
-        }
-
-        // 2. بنجيب الجداول في نفس اللحظة (بكل الأعمدة ما عدا legacy_payload)
-        const [companies, insurers, providers, records] = await Promise.all([
-            fetchAll('tc_companies', 'id, company_name'),
-            fetchAll('tc_insurers', 'id, name'),
-            fetchAll('tc_service_providers', 'id, name'),
-            // هنا بنجيب كل الأعمدة المفيدة ما عدا الـ legacy
-            fetchAll('tc_insurance_records', 'id, company_id, insurer_id, service_provider_id, policy_number, start_date, expiry_date, insurance_value, premium_value, notes, is_current, previous_record_id, created_by, updated_by, created_at, updated_at, row_version, legacy_id, legacy_row_number, registration_type, legacy_created_by, legacy_updated_by')
-        ]);
-
-        // 3. عمل القواميس للربط
-        const companyMap = {}; companies.forEach(c => companyMap[c.id] = c.company_name);
-        const insurerMap = {}; insurers.forEach(i => insurerMap[i.id] = i.name);
-        const providerMap = {}; providers.forEach(p => providerMap[p.id] = p.name);
-
-        // 4. تجميع الداتا
-        const mappedRecords = records.map(r => {
-            return {
-                ...r, // بناخد كل الأعمدة
-                company: companyMap[r.company_id] || 'غير معروف',
-                insurer: insurerMap[r.insurer_id] || '—',
-                provider: providerMap[r.service_provider_id] || '—',
-                expiry: r.expiry_date || '', 
-                createdAt: r.created_at ? r.created_at.split('T')[0] : '',
-                previousInsurance: '' // شلناها عشان مش موجودة في الجدول الجديد
-            };
-        });
-
-        state.records = mappedRecords;
-        try {
-    localStorage.setItem('insuranceTrial', JSON.stringify(state));
-} catch (e) {
-    console.warn('مساحة المتصفح امتلت، تم تجاهل الحفظ المحلي (البيانات في السيرفر آمنة).');
-}
-        if (typeof render === 'function') render();
-        
-        console.log('✅ تم تحميل كل البيانات المطلوبة بسرعة');
-
-    } catch (error) {
-        console.error('❌ فشل التحميل:', error);
-        alert('حدث خطأ أثناء تحميل البيانات: ' + error.message);
+  try {
+    const { data: settingsData, error: settingsError } = await sb
+      .from('insurance_app_state').select('settings').eq('id', 'main').maybeSingle();
+    if(settingsError) console.warn('Settings load failed:', settingsError);
+    if(settingsData && settingsData.settings){
+      settings = settingsData.settings;
+      localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
     }
+    // Load archive fields from tc_companies and split active/archived records correctly.
+    await loadNormalizedReadLayer();
+    if(typeof render === 'function') render();
+    if(typeof renderArchivedCompanies === 'function') renderArchivedCompanies();
+  } catch (error) {
+    console.error('فشل تحميل البيانات:', error);
+    alert('حدث خطأ أثناء تحميل البيانات: ' + error.message);
+  }
 }
 let saveTimer;
 async function saveCloud(){
