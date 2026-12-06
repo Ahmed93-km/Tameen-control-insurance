@@ -1013,7 +1013,7 @@ async function loadCloud(options={}) {
 let tcRealtimeTimer=null;
 function scheduleRealtimeReload(){
   clearTimeout(tcRealtimeTimer);
-  tcRealtimeTimer=setTimeout(()=>if(typeof window.tcRefreshNormalized==='function')window.tcRefreshNormalized().catch(()=>{}),450);
+  tcRealtimeTimer=setTimeout(()=>{if(typeof window.tcRefreshNormalized==='function')window.tcRefreshNormalized().catch(()=>{})},450);
 }
 try{
   sb.channel('tc-live-data')
