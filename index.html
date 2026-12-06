@@ -573,50 +573,46 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
     }
 
     try {
-        let table = area.querySelector('table');
-        let headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
-
-        // 1. تحديد أماكن الأعمدة في الشاشة
-        let idxCompany = headers.indexOf('الشركة');
-        let idxInsurer = headers.indexOf('شركة التأمين');
-        let idxProvider = headers.indexOf('مقدم الخدمة');
-        let idxExpiry = headers.indexOf('تاريخ الانتهاء');
-        let idxRegDate = headers.indexOf('تاريخ التسجيل');
-        let idxNotes = headers.indexOf('ملاحظات');
-
-        // 2. تجهيز الشيت بالترتيب اللي إنت عايزه
+        // 1. تجهيز الشيت بالترتيب المطلوب
         let data = [
             ["الشركة", "شركة التأمين ومقدم الخدمة", "تاريخ الانتهاء", "كل التأمينات السابقة", "تاريخ التسجيل", "ملاحظات"]
         ];
 
-        let rows = [...table.querySelectorAll('tbody tr')];
-        rows.forEach(row => {
-            let cells = [...row.children];
-            
-            let company = idxCompany >= 0 && cells[idxCompany] ? cells[idxCompany].textContent.trim() : '';
-            let insurer = idxInsurer >= 0 && cells[idxInsurer] ? cells[idxInsurer].textContent.trim() : '';
-            let provider = idxProvider >= 0 && cells[idxProvider] ? cells[idxProvider].textContent.trim() : '';
-            let expiry = idxExpiry >= 0 && cells[idxExpiry] ? cells[idxExpiry].textContent.trim() : '';
-            let regDate = idxRegDate >= 0 && cells[idxRegDate] ? cells[idxRegDate].textContent.trim() : '';
-            let notes = idxNotes >= 0 && cells[idxNotes] ? cells[idxNotes].textContent.trim() : '';
+        // تجميع السجلات لكل شركة مسبقًا لتسريع التصدير لـ 4000+ شركة بدون تهنيج
+        let recordsByCompany = {};
+        (state.records || []).forEach(r => {
+            let k = normCompany(r.company);
+            if (!k) return;
+            if (!recordsByCompany[k]) recordsByCompany[k] = [];
+            recordsByCompany[k].push(r);
+        });
+        Object.values(recordsByCompany).forEach(arr => {
+            arr.sort((a, b) => String(b.expiry || '').localeCompare(String(a.expiry || '')));
+        });
 
-            // 3. دمج شركة التأمين ومقدم الخدمة في خانة واحدة
-            let combinedInsurer = [insurer, provider].filter(v => v && v !== '—').join(' - ');
+        function buildRowFromRecord(r) {
+            let company = String(r.company || '').trim();
+            let insurer = String(r.insurer || '').trim();
+            let provider = String(r.provider || '').trim();
+            let expiry = String(r.expiry || '').trim();
+            let regDate = String(r.createdAt || '').slice(0, 10);
+            let notes = String(r.notes || '').trim();
 
-            // 4. حساب التأمينات السابقة
+            let combinedInsurer = [insurer, provider].filter(v => v && v !== '—' && v !== '-').join(' - ');
+
             let isoExpiry = expiry;
             let m = expiry.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
             if (m) isoExpiry = `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
 
-            let companyRecords = (state.records || []).filter(r => companyMatch(r.company, company)).sort((a, b) => String(b.expiry || '').localeCompare(String(a.expiry || '')));
-            let rec = companyRecords.find(r => String(r.expiry || '') === isoExpiry) || companyRecords[0] || {};
+            let companyRecords = recordsByCompany[normCompany(company)] || [];
+            let rec = companyRecords.find(x => String(x.expiry || '') === isoExpiry) || r || {};
             let currentYear = Number(String(rec.expiry || isoExpiry || '').slice(0, 4)) || new Date().getFullYear();
 
             let history = [], seen = new Set();
             companyRecords.forEach(oldRec => {
                 let year = Number(String(oldRec.expiry || '').slice(0, 4));
                 if (!year || year >= currentYear) return;
-                let value = [oldRec.insurer, oldRec.provider].filter(v => v && v !== '—').join(' - ');
+                let value = [oldRec.insurer, oldRec.provider].filter(v => v && v !== '—' && v !== '-').join(' - ');
                 let key = year + '|' + value;
                 if (value && !seen.has(key)) { seen.add(key); history.push(`${year}: ${value}`); }
             });
@@ -629,18 +625,95 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
             history.sort((a, b) => parseInt(b) - parseInt(a));
             let historyText = history.join(' | ') || '—';
 
-            // 5. إضافة السطر بالترتيب الجديد
-            data.push([
+            return [
                 company,
-                combinedInsurer, // خانة واحدة مدموجة
+                combinedInsurer,
                 expiry,
-                historyText,     // بعد تاريخ الانتهاء مباشرة
+                historyText,
                 regDate,
                 notes
-            ]);
-        });
+            ];
+        }
 
-        // 6. إنشاء الشيت وتنسيق عرض الأعمدة
+        if (id === 'recordsResults') {
+            // في قسم "كل السجلات": تصدير كل الشركات بالكامل (مع احترام البحث الحالي إن وجد)
+            let vr = visibleRecords();
+            let q = ($('search')?.value || '').trim().toLowerCase();
+            let allLatest = latestRecordPerCompany(vr).filter(r =>
+                !q ||
+                String(r.company || '').toLowerCase().includes(q) ||
+                combo(r.insurer, r.provider).toLowerCase().includes(q)
+            );
+
+            if (!allLatest.length) {
+                alert('لا توجد شركات لتصديرها');
+                return;
+            }
+
+            allLatest.forEach(r => {
+                data.push(buildRowFromRecord(r));
+            });
+        } else {
+            // باقي الأقسام (مثل البحث بالفترة): تصدير الصفوف الظاهرة في الجدول
+            let table = area.querySelector('table');
+            let headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+
+            let idxCompany = headers.indexOf('الشركة');
+            let idxInsurer = headers.indexOf('شركة التأمين');
+            let idxProvider = headers.indexOf('مقدم الخدمة');
+            let idxExpiry = headers.indexOf('تاريخ الانتهاء');
+            let idxRegDate = headers.indexOf('تاريخ التسجيل');
+            let idxNotes = headers.indexOf('ملاحظات');
+
+            let rows = [...table.querySelectorAll('tbody tr')];
+            rows.forEach(row => {
+                let cells = [...row.children];
+                let company = idxCompany >= 0 && cells[idxCompany] ? cells[idxCompany].textContent.trim() : '';
+                let insurer = idxInsurer >= 0 && cells[idxInsurer] ? cells[idxInsurer].textContent.trim() : '';
+                let provider = idxProvider >= 0 && cells[idxProvider] ? cells[idxProvider].textContent.trim() : '';
+                let expiry = idxExpiry >= 0 && cells[idxExpiry] ? cells[idxExpiry].textContent.trim() : '';
+                let regDate = idxRegDate >= 0 && cells[idxRegDate] ? cells[idxRegDate].textContent.trim() : '';
+                let notes = idxNotes >= 0 && cells[idxNotes] ? cells[idxNotes].textContent.trim() : '';
+
+                let combinedInsurer = [insurer, provider].filter(v => v && v !== '—').join(' - ');
+
+                let isoExpiry = expiry;
+                let m = expiry.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+                if (m) isoExpiry = `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+
+                let companyRecords = recordsByCompany[normCompany(company)] || [];
+                let rec = companyRecords.find(r => String(r.expiry || '') === isoExpiry) || companyRecords[0] || {};
+                let currentYear = Number(String(rec.expiry || isoExpiry || '').slice(0, 4)) || new Date().getFullYear();
+
+                let history = [], seen = new Set();
+                companyRecords.forEach(oldRec => {
+                    let year = Number(String(oldRec.expiry || '').slice(0, 4));
+                    if (!year || year >= currentYear) return;
+                    let value = [oldRec.insurer, oldRec.provider].filter(v => v && v !== '—').join(' - ');
+                    let key = year + '|' + value;
+                    if (value && !seen.has(key)) { seen.add(key); history.push(`${year}: ${value}`); }
+                });
+
+                if (rec.previousInsurance) {
+                    let year = currentYear - 1, key = year + '|' + rec.previousInsurance;
+                    if (!seen.has(key)) { seen.add(key); history.push(`${year}: ${rec.previousInsurance}`); }
+                }
+
+                history.sort((a, b) => parseInt(b) - parseInt(a));
+                let historyText = history.join(' | ') || '—';
+
+                data.push([
+                    company,
+                    combinedInsurer,
+                    expiry,
+                    historyText,
+                    regDate,
+                    notes
+                ]);
+            });
+        }
+
+        // إنشاء الشيت وتنسيق عرض الأعمدة
         let ws = XLSX.utils.aoa_to_sheet(data);
         
         ws['!cols'] = [
@@ -657,7 +730,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
 
         let finalName = String(name || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
         XLSX.writeFile(wb, finalName);
-        msg('تم تصدير الملف بنجاح');
+        msg(`تم تصدير ${data.length - 1} شركة بنجاح`);
 
     } catch (error) {
         console.error(error);
