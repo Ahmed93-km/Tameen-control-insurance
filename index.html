@@ -501,25 +501,22 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
-  // 3. الإضافات الجديدة فقط: السجل الأساسي لإضافة الشركة لأول مرة (registrationType === 'new') وليس التجديدات أو السجلات التاريخية
+  // 3. الإضافات الجديدة فقط: شركة أُضيفت لأول مرة فقط (وليست شركة قديمة تم تجديد أو تحديث تاريخها التأميني)
   if(dateType==='newAdditions'){
     const groups=new Map();
     for(const r of source){
-      if(r.registrationType==='history')continue;
       const k=normCompany(r.company);if(!k)continue;
       if(!groups.has(k)) groups.set(k, []);
       groups.get(k).push(r);
     }
     const firstRows=[];
     groups.forEach(list=>{
+      const hasHistoryOrRenewal=list.some(x=>x.registrationType==='history'||x.registrationType==='renewal');
+      if(hasHistoryOrRenewal)return;
       const explicitNew=list.filter(x=>x.registrationType==='new')
         .sort((a,b)=>String(a.createdAt||'9999-12-31').localeCompare(String(b.createdAt||'9999-12-31')));
       if(explicitNew.length){ firstRows.push(explicitNew[0]); return; }
-      const onlyNonRenewal=list.filter(x=>x.registrationType!=='renewal')
-        .sort((a,b)=>String(a.createdAt||'9999-12-31').localeCompare(String(b.createdAt||'9999-12-31')));
-      if(onlyNonRenewal.length){ firstRows.push(onlyNonRenewal[0]); return; }
-      const earliest=[...list].sort((a,b)=>String(a.createdAt||'9999-12-31').localeCompare(String(b.createdAt||'9999-12-31')));
-      if(earliest.length) firstRows.push(earliest[0]);
+      if(list.length===1){ firstRows.push(list[0]); }
     });
     const rows=firstRows.filter(r=>{
       const d=String(r.createdAt||'').trim().slice(0,10);
@@ -531,17 +528,18 @@ $('periodBtn').onclick=()=>{
     return;
   }
 
-  // 4. السجلات المحدثة فقط: يعتمد على updatedAt الفعلي فقط (عندما يختلف عن createdAt أو يكون تجديداً)، ولا يخلطه مع الإضافة الأولى
+  // 4. السجلات المحدثة فقط: شركة قديمة تم تجديد أو تحديث تاريخها التأميني أو بياناتها
   if(dateType==='updatedAt'){
     const updatedOnly=source.filter(r=>{
       if(r.registrationType==='history')return false;
       const u=String(r.updatedAt||'').trim().slice(0,10);
       const c=String(r.createdAt||'').trim().slice(0,10);
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(u))return false;
-      const isActualUpdate=(r.registrationType==='renewal') || (c && u!==c);
-      if(!isActualUpdate)return false;
-      return (!f || u>=f) && (!t || u<=t);
-    }).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+      const isRenewalOrUpdated=(r.registrationType==='renewal') || (!!u && !!c && u!==c);
+      if(!isRenewalOrUpdated)return false;
+      const effDate=/^\d{4}-\d{2}-\d{2}$/.test(u)?u:c;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(effDate))return false;
+      return (!f || effDate>=f) && (!t || effDate<=t);
+    }).sort((a,b)=>String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||'')));
     const rows=uniqueUpdatedCompanies(updatedOnly);
     $('periodCompanyCount').textContent=rows.length;
     $('periodRecordCount').textContent=rows.length;
