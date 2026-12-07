@@ -816,9 +816,321 @@ function renderPermissionEditor() {
 
   toggleProviderAccess();
 }
-function applySettingsToUI(){document.querySelector('.brand').textContent='▦ '+settings.systemName;$('systemName').value=settings.systemName;$('alertDays').value=settings.alertDays;['showCompanies','showMonthly','showInsurers','showProviders','showExpiring','showExpired','showLatest','allowNewInsurer','allowNewProvider','keepHistory','duplicateWarning','enableExcel','enablePdf'].forEach(k=>$(k).checked=!!settings[k]);$('companyCount').closest('.card').classList.toggle('hidden',settings.showCompanies===false);$('monthCount').closest('.card').classList.toggle('hidden',!settings.showMonthly);$('insurerCount').closest('.card').classList.toggle('hidden',!settings.showInsurers);$('providerCount').closest('.card').classList.toggle('hidden',!settings.showProviders);$('expiringCard').classList.toggle('hidden',settings.showExpiring===false);$('expiredCard').classList.toggle('hidden',settings.showExpired===false);$('latest').closest('.panel').classList.toggle('hidden',!settings.showLatest);$('newInsurerBox').dataset.allowed=settings.allowNewInsurer;$('newProviderBox').dataset.allowed=settings.allowNewProvider}
-$('permissionUser').onchange=renderPermissionEditor;$('savePermissions').onclick=()=>{let id=$('permissionUser').value,a=accounts[id];if(!a)return;let u=$('editUsername').value.trim().toLowerCase();if(!u){alert('اكتب اسم المستخدم');return}if(Object.entries(accounts).some(([k,v])=>k!==id&&(v.username||k).toLowerCase()===u)){alert('اسم المستخدم مستخدم بالفعل');return}a.username=u;a.password=$('editPassword').value||'1234';a.name=$('editDisplayName').value.trim()||u;a.status=$('accountStatus').value;a.accessScope=$('editAccessScope').value;a.allowedProviders=[...document.querySelectorAll('[data-provider-access]:checked')].map(x=>x.value);document.querySelectorAll('[data-perm]').forEach(x=>a[x.dataset.perm]=x.checked);if(id==='admin'){a.role='super_admin';permissionDefs.forEach(([k])=>a[k]=true);a.accessScope='all'}a.export=a.exportExcel||a.exportPdf;localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts));renderPermissionUsers();$('permissionUser').value=id;renderPermissionEditor();msg('تم حفظ المستخدم والصلاحيات ونطاق البيانات')};$('addTrialUser').onclick=()=>{let username=(prompt('اكتب اسم المستخدم للدخول')||'').trim().toLowerCase();if(!username)return;if(Object.entries(accounts).some(([k,v])=>(v.username||k).toLowerCase()===username)){alert('اسم المستخدم موجود بالفعل');return}let password=prompt('اكتب الرقم السري المؤقت')||'1234';let name=prompt('اكتب الاسم الظاهر للمستخدم')||username;let id='user'+Date.now();accounts[id]={name,username,password,role:'custom',accessScope:'all',allowedProviders:[],status:'active',view:true,add:false,renew:false,edit:false,archive:false,history:true,notes:false,period:true,export:false,exportExcel:false,exportPdf:false,importExcel:false,manageMasters:false,manageUsers:false,viewAudit:false};localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts));renderPermissionUsers();$('permissionUser').value=id;renderPermissionEditor();msg('تمت إضافة المستخدم. حدّد صلاحياته ثم اضغط حفظ الصلاحيات')};$('saveSettings').onclick=()=>{settings={...settings,systemName:$('
-systemName').value.trim()||'سجل تأمين الشركات',alertDays:Math.max(1,Math.min(365,Number($('alertDays').value)||90)),showCompanies:$('showCompanies').checked,showMonthly:$('showMonthly').checked,showInsurers:$('showInsurers').checked,showProviders:$('showProviders').checked,showExpiring:$('showExpiring').checked,showExpired:$('showExpired').checked,showLatest:$('showLatest').checked,allowNewInsurer:$('allowNewInsurer').checked,allowNewProvider:$('allowNewProvider').checked,keepHistory:$('keepHistory').checked,duplicateWarning:$('duplicateWarning').checked,enableExcel:$('enableExcel').checked,enablePdf:$('enablePdf').checked};persist();applySettingsToUI();renderDashboardTiles();msg('تم حفظ إعدادات النظام')};
+function applySettingsToUI() {
+  document.querySelector('.brand').textContent =
+    '▦ ' + settings.systemName;
+
+  $('systemName').value = settings.systemName;
+  $('alertDays').value = settings.alertDays;
+
+  [
+    'showCompanies',
+    'showMonthly',
+    'showInsurers',
+    'showProviders',
+    'showExpiring',
+    'showExpired',
+    'showLatest',
+    'allowNewInsurer',
+    'allowNewProvider',
+    'keepHistory',
+    'duplicateWarning',
+    'enableExcel',
+    'enablePdf'
+  ].forEach(key => {
+    $(key).checked = !!settings[key];
+  });
+
+  $('companyCount')
+    .closest('.card')
+    .classList.toggle(
+      'hidden',
+      settings.showCompanies === false
+    );
+
+  $('monthCount')
+    .closest('.card')
+    .classList.toggle(
+      'hidden',
+      !settings.showMonthly
+    );
+
+  $('insurerCount')
+    .closest('.card')
+    .classList.toggle(
+      'hidden',
+      !settings.showInsurers
+    );
+
+  $('providerCount')
+    .closest('.card')
+    .classList.toggle(
+      'hidden',
+      !settings.showProviders
+    );
+
+  $('expiringCard').classList.toggle(
+    'hidden',
+    settings.showExpiring === false
+  );
+
+  $('expiredCard').classList.toggle(
+    'hidden',
+    settings.showExpired === false
+  );
+
+  $('latest')
+    .closest('.panel')
+    .classList.toggle(
+      'hidden',
+      !settings.showLatest
+    );
+
+  $('newInsurerBox').dataset.allowed =
+    settings.allowNewInsurer;
+
+  $('newProviderBox').dataset.allowed =
+    settings.allowNewProvider;
+}
+
+
+$('permissionUser').onchange = renderPermissionEditor;
+
+
+$('savePermissions').onclick = () => {
+  const id = $('permissionUser').value;
+  const account = accounts[id];
+
+  if (!account) return;
+
+  const username = $('editUsername')
+    .value
+    .trim()
+    .toLowerCase();
+
+  if (!username) {
+    alert('اكتب اسم المستخدم');
+    return;
+  }
+
+  const usernameExists = Object.entries(accounts)
+    .some(([accountId, accountData]) => {
+      if (accountId === id) return false;
+
+      const existingUsername =
+        accountData.username || accountId;
+
+      return (
+        existingUsername.toLowerCase() === username
+      );
+    });
+
+  if (usernameExists) {
+    alert('اسم المستخدم مستخدم بالفعل');
+    return;
+  }
+
+  account.username = username;
+
+  account.password =
+    $('editPassword').value || '1234';
+
+  account.name =
+    $('editDisplayName').value.trim() ||
+    username;
+
+  account.status =
+    $('accountStatus').value;
+
+  account.accessScope =
+    $('editAccessScope').value;
+
+  account.allowedProviders = [
+    ...document.querySelectorAll(
+      '[data-provider-access]:checked'
+    )
+  ].map(element => element.value);
+
+  document
+    .querySelectorAll('[data-perm]')
+    .forEach(element => {
+      account[element.dataset.perm] =
+        element.checked;
+    });
+
+  if (id === 'admin') {
+    account.role = 'super_admin';
+
+    permissionDefs.forEach(([key]) => {
+      account[key] = true;
+    });
+
+    account.accessScope = 'all';
+  }
+
+  account.export =
+    account.exportExcel ||
+    account.exportPdf;
+
+  localStorage.setItem(
+    'insuranceTrialAccounts',
+    JSON.stringify(accounts)
+  );
+
+  renderPermissionUsers();
+
+  $('permissionUser').value = id;
+
+  renderPermissionEditor();
+
+  msg(
+    'تم حفظ المستخدم والصلاحيات ونطاق البيانات'
+  );
+};
+
+
+$('addTrialUser').onclick = () => {
+  const username = (
+    prompt('اكتب اسم المستخدم للدخول') || ''
+  )
+    .trim()
+    .toLowerCase();
+
+  if (!username) return;
+
+  const usernameExists = Object.entries(accounts)
+    .some(([accountId, accountData]) => {
+      const existingUsername =
+        accountData.username || accountId;
+
+      return (
+        existingUsername.toLowerCase() === username
+      );
+    });
+
+  if (usernameExists) {
+    alert('اسم المستخدم موجود بالفعل');
+    return;
+  }
+
+  const password =
+    prompt('اكتب الرقم السري المؤقت') ||
+    '1234';
+
+  const displayName =
+    prompt('اكتب الاسم الظاهر للمستخدم') ||
+    username;
+
+  const id = 'user' + Date.now();
+
+  accounts[id] = {
+    name: displayName,
+    username: username,
+    password: password,
+
+    role: 'custom',
+    accessScope: 'all',
+    allowedProviders: [],
+    status: 'active',
+
+    view: true,
+    add: false,
+    renew: false,
+    edit: false,
+    archive: false,
+    history: true,
+    notes: false,
+    period: true,
+
+    export: false,
+    exportExcel: false,
+    exportPdf: false,
+    importExcel: false,
+
+    manageMasters: false,
+    manageUsers: false,
+    viewAudit: false
+  };
+
+  localStorage.setItem(
+    'insuranceTrialAccounts',
+    JSON.stringify(accounts)
+  );
+
+  renderPermissionUsers();
+
+  $('permissionUser').value = id;
+
+  renderPermissionEditor();
+
+  msg(
+    'تمت إضافة المستخدم. حدّد صلاحياته ثم اضغط حفظ الصلاحيات'
+  );
+};
+
+
+$('saveSettings').onclick = () => {
+  settings = {
+    ...settings,
+
+    systemName:
+      $('systemName').value.trim() ||
+      'سجل تأمين الشركات',
+
+    alertDays: Math.max(
+      1,
+      Math.min(
+        365,
+        Number($('alertDays').value) || 90
+      )
+    ),
+
+    showCompanies:
+      $('showCompanies').checked,
+
+    showMonthly:
+      $('showMonthly').checked,
+
+    showInsurers:
+      $('showInsurers').checked,
+
+    showProviders:
+      $('showProviders').checked,
+
+    showExpiring:
+      $('showExpiring').checked,
+
+    showExpired:
+      $('showExpired').checked,
+
+    showLatest:
+      $('showLatest').checked,
+
+    allowNewInsurer:
+      $('allowNewInsurer').checked,
+
+    allowNewProvider:
+      $('allowNewProvider').checked,
+
+    keepHistory:
+      $('keepHistory').checked,
+
+    duplicateWarning:
+      $('duplicateWarning').checked,
+
+    enableExcel:
+      $('enableExcel').checked,
+
+    enablePdf:
+      $('enablePdf').checked
+  };
+
+  persist();
+  applySettingsToUI();
+  renderDashboardTiles();
+
+  msg('تم حفظ إعدادات النظام');
+};
 let pendingExcelRows=[];let excelErrorsVisible=false;let excelReviewMode='all';
 function normCompany(v){return String(v||'').normalize('NFKC').replace(/[\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim().toLocaleLowerCase()}
 function normVal(v){return String(v||'').normalize('NFKC').replace(/\s+/g,' ').trim().toLocaleLowerCase()}
