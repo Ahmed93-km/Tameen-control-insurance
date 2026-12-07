@@ -188,9 +188,150 @@ const permissionDefs=[['view','عرض الشركات'],['add','إضافة شرك
   localStorage.setItem(repairKey,'done');
  }catch(e){console.error('Legacy date repair failed',e)}
 })();
-let settings=JSON.parse(localStorage.getItem('insuranceTrialSettings')||'null')||{systemName:'سجل تأمين الشركات',alertDays:90,showCompanies:true,showMonthly:true,showInsurers:true,showProviders:true,showExpiring:true,showExpired:true,showLatest:true,allowNewInsurer:true,allowNewProvider:true,keepHistory:true,duplicateWarning:true,enableExcel:true,enablePdf:true};settings.dashboardTiles=Array.isArray(settings.dashboardTiles)?settings.dashboardTiles:[];;['showCompanies','showMonthly','showInsurers','showProviders','showExpiring','showExpired','showLatest'].forEach(k=>{if(settings[k]===undefined)settings[k]=true});const $=x=>document.getElementById(x),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),combo=(a,b)=>[a,b].filter(Boolean).join('-');function persist(){try{localStorage.setItem('insuranceTrialSettings',JSON.stringify(settings))}catch(e){}}function msg(t){$('toast').innerHTML='<div class="toast">'+esc(t)+'</div>'}function table(rows,options={}){let archived=!!options.archived,canArchive=session&&accounts[session]&&accounts[session].archive,canDelete=session==='admin'||(session&&accounts[session]&&['admin','super_admin'].includes(accounts[session].role));return rows.length?`<table><thead><tr><th>الشركة</th><th>شركة التأمين</th><th>مقدم الخدمة</th><th>تاريخ الانتهاء</th><th>تاريخ التسجيل</th><th>ملاحظات</th>${(canArchive||canDelete)?'<th>الإجراءات</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr class="${archived?'archived-row':''}"><td><button type="button" class="company-link" data-company="${esc(r.company)}">${esc(r.company)}</button></td><td><span class="pill">${esc(r.insurer||'—')}</span></td><td><span class="pill">${esc(r.provider||'—')}</span></td><td>${esc(r.expiry)}</td><td>${esc(r.createdAt)}</td><td>${esc(r.notes||'—')}</td>${(canArchive||canDelete)?`<td><div class="company-actions">${archived&&canArchive?`<button class="restore-btn" onclick="restoreCompany('${encodeURIComponent(r.company)}')">استعادة</button>`:''}${!archived&&canArchive?`<
-button class="archive-btn" onclick="archiveCompany('${encodeURIComponent(r.company)}')">أرشفة</button>`:''}${canDelete?`<button class="delete-btn" onclick="deleteCompanyPermanently('${encodeURIComponent(r.company)}',${archived})">حذف نهائي</button>`:''}</div></td>`:''}</tr>`).join('')}</tbody></table>`:'<p>لا توجد نتائج.</p>'}
-function companyMatch(a,b){return normCompany(a)===normCompany(b)}
+let settings=JSON.parse(localStorage.getItem('insuranceTrialSettings')||'null')||{systemName:'سجل تأمين الشركات',alertDays:90,showCompanies:true,showMonthly:true,showInsurers:true,showProviders:true,showExpiring:true,showExpired:true,showLatest:true,allowNewInsurer:true,allowNewProvider:true,keepHistory:true,duplicateWarning:true,enableExcel:true,enablePdf:true};settings.dashboardTiles=Array.isArray(settings.dashboardTiles)?settings.dashboardTiles:[];;['showCompanies','showMonthly','showInsurers','showProviders','showExpiring','showExpired','showLatest'].forEach(k=>{if(settings[k]===undefined)settings[k]=true});const $=x=>document.getElementById(x),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),combo=(a,b)=>[a,b].filter(Boolean).join('-');function persist(){try{localStorage.setItem('insuranceTrialSettings',JSON.stringify(settings))}catch(e){}}function msg(t){$('toast').innerHTML='<div class="toast">'+esc(t)+'</div>'}
+function companyMatch(a,b){return normCompany(a)===normCompany(b)}function table(rows, options = {}) {
+  const archived = !!options.archived;
+
+  const account =
+    session && accounts[session]
+      ? accounts[session]
+      : null;
+
+  const canArchive =
+    !!(account && account.archive);
+
+  const canDelete =
+    session === 'admin' ||
+    !!(
+      account &&
+      ['admin', 'super_admin'].includes(account.role)
+    );
+
+  if (!rows.length) {
+    return '<p>لا توجد نتائج.</p>';
+  }
+
+  const actionsHeader =
+    canArchive || canDelete
+      ? '<th>الإجراءات</th>'
+      : '';
+
+  const tableRows = rows.map(row => {
+    const companyName =
+      row.company || '';
+
+    const encodedCompany =
+      encodeURIComponent(companyName);
+
+    let actions = '';
+
+    if (canArchive || canDelete) {
+      let actionButtons = '';
+
+      if (archived && canArchive) {
+        actionButtons += `
+          <button
+            type="button"
+            class="restore-btn"
+            onclick="restoreCompany('${encodedCompany}')"
+          >
+            استعادة
+          </button>
+        `;
+      }
+
+      if (!archived && canArchive) {
+        actionButtons += `
+          <button
+            type="button"
+            class="archive-btn"
+            onclick="archiveCompany('${encodedCompany}')"
+          >
+            أرشفة
+          </button>
+        `;
+      }
+
+      if (canDelete) {
+        actionButtons += `
+          <button
+            type="button"
+            class="delete-btn"
+            onclick="deleteCompanyPermanently(
+              '${encodedCompany}',
+              ${archived}
+            )"
+          >
+            حذف نهائي
+          </button>
+        `;
+      }
+
+      actions = `
+        <td>
+          <div class="company-actions">
+            ${actionButtons}
+          </div>
+        </td>
+      `;
+    }
+
+    return `
+      <tr class="${archived ? 'archived-row' : ''}">
+        <td>
+          <button
+            type="button"
+            class="company-link"
+            data-company="${esc(companyName)}"
+          >
+            ${esc(companyName)}
+          </button>
+        </td>
+
+        <td>
+          <span class="pill">
+            ${esc(row.insurer || '—')}
+          </span>
+        </td>
+
+        <td>
+          <span class="pill">
+            ${esc(row.provider || '—')}
+          </span>
+        </td>
+
+        <td>${esc(row.expiry || '—')}</td>
+
+        <td>${esc(row.createdAt || '—')}</td>
+
+        <td>${esc(row.notes || '—')}</td>
+
+        ${actions}
+      </tr>
+    `;
+  }).join('');
+
+  return `
+    <table>
+      <thead>
+        <tr>
+          <th>الشركة</th>
+          <th>شركة التأمين</th>
+          <th>مقدم الخدمة</th>
+          <th>تاريخ الانتهاء</th>
+          <th>تاريخ التسجيل</th>
+          <th>ملاحظات</th>
+
+          ${actionsHeader}
+        </tr>
+      </thead>
+
+      <tbody>
+        ${tableRows}
+      </tbody>
+    </table>
+  `;
+}
 async function archiveCompany(encoded){if(!session||!accounts[session]||!accounts[session].archive){msg('ليس لديك صلاحية الأرشفة');return}let name=decodeURIComponent(encoded),count=state.records.filter(r=>companyMatch(r.company,name)).length;if(!count)return;if(!confirm(`سيتم أرشفة شركة «${name}» وكل سجلاتها وعددها ${count}. هل تريد المتابعة؟`))return;try{if(typeof window.tcArchiveToggle==='function')await window.tcArchiveToggle(name,true);createAutoBackup();state.archivedRecords=state.archivedRecords||[];let moving=state.records.filter(r=>companyMatch(r.company,name)).map(r=>({...r,archivedAt:new Date().toISOString(),archivedBy:(accounts[session]&&accounts[session].name)||session}));state.archivedRecords.push(...moving);state.records=state.records.filter(r=>!companyMatch(r.company,name));persist();createAutoBackup();render();renderArchivedCompanies();msg(`تمت أرشفة شركة ${name} ويمكن استعادتها لاحقًا`)}catch(err){console.error(err);alert('تعذر الأرشفة: '+(err.message||err))}}
 async function restoreCompany(encoded){if(!session||!accounts[session]||!accounts[session].archive){msg('ليس لديك صلاحية الاستعادة');return}let name=decodeURIComponent(encoded);state.archivedRecords=state.archivedRecords||[];let moving=state.archivedRecords.filter(r=>companyMatch(r.company,name)).map(r=>{let x={...r};delete x.archivedAt;delete x.archivedBy;return x});if(!moving.length)return;if(!confirm(`استعادة شركة «${name}» وكل سجلاتها؟`))return;try{if(typeof window.tcArchiveToggle==='function')await window.tcArchiveToggle(name,false);state.records.push(...moving);state.archivedRecords=state.archivedRecords.filter(r=>!companyMatch(r.company,name));persist();createAutoBackup();render();renderArchivedCompanies();msg(`تمت استعادة شركة ${name}`)}catch(err){console.error(err);alert('تعذر الاستعادة: '+(err.message||err))}}
 function deleteCompanyPermanently(encoded,fromArchive){if(!session||!(session==='admin'||(accounts[session]&&['admin','super_admin'].includes(accounts[session].role)))){msg('الحذف النهائي متاح لمدير النظام فقط');return}let name=decodeURIComponent(encoded),source=fromArchive?(state.archivedRecords||[]):state.records,count=source.filter(r=>companyMatch(r.company,name)).length;if(!count)return;if(!confirm(`تحذير: سيتم حذف شركة «${name}» نهائيًا وكل سجلاتها وعددها ${count}. تم تجهيز نسخة تلقائية قبل الحذف. هل تريد المتابعة؟`))return;createAutoBackup();if(fromArchive)state.archivedRecords=(state.archivedRecords||[]).filter(r=>!companyMatch(r.company,name));else state.records=state.records.filter(r=>!companyMatch(r.company,name));if(state.companyProfiles)delete state.companyProfiles[companyKey(name)];persist();render();renderArchivedCompanies();msg(`تم الحذف النهائي لشركة ${name}. يمكن الرجوع للنسخة التلقائية السابقة عند الحاجة`)}
