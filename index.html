@@ -2001,9 +2001,15 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
 try {
     const client = window.authClient || window.supabase;
     if (client && typeof session !== 'undefined' && session) {
-        // بنستخدم الأعمدة الأصلية اللي في الجدول
+        // بنجيب اسم المستخدم من الحساب الحالي
+        let currentUserName = 'مستخدم';
+        if (accounts[session]) {
+            currentUserName = accounts[session].username || accounts[session].name || 'مستخدم';
+        }
+
         const { error } = await client.from('tc_audit_logs').insert([{
             user_id: session,
+            username_snapshot: currentUserName, // ضفنا الاسم هنا
             action: 'تصدير Excel',
             entity_type: 'export',
             entity_name: finalName 
