@@ -1835,7 +1835,9 @@ $('periodBtn').onclick=()=>{
   }
 };
 $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};
-    ('table')) {
+    function exportTable(id, name) {
+    let area = document.getElementById(id);
+    if (!area || !area.querySelector('table')) {
         alert('اعمل البحث أولًا حتى تظهر النتائج ثم اضغط تصدير Excel');
         return;
     }
@@ -1860,6 +1862,110 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
             arr.sort((a, b) => String(b.expiry || '').localeCompare(String(a.expiry || '')));
         });
 
+        function buildRowFromRecord(r) {
+            let company = String(r.company || '').trim();
+            let insurer = String(r.insurer || '').trim();
+            let provider = String(r.provider || '').trim();
+            let expiry = String(r.expiry || '').trim();
+            let regDate = String(r.createdAt || '').slice(0, 10);
+            let notes = String(r.notes || '').trim();
+
+            let combinedInsurer = [insurer, provider].filter(v => v && v !== '—' && v !== '-').join(' - ');
+
+            let isoExpiry = expiry;
+            let m = expiry.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+            if (m) isoExpiry = `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+
+            let companyRecords = recordsByCompany[normCompany(company)] || [];
+            let rec = companyRecords.find(x => String(x.expiry || '') === isoExpiry) || r || {};
+            let currentYear = Number(String(rec.expiry || isoExpiry || '').slice(0, 4)) || new Date().getFullYear();
+
+            let history = [], seen = new Set();
+            companyRecords.forEach(oldRec => {
+                let year = Number(String(oldRec.expiry || '').slice(0, 4));
+                if (!year || year >= currentYear) return;
+                let value = [oldRec.insurer, oldRec.provider].filter(v => v && v !== '—' && v !== '-').join(' - ');
+                let key = year + '|' + value;
+                if (value && !seen.has(key)) { seen.add(key); history.push(`${year}: ${value}`); }
+            });
+
+            if (rec.previousInsurance) {
+                let year = currentYear - 1, key = year + '|' + rec.previousInsurance;
+                if (!seen.has(key)) { seen.add(key); history.push(`${year}: ${rec.previousInsurance}`); }
+            }
+
+            history.sort((a, b) => parseInt(b) - parseInt(a));
+            let historyText = history.join(' | ') || '—';
+
+            return [
+                company,
+                combinedInsurer,
+                expiry,
+                historyText,
+                regDate,
+                notes
+            ];
+        }
+
+        if (id === 'recordsResults') {
+            let vr = visibleRecords();
+            let q = ($('search')?.value || '').trim().toLowerCase();
+            let allLatest = latestRecordPerCompany(vr).filter(r =>
+                !q ||
+                String(r.company || '').toLowerCase().includes(q) ||
+                combo(r.insurer, r.provider).toLowerCase().includes(q)
+            );
+
+            if (!allLatest.length) {
+                alert('لا توجد شركات لتصديرها');
+                return;
+            }
+
+            allLatest.forEach(r => {
+                data.push(buildRowFromRecord(r));
+            });
+        } else {
+            let table = area.querySelector('table');
+            let headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+
+            let idxCompany = headers.indexOf('الشركة');
+            let idxInsurer = headers.indexOf('شركة التأمين');
+            let idxProvider = headers.indexOf('مقدم الخدمة');
+            let idxExpiry = headers.indexOf('تاريخ الانتهاء');
+            let idxRegDate = headers.indexOf('تاريخ التسجيل');
+            let idxNotes = headers.indexOf('ملاحظات');
+
+            let rows = [...table.querySelectorAll('tbody tr')];
+            rows.forEach(row => {
+                let cells = [...row.children];
+                let company = idxCompany >= 0 && cells[idxCompany] ? cells[idxCompany].textContent.trim() : '';
+                let insurer = idxInsurer >= 0 && cells[idxInsurer] ? cells[idxInsurer].textContent.trim() : '';
+                let provider = idxProvider >= 0 && cells[idxProvider] ? cells[idxProvider].textContent.trim() : '';
+                let expiry = idxExpiry >= 0 && cells[idxExpiry] ? cells[idxExpiry].textContent.trim() : '';
+                let regDate = idxRegDate >= 0 && cells[idxRegDate] ? cells[idxRegDate].textContent.trim() : '';
+                let notes = idxNotes >= 0 && cells[idxNotes] ? cells[idxNotes].textContent.trim() : '';
+
+                let combinedInsurer = [insurer, provider].filter(v => v && v !== '—').join(' - ');
+
+                let isoExpiry = expiry;
+                let m = expiry.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+                if (m) isoExpiry = `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+
+                let companyRecords = recordsByCompany[normCompany(company)] || [];
+                let rec = companyRecords.find(r => String(r.expiry || '') === isoExpiry) || companyRecords[0] || {};
+                let currentYear = Number(String(rec.expiry || isoExpiry || '').slice(0, 4)) || new Date().getFullYear();
+
+                let history = [], seen = new Set();
+                companyRecords.forEach(oldRec => {
+                    let year = Number(String(oldRec.expiry || '').slice(0, 4));
+                    if (!year || year >= currentYear) return;
+                    let value = [oldRec.insurer, oldRec.provider].filter(v => v && v !== '—').join(' - ');
+                    let key = year + '|' + value;
+                    if (value && !seen.has(key)) { seen.add(key); history.push(`${year}: ${value}`); }
+                });
+
+                if (rec.previousInsurance) {
+                    let year = currentYear - 1, key = year + '|' + rec.previousInsurance;
                     if (!seen.has(key)) { seen.add(key); history.push(`${year}: ${rec.previousInsurance}`); }
                 }
 
@@ -1892,7 +1998,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
         XLSX.utils.book_append_sheet(wb, ws, "البيانات");
 
         let finalName = String(name || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
-    // تسجيل عملية التصدير في سجل النشاط
+        // تسجيل عملية التصدير في سجل النشاط
 try {
     const client = window.authClient || window.supabase;
     if (client && session) {
@@ -1905,15 +2011,14 @@ try {
 } catch (logErr) {
     console.warn('تعذر تسجيل عملية التصدير في السجل:', logErr);
 }
-        XLSX.writeFile(wb, finalName);
+XLSX.writeFile(wb, finalName);
         msg(`تم تصدير ${data.length - 1} شركة بنجاح`);
 
     } catch (error) {
         console.error(error);
         alert('تفاصيل الخطأ: ' + error.message);
     }
-}
-
+                }
                 
 (function(){
  function makeNavButton(id,text,target){let b=document.createElement('button');b.type='button';b.id=id;b.className='secondary quick-view-btn';b.textContent=text;b.onclick=()=>openView(target);return b}
