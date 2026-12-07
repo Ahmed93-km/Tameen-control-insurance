@@ -3,5 +3,5 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  // كود بسيط عشان المتصفح يقبل التثبيت
+  e.respondWith(fetch(e.request));
 });
