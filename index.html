@@ -3924,20 +3924,5 @@ body.dark-mode #showArchivedBtn:hover {
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
-</script><!-- زرار التثبيت الثابت -->
-<button id="manualInstallBtn" style="position:fixed; bottom:20px; right:20px; z-index:999999; background:#078b8e; color:white; padding:12px 20px; border-radius:12px; border:none; font-weight:bold; font-family:Tahoma; box-shadow:0 4px 15px rgba(0,0,0,0.4); cursor:pointer; display:flex; align-items:center; gap:8px;">
-    📥 تثبيت التطبيق
-</button>
-
-<script>
-document.getElementById('manualInstallBtn').addEventListener('click', function() {
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-    
-    if (isIOS) {
-        alert('لتثبيت التطبيق على الآيفون:\n\n1. تأكد إنك فاتح الموقع من متصفح Safari (مش كروم).\n2. اضغط على زر "المشاركة" (Share) في وسط الشاشة تحت.\n3. انزل تحت واختار "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).');
-    } else {
-        alert('لتثبيت التطبيق على الأندرويد:\n\n1. اضغط على الثلاث نقط (⋮) في أعلى المتصفح.\n2. اختار "تثبيت التطبيق" (Install app) أو "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).\n\n(لو ملقيتش الخيار، تأكد إنك فاتح اللينك من متصفح Chrome مش من جوه واتساب).');
-    }
-});
 </script>
 </body></html>
