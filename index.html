@@ -2001,15 +2001,16 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
         // تسجيل عملية التصدير في سجل النشاط
 try {
     const client = window.authClient || window.supabase;
-    if (client && session) {
+    if (client && typeof session !== 'undefined' && session) {
         await client.from('tc_audit_logs').insert([{
             user_id: session,
             action: 'تصدير Excel',
             details: 'تم تصدير ملف: ' + finalName
         }]);
+        console.log('✅ Export logged successfully');
     }
-} catch (logErr) {
-    console.warn('تعذر تسجيل عملية التصدير في السجل:', logErr);
+} catch (err) {
+    console.warn('Log error:', err);
 }
 XLSX.writeFile(wb, finalName);
         msg(`تم تصدير ${data.length - 1} شركة بنجاح`);
