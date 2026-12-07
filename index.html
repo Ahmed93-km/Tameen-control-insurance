@@ -1148,10 +1148,280 @@ let rows=shown.slice(0,250).map(x=>{let actionable=x.status==='new'||x.status===
 $('excelPreview').innerHTML=`<div class="top" style="flex-wrap:wrap;gap:8px;margin:14px 0"><div><b>مراجعة بيانات الملف</b><div class="small">اختر ما تريد إضافته أو اعتماده. يمكنك إلغاء تحديد أي صف.</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="secondary" onclick="setExcelChecks('new')">تحديد الشركات الجديدة</button><button type="button" class="secondary" onclick="setExcelChecks('update')">تحديد التعديلات</button><button type="button" class="secondary" onclick="setExcelChecks('all')">تحديد الكل القابل للتطبيق</button><button type="button" class="secondary" onclick="setExcelChecks('none')">إلغاء التحديد</button></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="secondary" onclick="filterExcelRows('all')">الكل (${c.total})</button><button type="button" class="secondary" onclick="filterExcelRows('new')">جديدة (${c.newCount})</button><button type="button" class="secondary" onclick="filterExcelRows('renewal')">تجديدات (${c.renewal})</button><button type="button" class="secondary" onclick="filterExcelRows('update')">تعديلات (${c.update})</button><button type="button" class="secondary" onclick="filterExcelRows('skipped')">مكرر / ناقص (${c.duplicate+c.invalid})</button></div><div style="overflow:auto"><table><thead><tr><th>الصف</th><th>الشركة</th><th>شركة التأمين</th><th>مقدم الخدمة</th><th>الانتهاء</th><th>تأمين السنة السابقة</th><th>تأمين 2025</th><th>نتيجة المقارنة</th><th>اختيارك</th></tr></thead><tbody>${rows||'<tr><td colspan="9">لا توجد سجلات في هذا التصنيف.</td></tr>'}</tbody></table></div>${shown.length>250?`<p class="small">يتم عرض أول 250 صفًا من أصل ${shown.length} في المعاينة؛ ستظل بقية الصفوف ضمن نتائج الاستيراد.</p>`:''}`;
 $('excelActions').classList.toggle('hidden',!pendingExcelRows.some(x=>x.valid&&(x.previousInsurance||x.insurance2025||['new','renewal','update'].includes(x.status))));$('confirmExcelImport').textContent='حفظ الحالي والسنوات السابقة';$('excelErrorControls').classList.add('hidden');}
 function filterExcelRows(mode){excelReviewMode=mode;renderExcelReview()}
-function setExcelChecks(mode){pendingExcelRows.forEach(x=>{if(!['new','renewal','update'].includes(x.status))return;x.selected=mode==='all'||(mode==='new'&&x.status==='new')||(mode==='update'&&x.status==='update')});renderExcelReview()}
-$('excelPreview').addEventListener('change',e=>{let el=e.target.closest('.excel-approve');if(!el)return;let x=pendingExcelRows[Number(el.dataset.row)];if(x)x.selected=el.checked})
-$('excelFile').onchange=e=>{let file=e.target.files[0];if(!file)return;if(!accounts[session].importExcel){msg('ليس لديك صلاحية استيراد Excel');return}if(!window.XLSX){$('excelSummary').innerHTML='<div class="warn">تعذر تحميل مكتبة Excel المدمجة.</div>';return}let reader=new FileReader();reader.onload=ev=>{try{let wb=XLSX.read(ev.target.result,{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:true});let seen=new Set();pendingExcelRows=rows.filter(r=>Object.values(r).some(v=>String(v).trim()!=='')).map((r,idx)=>{let company=String(excelCell(r,['Company Name','Company','اسم الشركة','الشركة'])).trim(),expiry=excelDate(excelCell(r,['Expiry Date','Expiry','Expiration Date','End Date','تاريخ الانتهاء','الانتهاء']));let insurer=String(excelCell(r,['Insurance Company','Current Insurance Company','التأمين الحالي','شركة التأمين'])).trim(),provider=String(excelCell(r,['Provider','Service Provider','مقدم الخدمة'])).trim();if(!provider&&insurer){let parsed=splitInsurance(insurer);if(parsed.provider){insurer=parsed.insurer;provider=parsed.provider}}let previousInsurance=String(excelCell(r,['Insurance Company last year','Last year insurance company','Previous Insurance Company','السابق','شركة التأمين السابقة'])).trim(),insurance2025=String(excelCell(r,['2025','Insurance 2025','تأمين 2025'])).trim(),missing=[];if(!company)missing.push('اسم الشركة');if(!insurer&&!provider)missing.push('شركة التأمين أو مقدم الخدمة');if(!expiry)missing.push('تاريخ انتهاء التأمين');let key=normCompany(company)+'|'+expiry;let status='new',existing=null;if(missing.length)status='invalid';else if(seen.has(key))status='fileDuplicate';else{seen.add(key);let companyRecords=findCompanyRecords(company);existing=companyRecords.find(x=>String(x.expiry||'')===expiry)||null;if(existing){let changed=normVal(existing.insurer)!==normVal(insurer)||normVal(existing.provider)!==normVal(provider)||normVal(existing.previousInsurance)!==normVal(previousInsurance)||normVal(existing.insurance2025)!==normVal(insura
-nce2025);status=changed?'update':'duplicate'}else status=companyRecords.length?'renewal':'new'}return {idx,row:idx+2,company,expiry,insurer,provider,previousInsurance,insurance2025,valid:!missing.length,missing,status,existing,selected:status==='new'||status==='renewal'}});excelReviewMode='all';renderExcelReview()}catch(err){$('excelSummary').innerHTML='<div class="warn">تعذر قراءة الملف. تأكد من وجود الأعمدة الستة: Company Name، Expiry Date، Insurance Company، Provider، Insurance Company last year، 2025.</div>';console.error(err)}};reader.readAsArrayBuffer(file)};
+function setExcelChecks(mode) {
+  pendingExcelRows.forEach(item => {
+    if (
+      !['new', 'renewal', 'update'].includes(item.status)
+    ) {
+      return;
+    }
+
+    item.selected =
+      mode === 'all' ||
+      (mode === 'new' && item.status === 'new') ||
+      (
+        mode === 'update' &&
+        item.status === 'update'
+      );
+  });
+
+  renderExcelReview();
+}
+
+
+$('excelPreview').addEventListener(
+  'change',
+  event => {
+    const checkbox =
+      event.target.closest('.excel-approve');
+
+    if (!checkbox) return;
+
+    const item =
+      pendingExcelRows[
+        Number(checkbox.dataset.row)
+      ];
+
+    if (item) {
+      item.selected = checkbox.checked;
+    }
+  }
+);
+
+
+$('excelFile').onchange = event => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (
+    !accounts[session] ||
+    !accounts[session].importExcel
+  ) {
+    msg('ليس لديك صلاحية استيراد Excel');
+    return;
+  }
+
+  if (!window.XLSX) {
+    $('excelSummary').innerHTML = `
+      <div class="warn">
+        تعذر تحميل مكتبة Excel المدمجة.
+      </div>
+    `;
+
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = loadEvent => {
+    try {
+      const workbook = XLSX.read(
+        loadEvent.target.result,
+        {
+          type: 'array',
+          cellDates: true
+        }
+      );
+
+      const worksheet =
+        workbook.Sheets[
+          workbook.SheetNames[0]
+        ];
+
+      const rows = XLSX.utils.sheet_to_json(
+        worksheet,
+        {
+          defval: '',
+          raw: true
+        }
+      );
+
+      const seen = new Set();
+
+      pendingExcelRows = rows
+        .filter(row => {
+          return Object.values(row).some(
+            value =>
+              String(value).trim() !== ''
+          );
+        })
+        .map((row, index) => {
+          const company = String(
+            excelCell(row, [
+              'Company Name',
+              'Company',
+              'اسم الشركة',
+              'الشركة'
+            ])
+          ).trim();
+
+          const expiry = excelDate(
+            excelCell(row, [
+              'Expiry Date',
+              'Expiry',
+              'Expiration Date',
+              'End Date',
+              'تاريخ الانتهاء',
+              'الانتهاء'
+            ])
+          );
+
+          let insurer = String(
+            excelCell(row, [
+              'Insurance Company',
+              'Current Insurance Company',
+              'التأمين الحالي',
+              'شركة التأمين'
+            ])
+          ).trim();
+
+          let provider = String(
+            excelCell(row, [
+              'Provider',
+              'Service Provider',
+              'مقدم الخدمة'
+            ])
+          ).trim();
+
+          if (!provider && insurer) {
+            const parsed =
+              splitInsurance(insurer);
+
+            if (parsed.provider) {
+              insurer = parsed.insurer;
+              provider = parsed.provider;
+            }
+          }
+
+          const previousInsurance = String(
+            excelCell(row, [
+              'Insurance Company last year',
+              'Last year insurance company',
+              'Previous Insurance Company',
+              'السابق',
+              'شركة التأمين السابقة'
+            ])
+          ).trim();
+
+          const insurance2025 = String(
+            excelCell(row, [
+              '2025',
+              'Insurance 2025',
+              'تأمين 2025'
+            ])
+          ).trim();
+
+          const missing = [];
+
+          if (!company) {
+            missing.push('اسم الشركة');
+          }
+
+          if (!insurer && !provider) {
+            missing.push(
+              'شركة التأمين أو مقدم الخدمة'
+            );
+          }
+
+          if (!expiry) {
+            missing.push(
+              'تاريخ انتهاء التأمين'
+            );
+          }
+
+          const duplicateKey =
+            normCompany(company) +
+            '|' +
+            expiry;
+
+          let status = 'new';
+          let existing = null;
+
+          if (missing.length) {
+            status = 'invalid';
+          } else if (seen.has(duplicateKey)) {
+            status = 'fileDuplicate';
+          } else {
+            seen.add(duplicateKey);
+
+            const companyRecords =
+              findCompanyRecords(company);
+
+            existing =
+              companyRecords.find(record => {
+                return (
+                  String(record.expiry || '') ===
+                  expiry
+                );
+              }) || null;
+
+            if (existing) {
+              const changed =
+                normVal(existing.insurer) !==
+                  normVal(insurer) ||
+                normVal(existing.provider) !==
+                  normVal(provider) ||
+                normVal(
+                  existing.previousInsurance
+                ) !==
+                  normVal(previousInsurance) ||
+                normVal(
+                  existing.insurance2025
+                ) !==
+                  normVal(insurance2025);
+
+              status = changed
+                ? 'update'
+                : 'duplicate';
+            } else {
+              status = companyRecords.length
+                ? 'renewal'
+                : 'new';
+            }
+          }
+
+          return {
+            idx: index,
+            row: index + 2,
+            company: company,
+            expiry: expiry,
+            insurer: insurer,
+            provider: provider,
+            previousInsurance:
+              previousInsurance,
+            insurance2025:
+              insurance2025,
+            valid: !missing.length,
+            missing: missing,
+            status: status,
+            existing: existing,
+            selected:
+              status === 'new' ||
+              status === 'renewal'
+          };
+        });
+
+      excelReviewMode = 'all';
+
+      renderExcelReview();
+    } catch (error) {
+      $('excelSummary').innerHTML = `
+        <div class="warn">
+          تعذر قراءة الملف. تأكد من وجود
+          الأعمدة الستة: Company Name،
+          Expiry Date، Insurance Company،
+          Provider، Insurance Company last
+          year، 2025.
+        </div>
+      `;
+
+      console.error(error);
+    }
+  };
+
+  reader.readAsArrayBuffer(file);
+};
 function splitInsuranceHistory(value){let raw=String(value||'').trim();if(!raw)return {insurer:'',provider:''};let known=[...new Set([...(state.providers||[]),'NEXTCARE','GLOBEMED','MEDRIGHT','MEDNET','SEHAONE','OMEGA CARE','EGYCARE','INAYA','AXA','METLIFE','DMS'])].sort((a,b)=>b.length-a.length);let upper=raw.toUpperCase();for(let provider of known){let pu=String(provider).trim().toUpperCase();if(!pu)continue;let pos=upper.lastIndexOf(pu);if(pos>=0&&pos+pu.length===upper.length){let insurer=raw.slice(0,pos).replace(/[\s\-–—]+$/,'').trim();return {insurer:insurer||provider,provider:String(provider).trim()}}}let parts=raw.split(/\s*[-–—]\s*/).filter(Boolean);if(parts.length>1)return {insurer:parts.slice(0,-1).join(' - ').trim(),provider:parts.at(-1).trim()};return {insurer:raw,provider:''}}
 function addImportedHistory(company,value,year,currentExpiry){if(!value||!year)return false;let parsed=splitInsuranceHistory(value),monthDay=/^\d{4}-(\d{2})-(\d{2})$/.exec(String(currentExpiry||'')),expiry=`${year}-${monthDay?monthDay[1]:'12'}-${monthDay?monthDay[2]:'31'}`;let exists=(state.records||[]).some(r=>companyMatch(r.company,company)&&Number(String(r.expiry||'').slice(0,4))===Number(year));if(exists)return false;state.records.push({id:Date.now()+Math.random(),company,insurer:parsed.insurer,provider:parsed.provider,expiry,previousInsurance:'',insurance2025:'',notes:`سجل سنة ${year} مضاف من استيراد Excel`,createdAt:'',registrationType:'history',importedAt:new Date().toISOString(),createdBy:session||'import'});return true}
 $('confirmExcelImport').onclick=()=>{let selected=pendingExcelRows.filter(x=>x.selected).map(x=>x.idx);let approved=selected.map(i=>pendingExcelRows.find(x=>x.idx===i)).filter(Boolean);let historyRows=pendingExcelRows.filter(x=>x.valid&&(x.previousInsurance||x.insurance2025));if(!approved.length&&!historyRows.length){msg('لا توجد بيانات صالحة للحفظ');return}let added=0,updated=0,historyAdded=0;approved.forEach(x=>{if(x.status==='new'||x.status==='renewal'){let rec={id:Date.now()+Math.random(),company:x.company,insurer:x.insurer,provider:x.provider,expiry:x.expiry,previousInsurance:x.previousInsurance||'',insurance2025:x.insurance2025||'',notes:'',createdAt:new Date().toISOString().slice(0,10),registrationType:x.status==='new'?'new':'renewal'};state.records.unshift(rec);added++}else if(x.status==='update'&&x.existing){x.existing.insurer=x.insurer;x.existing.provider=x.provider;x.existing.previousInsurance=x.previousInsurance||'';x.existing.insurance2025=x.insurance2025||'';x.existing.updatedAt=new Date().toISOString();x.existing.updatedBy=session||'import';updated++}if(x.insurer&&!state.insurers.some(i=>normVal(i)===normVal(x.insurer)))state.insurers.push(x.insurer);if(x.provider&&!state.providers.some(p=>normVal(p)===normVal(x.provider)))state.providers.push(x.provider)});historyRows.forEach(x=>{let currentYear=Number(String(x.expiry||'').slice(0,4));if(x.previousInsurance&&currentYear&&addImportedHistory(x.company,x.previousInsurance,currentYear-1,x.expiry))historyAdded++;if(x.insurance2025&&addImportedHistory(x.company,x.insurance2025,2025,x.expiry))historyAdded++});pendingExcelRows=[];excelReviewMode='all';$('excelFile').value='';$('excelActions').classList.add('hidden');$('excelSummary').innerHTML='';$('excelPreview').innerHTML='';persist();fillSelects();render();msg(`تم حفظ ${added} سجل جديد / تجديد، وتحديث ${updated} سجل حالي، وإضافة ${historyAdded} سجل للسنوات السابقة دون الحاجة لاعتماد التعديلات الحالية`);openView('records')};
