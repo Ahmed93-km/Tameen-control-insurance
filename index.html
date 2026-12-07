@@ -1996,9 +1996,25 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
 
         let finalName = String(name || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
         <!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
-// كود تصحيح الذاكرة المحلية (Local Storage) قبل تحميل التطبيق
-(function() {
-    const originalGetItem
+    // تسجيل عملية التصدير في سجل النشاط
+try {
+    const client = window.authClient || window.supabase;
+    if (client && typeof session !== 'undefined' && session) {
+        const { error } = await client.from('tc_audit_logs').insert([{
+            user_id: session,
+            action: 'تصدير Excel',
+            details: 'تم تصدير ملف: ' + finalName
+        }]);
+        
+        if (error) {
+            console.error('❌ فشل الحفظ في السجل:', error.message, error.details);
+        } else {
+            console.log('✅ Export logged successfully');
+        }
+    }
+} catch (e) {
+    console.warn('تعذر تسجيل العملية:', e);
+}
 XLSX.writeFile(wb, finalName);
         msg(`تم تصدير ${data.length - 1} شركة بنجاح`);
 
