@@ -3753,41 +3753,35 @@ body.dark-mode #providerAccessBox,body.dark-mode #companyMergeToolbar,body.dark-
 body.dark-mode .upload{background:#10252d!important;border-color:#287c7e!important;color:#5eead4!important}
 body.dark-mode .records-pager{background:#111b2e!important;color:#e2e8f0!important}
 /* تظبيط القائمة المنسدلة للمستخدم في الوضع الليلي */
-.user-dropdown-menu, .dropdown-content, #userMenu {
-    background-color: #1e293b !important; /* خلفية غامقة */
+.user-settings-menu {
+    background-color: #1e293b !important; /* خلفية غامقة للقائمة */
     border: 1px solid #334155 !important;
     border-radius: 12px !important;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5) !important;
 }
 
-.user-dropdown-menu a, 
-.user-dropdown-menu button,
-.dropdown-content a,
-.dropdown-content button,
-#userMenu a,
-#userMenu button {
-    color: #f8fafc !important; /* كلام أبيض */
+.user-menu-item {
+    color: #f8fafc !important; /* كلام أبيض واضح */
     background-color: transparent !important;
-    border-bottom: 1px solid #334155 !important;
-    transition: all 0.2s ease;
+    border: none !important;
 }
 
-.user-dropdown-menu a:hover, 
-.user-dropdown-menu button:hover,
-.dropdown-content a:hover,
-.dropdown-content button:hover,
-#userMenu a:hover,
-#userMenu button:hover {
-    background-color: #334155 !important; /* لون عند الوقوف بالماوس */
+.user-menu-item:hover {
+    background-color: #334155 !important; /* لون رمادي غامق عند الوقوف بالماوس */
 }
 
-/* تخصيص لون زرار تسجيل الخروج عشان يبان */
-.user-dropdown-menu button[onclick*="logout"],
-.user-dropdown-menu a[onclick*="logout"],
-.dropdown-content button[onclick*="logout"],
-.dropdown-content a[onclick*="logout"] {
-    color: #f87171 !important; /* لون أحمر واضح */
-    font-weight: bold;
+.user-menu-divider {
+    border-top: 1px solid #475569 !important; /* لون الخط الفاصل */
+    margin: 5px 0 !important;
+}
+
+/* تخصيص لون زرار تسجيل الخروج ليكون أحمر */
+.user-menu-item.danger {
+    color: #f87171 !important; 
+}
+
+.user-menu-item.danger:hover {
+    background-color: #7f1d1d !important; /* خلفية حمراء غامقة عند الوقوف */
 }
 </style>
 <script id="tc-ui-fixes-v3-script">
