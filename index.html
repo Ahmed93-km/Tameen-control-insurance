@@ -2538,10 +2538,21 @@ body.dark-mode .records-pager{background:#111b2e!important;color:#e2e8f0!importa
    const bell=document.getElementById('notificationBell');
    const top=document.querySelector('#app main>.top');
    if(!bell||!top)return;
-   bell.innerHTML='🔔 <span id="notificationBadge" class="notification-badge hidden">0</span>';
-   bell.title='الإشعارات';bell.setAttribute('aria-label','الإشعارات');
+   if(bell.dataset.compactBell!=='1'){
+     const existingBadge=document.getElementById('notificationBadge');
+     const value=existingBadge ? existingBadge.textContent : '0';
+     const hidden=existingBadge ? existingBadge.classList.contains('hidden') : true;
+     bell.replaceChildren(document.createTextNode('🔔 '));
+     const badge=document.createElement('span');
+     badge.id='notificationBadge';
+     badge.className='notification-badge'+(hidden?' hidden':'');
+     badge.textContent=value;
+     bell.appendChild(badge);
+     bell.dataset.compactBell='1';
+     bell.title='الإشعارات';
+     bell.setAttribute('aria-label','الإشعارات');
+   }
    if(bell.parentElement!==top)top.appendChild(bell);
-   if(typeof window.tcUpdateBell==='function')window.tcUpdateBell();
  }
  async function refreshAudit(){
    const audit=document.getElementById('audit');
@@ -2556,8 +2567,13 @@ body.dark-mode .records-pager{background:#111b2e!important;color:#e2e8f0!importa
  }
  function boot(){
    positionBell();bindAuditButton();
-   const observer=new MutationObserver(()=>{positionBell();bindAuditButton()});
-   observer.observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+   const appRoot=document.getElementById('app')||document.body;
+   const observer=new MutationObserver(mutations=>{
+     if(mutations.some(m=>[...m.addedNodes].some(n=>n.nodeType===1 && (n.id==='notificationBell' || n.querySelector?.('#notificationBell,.nav[data-view="audit"]'))))){
+       positionBell();bindAuditButton();
+     }
+   });
+   observer.observe(appRoot,{childList:true,subtree:true});
    setInterval(refreshAudit,20000);
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAudit()});
    const client=window.authClient;
