@@ -1,4 +1,7 @@
- = localStorage.getItem;
+<!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
+// كود تصحيح الذاكرة المحلية (Local Storage) قبل تحميل التطبيق
+(function() {
+    const originalGetItem = localStorage.getItem;
     localStorage.getItem = function(key) {
         if (key === 'insuranceTrial') {
             const val = originalGetItem.call(localStorage, key);
@@ -1831,8 +1834,7 @@ $('periodBtn').onclick=()=>{
     return;
   }
 };
-$('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};
-    async function exportTable(id, name) {
+$('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};function exportTable(id, name) {
     let area = document.getElementById(id);
     if (!area || !area.querySelector('table')) {
         alert('اعمل البحث أولًا حتى تظهر النتائج ثم اضغط تصدير Excel');
@@ -1993,10 +1995,8 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
 
         let wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "البيانات");
-
         let finalName = String(name || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
-        <!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
-    // تسجيل عملية التصدير في سجل النشاط
+     // تسجيل عملية التصدير في سجل النشاط
 try {
     const client = window.authClient || window.supabase;
     if (client && typeof session !== 'undefined' && session) {
@@ -2015,15 +2015,15 @@ try {
 } catch (e) {
     console.warn('تعذر تسجيل العملية:', e);
 }
-XLSX.writeFile(wb, finalName);
+        XLSX.writeFile(wb, finalName);
         msg(`تم تصدير ${data.length - 1} شركة بنجاح`);
 
     } catch (error) {
         console.error(error);
         alert('تفاصيل الخطأ: ' + error.message);
     }
-                }
-                
+}
+
 (function(){
  function makeNavButton(id,text,target){let b=document.createElement('button');b.type='button';b.id=id;b.className='secondary quick-view-btn';b.textContent=text;b.onclick=()=>openView(target);return b}
  let addView=$('add'),recordsView=$('records');
