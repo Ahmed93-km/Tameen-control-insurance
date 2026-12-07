@@ -3713,7 +3713,64 @@ deleteMaster=async function(type,name){
 };
 })();
 </script>
-<style>.records-pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px;position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;z-index:5}.records-pager button:disabled{opacity:.45}</style><script>(function(){let t;const x=document.getElementById('search');if(x)x.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{recordsPage=1;renderRecordsPage()},250)};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(window.__lastVisibleSync||0)>60000){window.__lastVisibleSync=Date.now();loadCloud({silent:true}).catch(()=>{})}})})();</script>
+<style>/* إصلاح قائمة الحساب في الشريط الجانبي */
+.user-menu,
+.profile-menu,
+.account-menu {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.user-menu button,
+.profile-menu button,
+.account-menu button,
+.user-menu input,
+.profile-menu input,
+.account-menu input {
+  width: 100%;
+  min-height: 36px;
+  margin: 4px 0;
+  box-sizing: border-box;
+  white-space: normal;
+}
+
+body.dark-mode .user-menu,
+body.dark-mode .profile-menu,
+body.dark-mode .account-menu {
+  background: #111b2e !important;
+  border: 1px solid #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark-mode .user-menu input,
+body.dark-mode .profile-menu input,
+body.dark-mode .account-menu input {
+  background: #0b1424 !important;
+  color: #f8fafc !important;
+  border: 1px solid #3a4b67 !important;
+}
+
+/* منع قائمة الحساب من الخروج خارج الشريط */
+.sidebar,
+aside {
+  overflow-x: hidden;
+}
+
+@media (max-width: 700px) {
+  .user-menu,
+  .profile-menu,
+  .account-menu {
+    padding: 7px;
+  }
+
+  .user-menu button,
+  .profile-menu button,
+  .account-menu button {
+    font-size: 13px;
+  }
+}.records-pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px;position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;z-index:5}.records-pager button:disabled{opacity:.45}</style><script>(function(){let t;const x=document.getElementById('search');if(x)x.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{recordsPage=1;renderRecordsPage()},250)};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(window.__lastVisibleSync||0)>60000){window.__lastVisibleSync=Date.now();loadCloud({silent:true}).catch(()=>{})}})})();</script>
 <style id="tc-ui-fixes-v3">
 /* Bell: icon only, anchored inside the page header so it never overlaps content. */
 #app main>.top{position:relative;display:flex;align-items:center;gap:12px;min-height:48px}
