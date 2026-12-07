@@ -1685,7 +1685,7 @@ $('company').addEventListener('change',()=>{let name=$('company').value.trim(),r
             if (i) {
                 let { data: ins } = await sb.from('tc_insurers').select('id').ilike('name', i).maybeSingle();
                 if (!ins) {
-                    const { data: newIns, error: iErr } = await sb.from('tc_insurers').insert([{ name: i }]).select().single();
+                    const { data: newComp, error: cErr } = await sb.from('tc_companies').insert([{ company_name: c }]).select('id, company_name').single();
                     if (iErr) throw iErr;
                     insurerId = newIns.id;
                 } else insurerId = ins.id;
