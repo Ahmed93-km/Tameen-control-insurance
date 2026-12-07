@@ -1835,7 +1835,7 @@ $('periodBtn').onclick=()=>{
   }
 };
 $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ انتهاء التأمين',createdAt:'البحث بتاريخ التسجيل',newAdditions:'البحث في الإضافات الجديدة',updatedAt:'البحث في السجلات المحدثة'};$('periodSearchTitle').textContent=titles[$('periodDateType').value]||'البحث حسب التاريخ';$('periodResults').innerHTML='';$('periodCompanyCount').textContent='0';$('periodRecordCount').textContent='0'};
-    function exportTable(id, name) {
+    async function exportTable(id, name) {
     let area = document.getElementById(id);
     if (!area || !area.querySelector('table')) {
         alert('اعمل البحث أولًا حتى تظهر النتائج ثم اضغط تصدير Excel');
