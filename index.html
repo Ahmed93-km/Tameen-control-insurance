@@ -2001,18 +2001,30 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
 try {
     const client = window.authClient || window.supabase;
     if (client && typeof session !== 'undefined' && session) {
-        // بنجيب اسم المستخدم من الحساب الحالي
-        let currentUserName = 'مستخدم';
-        if (accounts[session]) {
-            currentUserName = accounts[session].username || accounts[session].name || 'مستخدم';
+        let currentUserName = accounts[session] ? (accounts[session].username || accounts[session].name) : 'مستخدم';
+        
+        // نجهز نص الفترة لو التصدير من صفحة البحث بالفترة
+        let periodText = '';
+        if (id === 'periodResults') {
+            let fromVal = document.getElementById('from') ? document.getElementById('from').value : '';
+            let toVal = document.getElementById('to') ? document.getElementById('to').value : '';
+            
+            if (fromVal || toVal) {
+                let fromStr = fromVal || 'البداية';
+                let toStr = toVal || 'النهاية';
+                periodText = ` (فترة من: ${fromStr} إلى: ${toStr})`;
+            }
         }
+
+        // نغير اسم الحركة لو كانت تصدير فترة
+        let actionName = id === 'periodResults' ? 'تصدير فترة' : 'تصدير Excel';
 
         const { error } = await client.from('tc_audit_logs').insert([{
             user_id: session,
-            username_snapshot: currentUserName, // ضفنا الاسم هنا
-            action: 'تصدير Excel',
+            username_snapshot: currentUserName,
+            action: actionName,
             entity_type: 'export',
-            entity_name: finalName 
+            entity_name: 'ملف: ' + finalName + periodText // هنضيف الفترة هنا
         }]);
         
         if (error) {
