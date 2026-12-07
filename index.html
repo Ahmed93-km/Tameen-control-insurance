@@ -3783,6 +3783,33 @@ body.dark-mode .records-pager{background:#111b2e!important;color:#e2e8f0!importa
 .user-menu-item.danger:hover {
     background-color: #7f1d1d !important; /* خلفية حمراء غامقة عند الوقوف */
 }
+/* تظبيط زراير تصدير الإكسيل وعرض الأرشيف في الوضع الليلي */
+body.dark-mode .exportbar button {
+    background-color: #1e293b !important; /* خلفية غامقة شيك */
+    color: #f8fafc !important; /* كلام أبيض */
+    border: 1px solid #334155 !important; /* حدود باهتة */
+    border-radius: 8px !important;
+    padding: 8px 16px !important;
+    font-weight: bold;
+    transition: all 0.2s ease;
+}
+
+body.dark-mode .exportbar button:hover {
+    background-color: #0f918c !important; /* لون أخضر مزرق عند الوقوف بالماوس */
+    border-color: #0f918c !important;
+    color: #ffffff !important;
+}
+
+/* تمييز زرار عرض المؤرشفة بلون مختلف شوية */
+body.dark-mode #showArchivedBtn {
+    background-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #showArchivedBtn:hover {
+    background-color: #475569 !important;
+    color: #ffffff !important;
+}
 </style>
 <script id="tc-ui-fixes-v3-script">
 (function(){
