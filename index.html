@@ -1996,24 +1996,27 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
         let wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "البيانات");
         let finalName = String(name || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
-        // تسجيل عملية التصدير في سجل النشاط
+   // تسجيل عملية التصدير في سجل النشاط
 try {
     const client = window.authClient || window.supabase;
     if (client && typeof session !== 'undefined' && session) {
-        const { error } = await client.from('tc_audit_logs').insert([{
-            user_id: session,
+        // بنجرب نضيف السطر ونشوف هيقول إيه
+        const { data, error } = await client.from('tc_audit_logs').insert([{
+            user_id: session, 
             action: 'تصدير Excel',
             details: 'تم تصدير ملف: ' + finalName
-        }]);
-        
+        }]).select(); // السطر ده بيرجع الداتا اللي اتسجلت للتأكيد
+
         if (error) {
-            console.error('❌ فشل الحفظ في السجل:', error.message, error.details);
+            // لو فيه خطأ هنطلع رسالة فيه السبب
+            alert('سوبابيز رفضت تسجيل السجل، السبب:\n' + error.message);
+            console.error('❌ Error details:', error);
         } else {
-            console.log('✅ Export logged successfully');
+            console.log('✅ Export logged successfully:', data);
         }
     }
 } catch (e) {
-    console.warn('تعذر تسجيل العملية:', e);
+    alert('حدث خطأ غير متوقع في الكود: ' + e.message);
 }
         XLSX.writeFile(wb, finalName);
         msg(`تم تصدير ${data.length - 1} شركة بنجاح`);
