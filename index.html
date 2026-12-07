@@ -609,8 +609,213 @@ function render(){
   applySettingsToUI();
 }
 function renderPermissionUsers(){if(!$('permissionUser'))return;let current=$('permissionUser').value;$('permissionUser').innerHTML=Object.entries(accounts).map(([id,a])=>`<option value="${id}">${esc(a.name)}</option>`).join('');$('permissionUser').value=current&&accounts[current]?current:'admin';renderPermissionEditor()}
-function renderPermissionEditor(){let id=$('permissionUser').value,a=accounts[id];if(!a)return;$('accountStatus').value=a.status||'active';let providers=state.providers.filter(Boolean).sort((x,y)=>x.localeCompare(y,'ar'));$('permissionEditor').innerHTML=`<div class="grid2"><div><label>اسم المستخدم للدخول</label><input id="editUsername" value="${esc(a.username||id)}" ${id==='admin'?'readonly':''}></div><div><label>الرقم السري</label><input id="editPassword" type="text" value="${esc(a.password||'1234')}"></div><div><label>الاسم الظاهر</label><input id="editDisplayName" value="${esc(a.name||'')}"></div><div><label>نطاق البيانات</label><select id="editAccessScope"><option value="all" ${(a.accessScope||'all')==='all'?'selected':''}>كل مقدمي الخدمة</option><option value="selected_providers" ${a.accessScope==='selected_providers'?'selected':''}>مقدمو خدمة محددون</option></select></div></div><div id="providerAccessBox" style="margin:15px 0;padding:14px;background:#f5f9fb;border:1px solid #dce7ef;border-radius:12px"><b>مقدمو الخدمة المسموحون</b><div class="grid2" style="margin-top:10px">${providers.map(p=>`<label class="permission"><input type="checkbox" data-provider-access value="${esc(p)}" ${(a.allowedProviders||[]).includes(p)?'checked':''}> ${esc(p)}</label>`).join('')||'<span class="small">لا توجد أسماء مسجلة بعد.</span>'}</div></div><div style="margin:14px 0"><button type="button" id="deleteTrialUser" style="background:#dc2626;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer" ${id==='admin'?'disabled title="لا يمكن حذف المدير الرئيسي"':''}>حذف المستخدم</button><span class="small" style="margin-right:10px;color:#64748b">لا يمكن حذف حساب admin الرئيسي</span></div><h4>الصلاحيات التي ستظهر للمستخدم</h4><div class="grid2">${permissionDefs.map(([key,label])=>`<label class="permission"><input type="checkbox" data-perm="${key}" ${a[key]?'checked':''} ${id==='admin'?'disabled':''}> ${label}</label>`).join('')}</div>`;let delBtn=$('deleteTrialUser');if(delBtn)delBtn.onclick=()=>{let selected=$('permiss
-ionUser').value;if(selected==='admin'){alert('لا يمكن حذف حساب المدير الرئيسي');return}let user=accounts[selected];if(!user)return;if(!confirm('هل أنت متأكد من حذف المستخدم: '+(user.name||user.username||selected)+'؟'))return;delete accounts[selected];localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts));renderPermissionUsers();msg('تم حذف المستخدم وحفظ التغيير على Supabase')};let toggle=()=>{$('providerAccessBox').classList.toggle('hidden',$('editAccessScope').value!=='selected_providers')};$('editAccessScope').onchange=toggle;toggle()}
+function renderPermissionEditor() {
+  const id = $('permissionUser').value;
+  const account = accounts[id];
+
+  if (!account) return;
+
+  $('accountStatus').value = account.status || 'active';
+
+  const providers = state.providers
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, 'ar'));
+
+  $('permissionEditor').innerHTML = `
+    <div class="grid2">
+      <div>
+        <label>اسم المستخدم للدخول</label>
+
+        <input
+          id="editUsername"
+          value="${esc(account.username || id)}"
+          ${id === 'admin' ? 'readonly' : ''}
+        >
+      </div>
+
+      <div>
+        <label>الرقم السري</label>
+
+        <input
+          id="editPassword"
+          type="text"
+          value="${esc(account.password || '1234')}"
+        >
+      </div>
+
+      <div>
+        <label>الاسم الظاهر</label>
+
+        <input
+          id="editDisplayName"
+          value="${esc(account.name || '')}"
+        >
+      </div>
+
+      <div>
+        <label>نطاق البيانات</label>
+
+        <select id="editAccessScope">
+          <option
+            value="all"
+            ${(account.accessScope || 'all') === 'all' ? 'selected' : ''}
+          >
+            كل مقدمي الخدمة
+          </option>
+
+          <option
+            value="selected_providers"
+            ${account.accessScope === 'selected_providers' ? 'selected' : ''}
+          >
+            مقدمو خدمة محددون
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div
+      id="providerAccessBox"
+      style="
+        margin: 15px 0;
+        padding: 14px;
+        background: #f5f9fb;
+        border: 1px solid #dce7ef;
+        border-radius: 12px;
+      "
+    >
+      <b>مقدمو الخدمة المسموحون</b>
+
+      <div class="grid2" style="margin-top: 10px">
+        ${
+          providers.map(provider => `
+            <label class="permission">
+              <input
+                type="checkbox"
+                data-provider-access
+                value="${esc(provider)}"
+                ${
+                  (account.allowedProviders || []).includes(provider)
+                    ? 'checked'
+                    : ''
+                }
+              >
+
+              ${esc(provider)}
+            </label>
+          `).join('') || `
+            <span class="small">
+              لا توجد أسماء مسجلة بعد.
+            </span>
+          `
+        }
+      </div>
+    </div>
+
+    <div style="margin: 14px 0">
+      <button
+        type="button"
+        id="deleteTrialUser"
+        style="
+          background: #dc2626;
+          color: #ffffff;
+          border: 0;
+          border-radius: 10px;
+          padding: 10px 16px;
+          cursor: pointer;
+        "
+        ${
+          id === 'admin'
+            ? 'disabled title="لا يمكن حذف المدير الرئيسي"'
+            : ''
+        }
+      >
+        حذف المستخدم
+      </button>
+
+      <span
+        class="small"
+        style="margin-right: 10px; color: #64748b"
+      >
+        لا يمكن حذف حساب admin الرئيسي
+      </span>
+    </div>
+
+    <h4>الصلاحيات التي ستظهر للمستخدم</h4>
+
+    <div class="grid2">
+      ${
+        permissionDefs.map(([key, label]) => `
+          <label class="permission">
+            <input
+              type="checkbox"
+              data-perm="${key}"
+              ${account[key] ? 'checked' : ''}
+              ${id === 'admin' ? 'disabled' : ''}
+            >
+
+            ${label}
+          </label>
+        `).join('')
+      }
+    </div>
+  `;
+
+  const deleteButton = $('deleteTrialUser');
+
+  if (deleteButton) {
+    deleteButton.onclick = () => {
+      const selectedUserId = $('permissionUser').value;
+
+      if (selectedUserId === 'admin') {
+        alert('لا يمكن حذف حساب المدير الرئيسي');
+        return;
+      }
+
+      const selectedUser = accounts[selectedUserId];
+
+      if (!selectedUser) return;
+
+      const confirmed = confirm(
+        'هل أنت متأكد من حذف المستخدم: ' +
+        (
+          selectedUser.name ||
+          selectedUser.username ||
+          selectedUserId
+        ) +
+        '؟'
+      );
+
+      if (!confirmed) return;
+
+      delete accounts[selectedUserId];
+
+      localStorage.setItem(
+        'insuranceTrialAccounts',
+        JSON.stringify(accounts)
+      );
+
+      renderPermissionUsers();
+
+      msg(
+        'تم حذف المستخدم وحفظ التغيير على Supabase'
+      );
+    };
+  }
+
+  const toggleProviderAccess = () => {
+    const providerAccessBox = $('providerAccessBox');
+    const accessScope = $('editAccessScope').value;
+
+    providerAccessBox.classList.toggle(
+      'hidden',
+      accessScope !== 'selected_providers'
+    );
+  };
+
+  $('editAccessScope').onchange = toggleProviderAccess;
+
+  toggleProviderAccess();
+}
 function applySettingsToUI(){document.querySelector('.brand').textContent='▦ '+settings.systemName;$('systemName').value=settings.systemName;$('alertDays').value=settings.alertDays;['showCompanies','showMonthly','showInsurers','showProviders','showExpiring','showExpired','showLatest','allowNewInsurer','allowNewProvider','keepHistory','duplicateWarning','enableExcel','enablePdf'].forEach(k=>$(k).checked=!!settings[k]);$('companyCount').closest('.card').classList.toggle('hidden',settings.showCompanies===false);$('monthCount').closest('.card').classList.toggle('hidden',!settings.showMonthly);$('insurerCount').closest('.card').classList.toggle('hidden',!settings.showInsurers);$('providerCount').closest('.card').classList.toggle('hidden',!settings.showProviders);$('expiringCard').classList.toggle('hidden',settings.showExpiring===false);$('expiredCard').classList.toggle('hidden',settings.showExpired===false);$('latest').closest('.panel').classList.toggle('hidden',!settings.showLatest);$('newInsurerBox').dataset.allowed=settings.allowNewInsurer;$('newProviderBox').dataset.allowed=settings.allowNewProvider}
 $('permissionUser').onchange=renderPermissionEditor;$('savePermissions').onclick=()=>{let id=$('permissionUser').value,a=accounts[id];if(!a)return;let u=$('editUsername').value.trim().toLowerCase();if(!u){alert('اكتب اسم المستخدم');return}if(Object.entries(accounts).some(([k,v])=>k!==id&&(v.username||k).toLowerCase()===u)){alert('اسم المستخدم مستخدم بالفعل');return}a.username=u;a.password=$('editPassword').value||'1234';a.name=$('editDisplayName').value.trim()||u;a.status=$('accountStatus').value;a.accessScope=$('editAccessScope').value;a.allowedProviders=[...document.querySelectorAll('[data-provider-access]:checked')].map(x=>x.value);document.querySelectorAll('[data-perm]').forEach(x=>a[x.dataset.perm]=x.checked);if(id==='admin'){a.role='super_admin';permissionDefs.forEach(([k])=>a[k]=true);a.accessScope='all'}a.export=a.exportExcel||a.exportPdf;localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts));renderPermissionUsers();$('permissionUser').value=id;renderPermissionEditor();msg('تم حفظ المستخدم والصلاحيات ونطاق البيانات')};$('addTrialUser').onclick=()=>{let username=(prompt('اكتب اسم المستخدم للدخول')||'').trim().toLowerCase();if(!username)return;if(Object.entries(accounts).some(([k,v])=>(v.username||k).toLowerCase()===username)){alert('اسم المستخدم موجود بالفعل');return}let password=prompt('اكتب الرقم السري المؤقت')||'1234';let name=prompt('اكتب الاسم الظاهر للمستخدم')||username;let id='user'+Date.now();accounts[id]={name,username,password,role:'custom',accessScope:'all',allowedProviders:[],status:'active',view:true,add:false,renew:false,edit:false,archive:false,history:true,notes:false,period:true,export:false,exportExcel:false,exportPdf:false,importExcel:false,manageMasters:false,manageUsers:false,viewAudit:false};localStorage.setItem('insuranceTrialAccounts',JSON.stringify(accounts));renderPermissionUsers();$('permissionUser').value=id;renderPermissionEditor();msg('تمت إضافة المستخدم. حدّد صلاحياته ثم اضغط حفظ الصلاحيات')};$('saveSettings').onclick=()=>{settings={...settings,systemName:$('
 systemName').value.trim()||'سجل تأمين الشركات',alertDays:Math.max(1,Math.min(365,Number($('alertDays').value)||90)),showCompanies:$('showCompanies').checked,showMonthly:$('showMonthly').checked,showInsurers:$('showInsurers').checked,showProviders:$('showProviders').checked,showExpiring:$('showExpiring').checked,showExpired:$('showExpired').checked,showLatest:$('showLatest').checked,allowNewInsurer:$('allowNewInsurer').checked,allowNewProvider:$('allowNewProvider').checked,keepHistory:$('keepHistory').checked,duplicateWarning:$('duplicateWarning').checked,enableExcel:$('enableExcel').checked,enablePdf:$('enablePdf').checked};persist();applySettingsToUI();renderDashboardTiles();msg('تم حفظ إعدادات النظام')};
