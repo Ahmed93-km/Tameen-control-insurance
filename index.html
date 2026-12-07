@@ -2579,14 +2579,22 @@ async function loadNormalizedReadLayer(){
 async function loadCloud(options={}) {
   try{ localStorage.removeItem('insuranceTrial'); }catch(_e){}
   if(window.__tcLoadPromise) return window.__tcLoadPromise;
+  
   window.__tcLoadPromise=(async()=>{
     const overlay=document.getElementById('tcDataLoading');
     if(overlay && options.silent!==true) overlay.style.display='grid';
+    
+    // تعريف العميل بشكل آمن عشان نتجنب خطأ sb is not defined
+    const client = window.authClient || sb || window.supabase;
+
     try{
-      const {data:settingsRow,error:settingsError}=await sb.from('insurance_app_state').select('settings').eq('id','main').maybeSingle();
+      // استخدمنا client بدل sb هنا
+      const {data:settingsRow,error:settingsError}=await client.from('insurance_app_state').select('settings').eq('id','main').maybeSingle();
       if(settingsError) console.warn('تعذر تحميل الإعدادات:',settingsError);
       if(settingsRow&&settingsRow.settings) settings=settingsRow.settings;
-      await loadNormalizedReadLayer();
+      
+      await loadNormalizedReadLayer(); 
+      
       if(typeof render==='function') render();
       if(typeof renderArchivedCompanies==='function') renderArchivedCompanies();
       console.log('✅ تم تحديث البيانات من Supabase');
@@ -2601,7 +2609,7 @@ async function loadCloud(options={}) {
   })();
   return window.__tcLoadPromise;
 }
-
+    
 let tcRealtimeTimer=null;
 function scheduleRealtimeReload(){
   clearTimeout(tcRealtimeTimer);
