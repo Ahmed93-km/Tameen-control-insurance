@@ -1997,44 +1997,18 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
         let wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "البيانات");
         let finalName = String(name || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
-// تسجيل عملية التصدير في سجل النشاط
-try {
-    const client = window.authClient || window.supabase;
-    if (client && typeof session !== 'undefined' && session) {
-        let currentUserName = accounts[session] ? (accounts[session].username || accounts[session].name) : 'مستخدم';
-        
-        // نجهز نص الفترة لو التصدير من صفحة البحث بالفترة
-        let periodText = '';
-        if (id === 'periodResults') {
-            let fromVal = document.getElementById('from') ? document.getElementById('from').value : '';
-            let toVal = document.getElementById('to') ? document.getElementById('to').value : '';
-            
-            if (fromVal || toVal) {
-                let fromStr = fromVal || 'البداية';
-                let toStr = toVal || 'النهاية';
-                periodText = ` (فترة من: ${fromStr} إلى: ${toStr})`;
-            }
-        }
-
-        // نغير اسم الحركة لو كانت تصدير فترة
-        let actionName = id === 'periodResults' ? 'تصدير فترة' : 'تصدير Excel';
-
-        const { error } = await client.from('tc_audit_logs').insert([{
-            user_id: session,
-            username_snapshot: currentUserName,
-            action: actionName,
-            entity_type: 'export',
-            entity_name: 'ملف: ' + finalName + periodText // هنضيف الفترة هنا
-        }]);
-        
-        if (error) {
-            console.error('❌ خطأ في السجل:', error.message);
-        } else {
-            console.log('✅ تم تسجيل التصدير بنجاح');
-        }
-    }
-} catch (e) {
-    console.warn('تعذر تسجيل العملية:', e);
+let periodText = '';
+// لو التصدير من صفحة البحث بالفترة
+if (id === 'periodResults') {
+    let fromElement = document.getElementById('from');
+    let toElement = document.getElementById('to');
+    let fromVal = fromElement ? fromElement.value : '';
+    let toVal = toElement ? toElement.value : '';
+    
+    // بنكتب التواريخ، ولو مفيش بنكتب "كل التواريخ"
+    let fromStr = fromVal ? fromVal : 'البداية';
+    let toStr = toVal ? toVal : 'النهاية';
+    periodText = ` (من: ${fromStr} إلى: ${toStr})`;
 }
         XLSX.writeFile(wb, finalName);
         msg(`تم تصدير ${data.length - 1} شركة بنجاح`);
