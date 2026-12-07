@@ -1677,7 +1677,7 @@ $('company').addEventListener('change',()=>{let name=$('company').value.trim(),r
             let { data: comp } = await sb.from('tc_companies').select('id').eq('normalized_name', normCompany(c)).maybeSingle();
             let compId = comp ? comp.id : null;
             if (!compId) {
-                const { data: newComp, error: cErr } = await sb.from('tc_companies').insert([{ company_name: c, normalized_name: normCompany(c), is_archived: false }]).select().single();
+                const { data: newComp, error: cErr } = await sb.from('tc_companies').insert([{ company_name: c }]).select('id, company_name').single();
                 if (cErr) throw cErr;
                 compId = newComp.id;
             }
