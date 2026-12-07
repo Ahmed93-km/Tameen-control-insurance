@@ -1647,7 +1647,7 @@ $('company').addEventListener('input',()=>{
  let name=$('company').value.trim();
  if(!name||!companyRows(name).length)clearCompanyDependentFields();
 });
-$('company').addEventListener('change',()=>{let name=$('company').value.trim(),rows=companyRows(name);if(!rows.length){$('company').dataset.existing='';$('saveBtn').textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('expiry').value='';$('notes').value='';return}let latest=rows.find(r=>r.expiry)||rows[0];$('company').dataset.existing='1';$('insurer').value=latest.insurer||'';$('provider').value=latest.provider||'';$('notes').value=latest.notes||'';$('expiry').value=latest.expiry||'';$('saveBtn').textContent='حفظ التجديد الجديد';msg('تم تحميل بيانات الشركة المسجلة. يمكنك تعديلها قبل حفظ التجديد.')});$('saveBtn').onclick = async () => {
+$('company').addEventListener('change',()=>{let name=$('company').value.trim(),rows=companyRows(name);if(!rows.length){$('company').dataset.existing='';$('saveBtn').textContent='حفظ السجل';$('insurer').value='';$('provider').value='';$('expiry').value='';$('notes').value='';return}let latest=rows.find(r=>r.expiry)||rows[0];$('company').dataset.existing='1';$('insurer').value=latest.insurer||'';$('provider').value=latest.provider||'';$('notes').value=latest.notes||'';$('expiry').value=latest.expiry||'';$('saveBtn').textContent='حفظ التجديد الجديد';msg('تم تحميل بيانات الشركة المسجلة. يمكنك تعديلها قبل حفظ التجديد.')};$('saveBtn').onclick = async () => {
     if (!accounts[session] || !accounts[session].add) { msg('ليس لديك صلاحية الإضافة'); return; }
     
     let c = $('company').value.trim();
@@ -1663,57 +1663,60 @@ $('company').addEventListener('change',()=>{let name=$('company').value.trim(),r
     $('saveBtn').textContent = 'جاري الحفظ...';
 
     try {
-        const isExisting = $('company').dataset.existing === '1' || companyRows(c).length > 0;
-        if (typeof window.tcSaveNewOrRenewal === 'function') {
-            await window.tcSaveNewOrRenewal({
-                company: c,
-                insurer: i,
-                provider: p,
-                expiry: e,
-                notes: n,
-                registrationType: isExisting ? 'renewal' : 'new'
-            });
+        // تعريف العميل بشكل آمن عشان نتجنب خطأ sb is not defined
+        const client = window.authClient || sb || window.supabase;
+
+        // 1. إضافة الشركة لو مش موجودة
+        let { data: comp } = await client.from('tc_companies').select('id').eq('company_name', c).maybeSingle();
+        let compId;
+        if (!comp) {
+            // التعديل المهم هنا: طلبنا id و company_name بس عشان نتخطى مشكلة normalized_name
+            const { data: newComp, error: cErr } = await client.from('tc_companies').insert([{ company_name: c }]).select('id, company_name').single();
+            if (cErr) throw cErr;
+            compId = newComp.id;
         } else {
-            let { data: comp } = await sb.from('tc_companies').select('id').eq('normalized_name', normCompany(c)).maybeSingle();
-            let compId = comp ? comp.id : null;
-            if (!compId) {
-                const { data: newComp, error: cErr } = await sb.from('tc_companies').insert([{ company_name: c }]).select('id, company_name').single();
-                if (cErr) throw cErr;
-                compId = newComp.id;
-            }
-            let insurerId = null;
-            if (i) {
-                let { data: ins } = await sb.from('tc_insurers').select('id').ilike('name', i).maybeSingle();
-                if (!ins) {
-                    const { data: newComp, error: cErr } = await sb.from('tc_companies').insert([{ company_name: c }]).select('id, company_name').single();
-                    if (iErr) throw iErr;
-                    insurerId = newIns.id;
-                } else insurerId = ins.id;
-            }
-            let providerId = null;
-            if (p) {
-                let { data: prov } = await sb.from('tc_service_providers').select('id').ilike('name', p).maybeSingle();
-                if (!prov) {
-                    const { data: newProv, error: pErr } = await sb.from('tc_service_providers').insert([{ name: p }]).select().single();
-                    if (pErr) throw pErr;
-                    providerId = newProv.id;
-                } else providerId = prov.id;
-            }
-            await sb.from('tc_insurance_records').update({ is_current: false }).eq('company_id', compId).eq('is_current', true);
-            const { error: rErr } = await sb.from('tc_insurance_records').insert([{
-                company_id: compId,
-                insurer_id: insurerId,
-                service_provider_id: providerId,
-                expiry_date: e,
-                notes: n || null,
-                is_current: true,
-                registration_type: isExisting ? 'renewal' : 'new'
-            }]);
-            if (rErr) throw rErr;
+            compId = comp.id;
         }
 
-        msg('تم حفظ السجل وتحديث السجل الحالي في Supabase بنجاح ✓');
+        // 2. إضافة شركة التأمين لو مش موجودة
+        let insurerId = null;
+        if (i) {
+            let { data: ins } = await client.from('tc_insurers').select('id').eq('name', i).maybeSingle();
+            if (!ins) {
+                const { data: newIns, error: iErr } = await client.from('tc_insurers').insert([{ name: i }]).select('id').single();
+                if (iErr) throw iErr;
+                insurerId = newIns.id;
+            } else {
+                insurerId = ins.id;
+            }
+        }
+
+        // 3. إضافة مقدم الخدمة لو مش موجود
+        let providerId = null;
+        if (p) {
+            let { data: prov } = await client.from('tc_service_providers').select('id').eq('name', p).maybeSingle();
+            if (!prov) {
+                const { data: newProv, error: pErr } = await client.from('tc_service_providers').insert([{ name: p }]).select('id').single();
+                if (pErr) throw pErr;
+                providerId = newProv.id;
+            } else {
+                providerId = prov.id;
+            }
+        }
+
+        // 4. إضافة السجل في جدول السجلات
+        const { error: rErr } = await client.from('tc_insurance_records').insert([{
+            company_id: compId,
+            insurer_id: insurerId,
+            service_provider_id: providerId,
+            expiry_date: e,
+            notes: n
+        }]);
+        if (rErr) throw rErr;
+
+        msg('تم حفظ السجل بنجاح في قاعدة البيانات الجديدة');
         
+        // تفريغ الخانات بعد الحفظ
         $('company').value = '';
         $('expiry').value = '';
         $('notes').value = '';
@@ -1721,7 +1724,9 @@ $('company').addEventListener('change',()=>{let name=$('company').value.trim(),r
         $('provider').value = '';
         $('company').dataset.existing = '';
         
-        await loadCloud({ silent: true });
+        // تحديث الشاشة
+        await loadCloud();
+        render();
         
     } catch (err) {
         alert('حدث خطأ أثناء الحفظ: ' + err.message);
@@ -1729,7 +1734,8 @@ $('company').addEventListener('change',()=>{let name=$('company').value.trim(),r
         $('saveBtn').disabled = false;
         $('saveBtn').textContent = 'حفظ السجل';
     }
-};$('search').oninput=()=>{recordsPage=1;renderRecordsPage()};
+};
+$('search').oninput=()=>{recordsPage=1;renderRecordsPage()};
 $('insurer').oninput=()=>{let v=$('insurer').value.trim();$('insurerSearchHint').textContent=v&&!state.insurers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
 $('provider').oninput=()=>{let v=$('provider').value.trim();$('providerSearchHint').textContent=v&&!state.providers.some(x=>x.toLowerCase()===v.toLowerCase())?'اسم جديد وسيتم تسجيله عند الحفظ':''};
 $('insurer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('provider').focus()}};
