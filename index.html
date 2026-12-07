@@ -2015,12 +2015,16 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
 })();
 
 const selectedCompaniesForMerge=new Set();
-    async function loadCloud() {
+async function loadCloud() {
     try {
+        // تعريف العميل بشكل آمن لتفادي خطأ sb is not defined
+        const client = window.authClient || window.supabase;
+
         const fetchAll = async (table, selectStr) => {
             let all = [], from = 0, more = true;
             while (more) {
-                const { data, error } = await sb.from(table).select(selectStr).order('id').range(from, from + 999);
+                // استخدام client بدلاً من sb
+                const { data, error } = await client.from(table).select(selectStr).order('id').range(from, from + 999);
                 if (error) throw error;
                 all = all.concat(data);
                 from += 1000;
@@ -2029,14 +2033,14 @@ const selectedCompaniesForMerge=new Set();
             return all;
         };
 
-        // 1. بنجيب الإعدادات
-        const { data: settingsData } = await sb.from('insurance_app_state').select('settings').eq('id', 'main').maybeSingle();
+        // استخدام client بدلاً من sb
+        const { data: settingsData } = await client.from('insurance_app_state').select('settings').eq('id', 'main').maybeSingle();
         if (settingsData && settingsData.settings) {
             settings = settingsData.settings;
             localStorage.setItem('insuranceTrialSettings', JSON.stringify(settings));
         }
 
-        // 2. بنجيب الجداول في نفس اللحظة
+        // بنجيب الجداول في نفس اللحظة
         const [companies, insurers, providers, records] = await Promise.all([
             fetchAll('tc_companies', 'id, company_name'),
             fetchAll('tc_insurers', 'id, name'),
