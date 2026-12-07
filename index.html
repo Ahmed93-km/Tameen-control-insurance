@@ -3924,5 +3924,52 @@ body.dark-mode #showArchivedBtn:hover {
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
+</script><script>
+// كود إضافة زرار تثبيت التطبيق (PWA)
+let deferredPrompt;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    // منع المتصفح من إظهار الرسالة التلقائية (عشان إحنا اللي هنظهرها)
+    e.preventDefault();
+    deferredPrompt = e;
+    
+    // إنشاء الزرار وإضافته للصفحة
+    if (!document.getElementById('pwaInstallBtn')) {
+        const installBtn = document.createElement('button');
+        installBtn.id = 'pwaInstallBtn';
+        installBtn.innerHTML = '📥 تثبيت التطبيق على جهازك';
+        installBtn.style.cssText = 'position:fixed; bottom:20px; left:20px; z-index:99999; background:#078b8e; color:white; padding:12px 20px; border:none; border-radius:12px; cursor:pointer; font-weight:bold; font-family:Tahoma; box-shadow:0 4px 15px rgba(0,0,0,0.4); font-size: 16px; transition: 0.3s;';
+        
+        // تأثير عند الوقوف بالماوس
+        installBtn.onmouseover = () => installBtn.style.transform = 'scale(1.05)';
+        installBtn.onmouseout = () => installBtn.style.transform = 'scale(1)';
+
+        document.body.appendChild(installBtn);
+        
+        // عند الضغط على الزرار
+        installBtn.onclick = async () => {
+            if (deferredPrompt) {
+                // إظهار رسالة التثبيت الخاصة بالمتصفح
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                
+                if (outcome === 'accepted') {
+                    console.log('✅ المستخدم وافق على تثبيت التطبيق');
+                    installBtn.remove(); // مسح الزرار بعد التثبيت
+                } else {
+                    console.log('❌ المستخدم رفض تثبيت التطبيق');
+                }
+                deferredPrompt = null;
+            }
+        };
+    }
+});
+
+// إخفاء الزرار لو التطبيق مثبت بالفعل
+window.addEventListener('appinstalled', () => {
+    const btn = document.getElementById('pwaInstallBtn');
+    if (btn) btn.remove();
+    console.log('✅ تم تثبيت التطبيق بنجاح!');
+});
 </script>
 </body></html>
