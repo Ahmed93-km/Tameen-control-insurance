@@ -266,13 +266,231 @@ function deleteInsuranceYear(encodedId){
 function startRenewal(name){let rows=companyRows(name),latest=rows.find(r=>r.expiry)||rows[0];openView('add');$('company').value=name;if(latest){$('insurer').value=latest.insurer||'';$('provider').value=latest.provider||'';$('notes').value=latest.notes||'';$('expiry').value=latest.expiry||''}$('saveBtn').textContent='حفظ التجديد الجديد';$('company').dataset.existing='1';msg('تم تحميل بيانات الشركة السابقة. عدّل بيانات التجديد ثم احفظه كسجل جديد.')}
 document.addEventListener('click',e=>{let b=e.target.closest('.company-link');if(b)openCompanyProfile(b.dataset.company)});
 let companyEditMode=false;
-function setCompanyEditMode(enabled){companyEditMode=enabled;$('profileEditName').readOnly=!enabled;$('profileNotes').readOnly=!enabled;$('saveCompanyProfile').classList.toggle('hidden',!enabled);$('cancelCompanyEdit').classList.toggle('hidden',!enabled);$('profileEdit').classList.toggle('hidden',enabled);if(enabled){$('profileEditName').focus();$('profileEditName').select()}}
-$('profileEdit').onclick=()=>{if(!accounts[session]||!accounts[session].edit){msg('ليس لديك صلاحية التعديل');return}setCompanyEditMode(true)};
-$('cancelCompanyEdit').onclick=()=>{let profile=state.companyProfiles[companyKey(activeCompany)]||{};$('profileEditName').value=activeCompany;$('profileNotes').value=profile.notes||'';setCompanyEditMode(false)};
-$('profileBack').onclick=()=>{setCompanyEditMode(false);openView('records')};
-$('profileArchive').onclick=()=>{if(!activeCompany){msg('لا توجد شركة محددة');return}let name=activeCompany;archiveCompany(encodeURIComponent(name));if(!companyRows(name).length)openView('records')};
-$('profileDelete').onclick=()=>{if(!activeCompany){msg('لا توجد شركة محددة');return}let name=activeCompany;deleteCompanyPermanently(encodeURIComponent(name),false);if(!companyRows(name).length)openView('records')};$('profileRenew').onclick=()=>startRenewal(activeCompany);$('saveCompanyProfile').onclick=async()=>{if(!companyEditMode)return;if(!accounts[session]||!accounts[session].edit){msg('ليس لديك صلاحية التعديل');return}state.companyProfiles=state.companyProfiles||{};let old=activeCompany,newName=$('profileEditName').value.trim(),newNotes=$('profileNotes').value.trim();if(!newName){msg('اكتب اسم الشركة');return}if(!confirm(`حفظ تعديل بيانات شركة «${old}»؟ لن يتم حذف أي سجل أو تجديد سابق.`))return;try{if(typeof window.tcUpdateCompanyProfile==='function')await window.tcUpdateCompanyProfile(old,newName,newNotes);createAutoBackup();state.records.forEach(r=>{if(companyKey(r.company)===companyKey(old))r.company=newName});(state.archivedRecords||[]).forEach(r=>{if(companyKey(r.company)===companyKey(old))r.company=newName});let oldKey=companyKey(old),newKey=companyKey(newName);state.companyProfiles[newKey]={...(state.companyProfiles[oldKey]||{}),notes:newNotes};if(oldKey!==newKey)delete state.companyProfiles[oldKey];activeCompany=newName;persist();createAutoBackup();fillSelects();render();openCompanyProfile(newName);setCompanyEditMode(false);msg('تم تحديث اسم وملاحظات الشركة في Supabase دون حذف أي بيانات قديمة')}catch(err){console.error(err);alert('تعذر تحديث بيانات الشركة: '+(err.message||err))}};$('printCompany').onclick=()=>{let w=window.open('','_blank');if(!w){msg('اسمح بفتح النوافذ المنبثقة للطباعة');return}w.document.write(`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>سجل ${esc(activeCompany)}</title><style>body{font-family:Tahoma,Arial;padding:24px;color:#14233c}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:9px;text-align:right}h2{margin-bottom:20px}</style><h2>سجل تأمين الشركة: ${esc(activeCompany)}</h2>${$('profileHistory').innerHTML}<p>${esc($('profileNotes').value|
-|'')}</p></html>`);w.document.close();w.print()};
+function setCompanyEditMode(enabled) {
+  companyEditMode = enabled;
+
+  $('profileEditName').readOnly = !enabled;
+  $('profileNotes').readOnly = !enabled;
+
+  $('saveCompanyProfile').classList.toggle('hidden', !enabled);
+  $('cancelCompanyEdit').classList.toggle('hidden', !enabled);
+  $('profileEdit').classList.toggle('hidden', enabled);
+
+  if (enabled) {
+    $('profileEditName').focus();
+    $('profileEditName').select();
+  }
+}
+
+$('profileEdit').onclick = () => {
+  if (!accounts[session] || !accounts[session].edit) {
+    msg('ليس لديك صلاحية التعديل');
+    return;
+  }
+
+  setCompanyEditMode(true);
+};
+
+$('cancelCompanyEdit').onclick = () => {
+  const profile =
+    state.companyProfiles[companyKey(activeCompany)] || {};
+
+  $('profileEditName').value = activeCompany;
+  $('profileNotes').value = profile.notes || '';
+
+  setCompanyEditMode(false);
+};
+
+$('profileBack').onclick = () => {
+  setCompanyEditMode(false);
+  openView('records');
+};
+
+$('profileArchive').onclick = () => {
+  if (!activeCompany) {
+    msg('لا توجد شركة محددة');
+    return;
+  }
+
+  const name = activeCompany;
+
+  archiveCompany(encodeURIComponent(name));
+
+  if (!companyRows(name).length) {
+    openView('records');
+  }
+};
+
+$('profileDelete').onclick = () => {
+  if (!activeCompany) {
+    msg('لا توجد شركة محددة');
+    return;
+  }
+
+  const name = activeCompany;
+
+  deleteCompanyPermanently(
+    encodeURIComponent(name),
+    false
+  );
+
+  if (!companyRows(name).length) {
+    openView('records');
+  }
+};
+
+$('profileRenew').onclick = () => {
+  startRenewal(activeCompany);
+};
+
+$('saveCompanyProfile').onclick = async () => {
+  if (!companyEditMode) return;
+
+  if (!accounts[session] || !accounts[session].edit) {
+    msg('ليس لديك صلاحية التعديل');
+    return;
+  }
+
+  state.companyProfiles = state.companyProfiles || {};
+
+  const old = activeCompany;
+  const newName = $('profileEditName').value.trim();
+  const newNotes = $('profileNotes').value.trim();
+
+  if (!newName) {
+    msg('اكتب اسم الشركة');
+    return;
+  }
+
+  const confirmed = confirm(
+    `حفظ تعديل بيانات شركة «${old}»؟ لن يتم حذف أي سجل أو تجديد سابق.`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    if (typeof window.tcUpdateCompanyProfile === 'function') {
+      await window.tcUpdateCompanyProfile(
+        old,
+        newName,
+        newNotes
+      );
+    }
+
+    createAutoBackup();
+
+    state.records.forEach(record => {
+      if (
+        companyKey(record.company) === companyKey(old)
+      ) {
+        record.company = newName;
+      }
+    });
+
+    (state.archivedRecords || []).forEach(record => {
+      if (
+        companyKey(record.company) === companyKey(old)
+      ) {
+        record.company = newName;
+      }
+    });
+
+    const oldKey = companyKey(old);
+    const newKey = companyKey(newName);
+
+    state.companyProfiles[newKey] = {
+      ...(state.companyProfiles[oldKey] || {}),
+      notes: newNotes
+    };
+
+    if (oldKey !== newKey) {
+      delete state.companyProfiles[oldKey];
+    }
+
+    activeCompany = newName;
+
+    persist();
+    createAutoBackup();
+    fillSelects();
+    render();
+    openCompanyProfile(newName);
+    setCompanyEditMode(false);
+
+    msg(
+      'تم تحديث اسم وملاحظات الشركة في Supabase دون حذف أي بيانات قديمة'
+    );
+  } catch (error) {
+    console.error(error);
+
+    alert(
+      'تعذر تحديث بيانات الشركة: ' +
+      (error.message || error)
+    );
+  }
+};
+
+$('printCompany').onclick = () => {
+  const printWindow = window.open('', '_blank');
+
+  if (!printWindow) {
+    msg('اسمح بفتح النوافذ المنبثقة للطباعة');
+    return;
+  }
+
+  const companyName = esc(activeCompany || '');
+  const companyNotes = esc(
+    $('profileNotes').value || ''
+  );
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="ar" dir="rtl">
+      <head>
+        <meta charset="utf-8">
+        <title>سجل ${companyName}</title>
+
+        <style>
+          body {
+            font-family: Tahoma, Arial, sans-serif;
+            padding: 24px;
+            color: #14233c;
+          }
+
+          table {
+            width: 100%;
+            border-collapse: collapse;
+          }
+
+          th,
+          td {
+            border: 1px solid #cccccc;
+            padding: 9px;
+            text-align: right;
+          }
+
+          h2 {
+            margin-bottom: 20px;
+          }
+        </style>
+      </head>
+
+      <body>
+        <h2>سجل تأمين الشركة: ${companyName}</h2>
+
+        ${$('profileHistory').innerHTML}
+
+        <p>${companyNotes}</p>
+      </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+
+  printWindow.onload = () => {
+    printWindow.focus();
+    printWindow.print();
+  };
+};
 function exportDashboardSelection(kind){let id=kind==='insurer'?'dashboardInsurer':'dashboardProvider',v=$(id)?.value;if(!v){msg('اختر من القائمة المسجلة أولاً');return}let rows=state.records.filter(r=>kind==='insurer'?r.insurer===v:r.provider===v);exportRows(rows,(kind==='insurer'?'insurance_':'provider_')+v+'.xlsx')}
 function allPreviousInsuranceText(row){
  let currentYear=Number(String(row.expiry||'').slice(0,4))||new Date().getFullYear();
