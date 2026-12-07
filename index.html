@@ -815,15 +815,35 @@ function renderPermissionEditor() {
   $('editAccessScope').onchange = toggleProviderAccess;
 
   toggleProviderAccess();
-}
+    }
 function applySettingsToUI() {
-  document.querySelector('.brand').textContent =
-    '▦ ' + settings.systemName;
+  const brand = document.querySelector('.brand');
 
-  $('systemName').value = settings.systemName;
-  $('alertDays').value = settings.alertDays;
+  if (brand) {
+    brand.textContent =
+      '▦ ' +
+      (
+        settings.systemName ||
+        'سجل تأمين الشركات'
+      );
+  }
 
-  [
+  const systemNameInput = $('systemName');
+
+  if (systemNameInput) {
+    systemNameInput.value =
+      settings.systemName ||
+      'سجل تأمين الشركات';
+  }
+
+  const alertDaysInput = $('alertDays');
+
+  if (alertDaysInput) {
+    alertDaysInput.value =
+      settings.alertDays || 90;
+  }
+
+  const checkboxIds = [
     'showCompanies',
     'showMonthly',
     'showInsurers',
@@ -837,62 +857,100 @@ function applySettingsToUI() {
     'duplicateWarning',
     'enableExcel',
     'enablePdf'
-  ].forEach(key => {
-    $(key).checked = !!settings[key];
+  ];
+
+  checkboxIds.forEach(key => {
+    const checkbox = $(key);
+
+    if (checkbox) {
+      checkbox.checked = !!settings[key];
+    }
   });
 
-  $('companyCount')
-    .closest('.card')
-    .classList.toggle(
+  const cards = [
+    {
+      elementId: 'companyCount',
+      setting: settings.showCompanies
+    },
+    {
+      elementId: 'monthCount',
+      setting: settings.showMonthly
+    },
+    {
+      elementId: 'insurerCount',
+      setting: settings.showInsurers
+    },
+    {
+      elementId: 'providerCount',
+      setting: settings.showProviders
+    }
+  ];
+
+  cards.forEach(item => {
+    const element = $(item.elementId);
+
+    if (!element) return;
+
+    const card = element.closest('.card');
+
+    if (card) {
+      card.classList.toggle(
+        'hidden',
+        item.setting === false
+      );
+    }
+  });
+
+  const expiringCard = $('expiringCard');
+
+  if (expiringCard) {
+    expiringCard.classList.toggle(
       'hidden',
-      settings.showCompanies === false
+      settings.showExpiring === false
     );
+  }
 
-  $('monthCount')
-    .closest('.card')
-    .classList.toggle(
+  const expiredCard = $('expiredCard');
+
+  if (expiredCard) {
+    expiredCard.classList.toggle(
       'hidden',
-      !settings.showMonthly
+      settings.showExpired === false
     );
+  }
 
-  $('insurerCount')
-    .closest('.card')
-    .classList.toggle(
-      'hidden',
-      !settings.showInsurers
-    );
+  const latest = $('latest');
 
-  $('providerCount')
-    .closest('.card')
-    .classList.toggle(
-      'hidden',
-      !settings.showProviders
-    );
+  if (latest) {
+    const latestPanel =
+      latest.closest('.panel');
 
-  $('expiringCard').classList.toggle(
-    'hidden',
-    settings.showExpiring === false
-  );
+    if (latestPanel) {
+      latestPanel.classList.toggle(
+        'hidden',
+        settings.showLatest === false
+      );
+    }
+  }
 
-  $('expiredCard').classList.toggle(
-    'hidden',
-    settings.showExpired === false
-  );
+  const newInsurerBox = $('newInsurerBox');
 
-  $('latest')
-    .closest('.panel')
-    .classList.toggle(
-      'hidden',
-      !settings.showLatest
-    );
+  if (newInsurerBox) {
+    newInsurerBox.dataset.allowed =
+      String(
+        settings.allowNewInsurer !== false
+      );
+  }
 
-  $('newInsurerBox').dataset.allowed =
-    settings.allowNewInsurer;
+  const newProviderBox = $('newProviderBox');
 
-  $('newProviderBox').dataset.allowed =
-    settings.allowNewProvider;
+  if (newProviderBox) {
+    newProviderBox.dataset.allowed =
+      String(
+        settings.allowNewProvider !== false
+      );
+  }
 }
-
 
 $('permissionUser').onchange = renderPermissionEditor;
 
