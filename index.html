@@ -281,7 +281,7 @@ function allPreviousInsuranceText(row){
   let year=Number(String(oldRec.expiry||'').slice(0,4));
   if(!year||year>=currentYear)return;
   let value=[oldRec.insurer,oldRec.provider].filter(v=>v&&v!=='—').join(' - ');
-  let key=year+'|'+value;
+  let key=String(year).concat("::",String(value));
   if(value&&!seen.has(key)){seen.add(key);history.push({year,value})}
  });
  let previous=row.previousInsurance||row.last||'';
