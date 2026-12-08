@@ -4038,5 +4038,98 @@ window.renderRecordsPage=function(){
  if(typeof enhanceCompanyMergeTable==='function')enhanceCompanyMergeTable();
 };
 })();
+</script><style>
+  #installAppBtn {
+    display: none;
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    z-index: 20000;
+    border: 0;
+    border-radius: 14px;
+    padding: 11px 16px;
+    background: #078b8e;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 8px 25px #0003;
+  }
+
+  #installAppBtn:hover {
+    background: #06777a;
+  }
+
+  @media (max-width: 700px) {
+    #installAppBtn {
+      left: 10px;
+      bottom: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+  }
+</style><button id="installAppBtn" type="button">
+  ⬇ تثبيت التطبيق
+</button>
+
+<script>
+  let deferredInstallPrompt = null;
+
+  const installAppBtn =
+    document.getElementById('installAppBtn');
+
+  const isAppInstalled = () =>
+    window.matchMedia(
+      '(display-mode: standalone)'
+    ).matches ||
+    window.navigator.standalone === true;
+
+  window.addEventListener(
+    'beforeinstallprompt',
+    (event) => {
+      event.preventDefault();
+
+      deferredInstallPrompt = event;
+
+      if (!isAppInstalled()) {
+        installAppBtn.style.display = 'block';
+      }
+    }
+  );
+
+  installAppBtn.addEventListener(
+    'click',
+    async () => {
+      if (!deferredInstallPrompt) {
+        alert(
+          'إذا لم تظهر نافذة التثبيت، افتح قائمة المتصفح واختر إضافة إلى الشاشة الرئيسية أو تثبيت التطبيق.'
+        );
+        return;
+      }
+
+      deferredInstallPrompt.prompt();
+
+      const choice =
+        await deferredInstallPrompt.userChoice;
+
+      deferredInstallPrompt = null;
+      installAppBtn.style.display = 'none';
+
+      if (choice.outcome === 'accepted') {
+        alert('تم قبول تثبيت التطبيق');
+      }
+    }
+  );
+
+  window.addEventListener(
+    'appinstalled',
+    () => {
+      deferredInstallPrompt = null;
+      installAppBtn.style.display = 'none';
+    }
+  );
+
+  if (isAppInstalled()) {
+    installAppBtn.style.display = 'none';
+  }
 </script>
 </body></html>
