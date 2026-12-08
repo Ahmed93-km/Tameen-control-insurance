@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" href="data:,"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
+<!doctype html><html lang="ar" dir="rtl"><head><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><style id="tcLoadingStyle">#tcDataLoading{position:fixed;bottom:16px;right:16px;z-index:30000;display:none}.tc-loader-card{background:#fff;border:1px solid #cbd5e1;border-right:4px solid #078b8e;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0002;display:flex;align-items:center;gap:10px;font-size:13px}.tc-spinner{width:18px;height:18px;border:3px solid #dce8ed;border-top-color:#078b8e;border-radius:50%;flex-shrink:0;animation:tcspin .8s linear infinite}@keyframes tcspin{to{transform:rotate(360deg)}}</style><div id="tcDataLoading"><div class="tc-loader-card"><div class="tc-spinner"></div><div><b>جاري تحديث البيانات...</b></div></div></div><script>
 // كود تصحيح الذاكرة المحلية (Local Storage) قبل تحميل التطبيق
 (function() {
     const originalGetItem = localStorage.getItem;
@@ -140,22 +140,25 @@ body.dark-mode .records-pager{background:#111b2e;border-top-color:#23334d}
 body.dark-mode #cloudStatus,body.dark-mode .tc-loader-card{background:#111b2e;border-color:#2a3d5a;color:#e2e8f0}
 body.dark-mode #globalPreviousPageBtn{background:#0f766e}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><!-- إعدادات تطبيق الموبايل (PWA) -->
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="/manifest.json" crossorigin="use-credentials">
 <meta name="theme-color" content="#0c7f83">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
 
 <script>
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('sw.js').then(reg => {
-                console.log('✅ تم تفعيل وضع التطبيق بنجاح!');
-            }).catch(err => {
-                console.log('❌ فشل تفعيل وضع التطبيق:', err);
-            });
-        });
-    }
+  // PWA registration: root scope is required so the whole Vercel app is controlled.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', async () => {
+      try {
+        const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+        await navigator.serviceWorker.ready;
+        console.log('✅ PWA service worker ready:', reg.scope);
+      } catch (err) {
+        console.error('❌ PWA service worker registration failed:', err);
+      }
+    });
+  }
 </script></head><body>
 <section id="loginScreen" class="login"><div class="login-card"><h1>سجل تأمين الشركات</h1><p>تسجيل الدخول إلى النظام</p><div class="field"><label>اسم المستخدم</label><input id="loginUser" type="text" autocomplete="username" placeholder="اكتب اسم المستخدم"></div><div class="field"><label>الرقم السري</label><input id="password" type="password" autocomplete="current-password" placeholder="اكتب الرقم السري"></div><button id="loginBtn" class="primary" style="width:100%">دخول</button></div></section>
 <div id="app" class="hidden"><aside><div class="brand">▦ سجل تأمين الشركات</div><div class="userbox"><div class="userbox-row"><div class="userbox-info"><b id="currentUserName"></b><div id="currentRole" class="small" style="display: none;"></div></div><div class="user-settings-wrap"><button type="button" id="userSettingsToggle" class="user-settings-btn" title="إعدادات الحساب والواجهة" aria-label="إعدادات الحساب والواجهة" aria-expanded="false">⚙</button><div id="userSettingsMenu" class="user-settings-menu" role="menu"><button type="button" id="changeMyPasswordBtn" class="user-menu-item" role="menuitem"><span>🔑 تغيير الرقم السري</span></button><button type="button" id="toggleDarkModeBtn" class="user-menu-item" role="menuitem"><span>🌙 الوضع الليلي</span><span id="darkModeBadge" class="theme-switch-pill">إيقاف</span></button><div class="user-menu-divider"></div><button type="button" id="logoutBtn" class="user-menu-item danger" role="menuitem"><span>🚪 تسجيل الخروج</span></button></div></div></div></div><button class="nav active" data-view="home">الرئيسية</button><button class="nav add-nav" data-view="add">إضافة أو تجديد</button><button class="nav" data-view="period">البحث بالفترة</button><button class="nav" data-view="records">كل السجلات</button><button class="nav import-nav" data-view="excelImport">استيراد Excel</button><button class="nav admin-nav" data-view="users">المستخدمون والصلاحيات</button><button class="nav admin-nav" data-view="settings">إعدادات النظام</button><button class="nav admin-nav" data-view="masters">شركات التأمين ومقدمو الخدمة</button></aside><main><div class="top"><div><h2 id="title">الرئيسية</h2><div class="small">نسخة متصلة بقاعدة بيانات Supabase</div></div></div><div id="toast"></div>
@@ -3923,6 +3926,40 @@ body.dark-mode #showArchivedBtn:hover {
    }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
+</script>
+
+<style id="pwaInstallStyle">
+#pwaInstallBtn{position:fixed;left:18px;bottom:72px;z-index:10030;border:0;border-radius:12px;padding:11px 15px;background:#0d9488;color:#fff;font-weight:700;box-shadow:0 6px 18px #0003;cursor:pointer}
+@media(max-width:700px){#pwaInstallBtn{left:10px;bottom:64px;padding:10px 12px}}
+</style>
+<button id="pwaInstallBtn" class="hidden" type="button">⬇ تثبيت التطبيق</button>
+<script>
+(function(){
+  let deferredInstallPrompt = null;
+  const button = document.getElementById('pwaInstallBtn');
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if(standalone && button) button.classList.add('hidden');
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if(button) button.classList.remove('hidden');
+    console.log('✅ PWA install prompt is available');
+  });
+  if(button){
+    button.addEventListener('click', async () => {
+      if(!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      button.classList.add('hidden');
+    });
+  }
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if(button) button.classList.add('hidden');
+    console.log('✅ PWA installed');
+  });
 })();
 </script>
 </body></html>
