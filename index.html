@@ -678,7 +678,13 @@ function exportRows(rows,fileName){
  let title='تقرير الشركات والتأمين';
  let html=`<html dir="rtl"><head><meta charset="UTF-8"><style>body{font-family:Arial;direction:rtl}table{border-collapse:collapse;width:100%;table-layout:auto}td,th{border:1px solid #6f7f85;padding:7px;vertical-align:top;text-align:right}th{background:#1f4e78;color:white;font-weight:bold;text-align:center}.report-title{background:#d9ead3;color:#0f5b5b;font-size:18px;font-weight:bold;text-align:center}</style></head><body><table><tr><td class="report-title" colspan="5">${title}</td></tr></table>${table}</body></html>`;
  let blob=new Blob(['\ufeff',html],{type:'application/vnd.ms-excel;charset=utf-8'}),a=document.createElement('a');
- a.href=URL.createObjectURL(blob);a.download=String(fileName||'export.xls').replace(/\.xlsx$/i,'.xls');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ a.href=URL.createObjectURL(blob);
+ a.download=String(fileName||'export.xls').replace(/\.xlsx$/i,'.xls');
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ if(typeof window.addAudit==='function'){
+   Promise.resolve(window.addAudit('تصدير Excel','export',a.download,{file_name:a.download,rows_count:rows.length,export_type:'excel'})).catch(err=>console.error('Audit export failed:',err));
+ }
 }
 function dateOnlyToday(){let d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
 function expiryBuckets(){
@@ -2017,7 +2023,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
         let wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "البيانات");
         let finalName = String(name || 'export.xlsx').replace(/\.xls$/i, '.xlsx');
-        XLSX.writeFile(wb, finalName);
+XLSX.writeFile(wb, finalName);
         if(typeof window.addAudit==='function'){
             let periodText = '';
             if(id === 'periodResults'){
@@ -2038,7 +2044,7 @@ $('periodDateType').onchange=()=>{let titles={expiry:'البحث بتاريخ ا
         console.error(error);
         alert('تفاصيل الخطأ: ' + error.message);
     }
-    }
+}
 
 (function(){
  function makeNavButton(id,text,target){let b=document.createElement('button');b.type='button';b.id=id;b.className='secondary quick-view-btn';b.textContent=text;b.onclick=()=>openView(target);return b}
@@ -3934,6 +3940,100 @@ body.dark-mode #showArchivedBtn:hover {
     if(button) button.classList.add('hidden');
     console.log('✅ PWA installed');
   });
+})();
+</script>
+
+<script id="historyEditClickFix">
+(function(){
+  document.addEventListener('click', function(event){
+    const button = event.target.closest('#profileHistory button');
+    if (!button) return;
+    const label = (button.textContent || '').trim();
+    if (label !== 'تعديل') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    let encodedId = button.dataset.editInsuranceYear || '';
+    if (!encodedId) {
+      const code = button.getAttribute('onclick') || '';
+      const match = code.match(/editInsuranceYear\(['"]([^'"]+)['"]\)/);
+      encodedId = match ? match[1] : '';
+    }
+    if (!encodedId) {
+      if (typeof msg === 'function') msg('تعذر تحديد سجل السنة المطلوب تعديله');
+      return;
+    }
+    if (typeof editInsuranceYear === 'function') {
+      Promise.resolve(editInsuranceYear(encodedId)).catch(function(err){
+        console.error('History edit failed:', err);
+        alert('تعذر فتح تعديل السجل: ' + (err.message || err));
+      });
+    } else {
+      alert('دالة تعديل سجل السنة غير متاحة');
+    }
+  }, true);
+})();
+</script>
+
+<!-- TC_RECORDS_GLOBAL_SORT_V1 -->
+<style>
+.records-sort-btn{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:inherit;font-weight:700;cursor:pointer;padding:3px 1px;white-space:nowrap}
+.records-sort-btn:hover{color:#078b8e}.records-sort-icon{font-size:11px;color:#64748b;min-width:12px;text-align:center}.records-sort-btn.active .records-sort-icon{color:#078b8e}
+body.dark-mode .records-sort-btn{color:#e2e8f0}body.dark-mode .records-sort-btn:hover,body.dark-mode .records-sort-btn.active .records-sort-icon{color:#5eead4}
+</style>
+<script>
+(function(){
+'use strict';
+const TC_SORT={key:'',direction:'asc'};
+const labels={company:'الشركة',createdAt:'تاريخ التسجيل',expiry:'تاريخ الانتهاء'};
+const indexes={company:0,expiry:3,createdAt:4};
+function textCompare(a,b){return String(a||'').localeCompare(String(b||''),'ar',{numeric:true,sensitivity:'base'})}
+function dateValue(v){const t=Date.parse(String(v||'').slice(0,10));return Number.isFinite(t)?t:null}
+function sortedAllRows(rows){
+ const out=rows.slice();if(!TC_SORT.key)return out;
+ const dir=TC_SORT.direction==='asc'?1:-1,key=TC_SORT.key;
+ out.sort((a,b)=>{
+   let result=0;
+   if(key==='company')result=textCompare(a.company,b.company);
+   else{const av=dateValue(a[key]),bv=dateValue(b[key]);if(av===null&&bv===null)result=0;else if(av===null)result=1;else if(bv===null)result=-1;else result=av-bv}
+   if(result===0)result=textCompare(a.company,b.company)||textCompare(a.id,b.id);
+   return result*dir;
+ });
+ return out;
+}
+function decorateHeaders(){
+ const tableEl=document.querySelector('#recordsResults table');if(!tableEl)return;
+ const heads=tableEl.querySelectorAll('thead th');
+ Object.entries(indexes).forEach(([key,index])=>{
+   const th=heads[index];if(!th)return;
+   const active=TC_SORT.key===key;
+   const icon=active?(TC_SORT.direction==='asc'?'▲':'▼'):'↕';
+   th.innerHTML=`<button type="button" class="records-sort-btn ${active?'active':''}" data-record-sort="${key}" title="ترتيب كل السجلات حسب ${labels[key]}"><span>${labels[key]}</span><span class="records-sort-icon">${icon}</span></button>`;
+ });
+ tableEl.querySelectorAll('[data-record-sort]').forEach(btn=>{
+   btn.onclick=()=>{
+     const key=btn.dataset.recordSort;
+     if(TC_SORT.key===key)TC_SORT.direction=TC_SORT.direction==='asc'?'desc':'asc';
+     else{TC_SORT.key=key;TC_SORT.direction='asc'}
+     recordsPage=1;renderRecordsPage();
+   };
+ });
+}
+window.renderRecordsPage=function(){
+ const root=document.getElementById('recordsResults');if(!root)return;
+ const vr=visibleRecords(),q=(document.getElementById('search')?.value||'').trim().toLowerCase();
+ let all=latestRecordPerCompany(vr).filter(r=>!q||String(r.company||'').toLowerCase().includes(q)||combo(r.insurer,r.provider).toLowerCase().includes(q));
+ all=sortedAllRows(all);
+ const pages=Math.max(1,Math.ceil(all.length/RECORDS_PAGE_SIZE));recordsPage=Math.min(Math.max(1,recordsPage),pages);
+ const from=(recordsPage-1)*RECORDS_PAGE_SIZE;
+ root.innerHTML=table(all.slice(from,from+RECORDS_PAGE_SIZE));
+ decorateHeaders();
+ let nav=document.getElementById('recordsPager');if(!nav){nav=document.createElement('div');nav.id='recordsPager';nav.className='records-pager';root.after(nav)}
+ const sortText=TC_SORT.key?` | ترتيب: ${labels[TC_SORT.key]} ${TC_SORT.direction==='asc'?'▲':'▼'}`:'';
+ nav.innerHTML=`<button id="recordsPrev" class="secondary" ${recordsPage===1?'disabled':''}>السابق</button><span>صفحة ${recordsPage} من ${pages} | ${all.length} شركة${sortText}</span><button id="recordsNext" class="secondary" ${recordsPage===pages?'disabled':''}>التالي</button>`;
+ document.getElementById('recordsPrev').onclick=()=>{recordsPage--;renderRecordsPage()};
+ document.getElementById('recordsNext').onclick=()=>{recordsPage++;renderRecordsPage()};
+ if(typeof enhanceCompanyMergeTable==='function')enhanceCompanyMergeTable();
+};
 })();
 </script>
 </body></html>
