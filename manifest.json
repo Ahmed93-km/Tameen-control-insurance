@@ -1,14 +1,28 @@
 {
   "id": "/tameen-control-v2",
-  "name": "سجل تأمين الشركات",
-  "short_name":"Tameen Control",
+  "name": "Tameen Control",
+  "short_name": "Tameen Control",
   "description": "إدارة سجلات وتأمينات الشركات",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/?source=pwa-v2",
-  "scope": "/",
+  "start_url": "/",
+  "scope": "/?source=pwa-v2",
   "display": "standalone",
+  "display_override": "standalone",
   "background_color": "#0b1220",
-  "theme_color": "#0b1220",
-  "icons": [{"src": "/icon-192.png","sizes": "192x192","type": "image/png"},
-    {"src": "/icon-512.png","sizes": "512x512","type": "image/png"}]}
+  "theme_color": "#0c7f83",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
